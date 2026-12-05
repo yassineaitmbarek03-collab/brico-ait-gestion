@@ -334,6 +334,19 @@ const idbGet=k=>idb().then(db=>new Promise((res,rej)=>{const q=db.transaction('k
 const idbSet=(k,v)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 const saveLS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('الذاكرة عامرة: دير نسخة احتياطية')}};
 const save=()=>{if(useLS)return saveLS();let snap;try{snap=structuredClone(S)}catch(e){snap=JSON.parse(JSON.stringify(S))}idbSet(KEY,snap).then(()=>{try{localStorage.removeItem(KEY)}catch(e){}}).catch(()=>{useLS=true;saveLS()})};
+/* Copies automatiques quotidiennes dans le téléphone (7 derniers jours) */
+let snaps=[];
+const idbKeys=()=>idb().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+const idbDel=k=>idb().then(db=>new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res()}));
+async function autoSnap(){
+  if(useLS)return;
+  try{let K=(await idbKeys()).filter(k=>String(k).startsWith('snap-')).sort();
+   const k='snap-'+today();
+   if(!K.includes(k)){await idbSet(k,structuredClone(S));K.push(k)}
+   while(K.length>7)await idbDel(K.shift());
+   snaps=K.slice().reverse();
+  }catch(e){}
+}
 async function loadS(){
   let o=null;
   try{o=await idbGet(KEY)}catch(e){useLS=true}
@@ -789,6 +802,8 @@ function vParams(){
   <section class="panel"><h2>المستعملون والكود السري</h2><div class="scroll"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الكود السري</th></tr></thead><tbody>${S.users.map(u=>`<tr><td><input value="${esc(u.nom)}" data-c="uname" data-v="${u.id}" style="width:100%;min-width:110px"></td><td><select data-c="urole" data-v="${u.id}">${opt('admin','مدير',u.role)}${opt('vendeur','بائع',u.role)}</select></td><td><input type="password" inputmode="numeric" placeholder="••••" data-c="upin" data-v="${u.id}" style="width:90px" autocomplete="new-password"></td></tr>`).join('')}</tbody></table></div><div class="acts"><button class="btn" data-a="userAdd">إضافة مستعمل</button></div><p class="note">بدل الكود: كتب كود جديد (4 أرقام على الأقل) وخرج من الخانة. <b>بدل الأكواد الأصلية (1234 و 0000) دابا.</b></p></section></div>
   <section class="panel" style="margin-top:14px"><h2>صلاحيات الدخول</h2><div class="scroll"><table class="rights"><thead><tr><th>الوظيفة</th><th>المدير</th><th>البائع</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]?'نعم':'لا'}</td><td>${r[2]?'نعم':'لا'}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="panel" style="margin-top:14px"><h2>النسخة الاحتياطية (Backup)</h2><p class="note" style="margin:0 0 10px">آخر نسخة: ${S.lastBackup?fr(S.lastBackup):'لم تُحفظ أي نسخة بعد'}. احفظ نسخة كل يوم في آخر الخدمة، وأرسلها إلى Google Drive أو WhatsApp.</p>
+  <div class="warn" style="background:#eef7f0;border-color:#b9dcc4;color:#1d5c33;margin-bottom:10px"><b>نسخ تلقائية:</b> التطبيق كيحفظ نسخة بوحدو كل نهار فالتيليفون، وكيخلي آخر 7 أيام. هادي كتحميك من الغلط (مسحتي شي حاجة بالغلط). <b>ولكن ما كتحميكش إلا ضاع التيليفون</b>: لهادشي صيفط النسخة لـ Drive.
+  ${snaps.length?`<div class="chips" style="margin-top:8px">${snaps.map(k=>`<button class="chip" data-a="snapLoad" data-v="${k}">${fr(k.slice(5))}</button>`).join('')}</div>`:''}</div>
   ${pendingRestore?`<div class="warn">هذه النسخة (${pendingRestore.arts.length} سلعة، ${pendingRestore.clients.length} زبون، ${pendingRestore.docs.length} وثيقة) ستعوّض كل البيانات الحالية.</div><div class="acts"><button class="btn p" data-a="restoreOk">تأكيد الاسترجاع</button><button class="btn" data-a="restoreNo">إلغاء</button></div>`
   :`<div class="acts" style="margin-top:0"><button class="btn p" data-a="backup">حفظ نسخة احتياطية</button><label class="btn" style="display:inline-flex;align-items:center">استرجاع نسخة<input type="file" accept=".json,application/json" data-c="restore" hidden></label></div>`}</section>
   <section class="panel" style="margin-top:14px"><div class="bar-h" style="margin-bottom:6px"><h2 style="margin:0">سجل العمليات</h2><button class="btn sm sp" data-a="logExp">Excel</button></div><p class="note" style="margin:0 0 10px">شكون دار شنو ووقتاش. ما كيتمسحش.</p>
@@ -921,7 +936,8 @@ const ACT={
  fouPay:v=>pay('fou',v),
  clotOk:()=>{const v=$('#clc').value;if(v==='')return toast('كتب المبلغ اللي حسبتي');const c=S.caisses[0],cpt=num(v),att=c.solde,ec=r2(cpt-att);
   S.clotures.push({t:nowStr(),u:user().nom,att,cpt,ec,note:$('#cln').value.trim()});c.solde=cpt;log(`إغلاق الكاسة: لقى ${fmt(cpt)}، خاص ${fmt(att)}، الفرق ${fmt(ec)}`);save();render();
-  toast(adm()?(ec===0?'الكاسة مضبوطة ✓':'الفرق: '+fmt(ec)+' درهم'):'تسجل الإغلاق، شكرا')},
+  toast(adm()?(ec===0?'الكاسة مضبوطة ✓':'الفرق: '+fmt(ec)+' درهم'):'تسجل الإغلاق، شكرا');
+  if(adm()&&S.lastBackup!==today())openM(`<h2>آخر حاجة فالنهار: النسخة الاحتياطية</h2><p>كليكي هنا، ومن بعد ختار <b>Drive</b> ولا <b>WhatsApp</b>. 10 ثواني، وبياناتك فالأمان إلا ضاع التيليفون.</p><div class="acts"><button class="btn p big" data-a="backup">صيفط النسخة دابا</button><button class="btn" data-a="close">من بعد</button></div>`)},
  ttab:v=>{tTab=v;render()},
  chf:v=>{chF=v;render()},
  tTransfer:()=>{const f=acct($('#tfrom').value),t=acct($('#tto').value),m=num($('#tmt').value);if(f.k===t.k||m<=0)return toast('اختر حسابين مختلفين ومبلغا');f.o.solde-=m;t.o.solde+=m;log(`تحويل ${fmt(m)}: ${f.nom}→${t.nom}`);save();render();toast('تم تسجيل التحويل')},
@@ -939,11 +955,12 @@ const ACT={
  socSave:()=>{const s=soc();['nom','adr','tel','ice','if_','rc','patente','cnss','rib'].forEach(k=>{s[k]=$('#s-'+k).value.trim()});if(!s.nom)s.nom='BRICO AIT';log('تعديل معلومات الشركة');save();render();toast('تم حفظ الشركة')},
  socAdd:()=>{const s={id:Math.max(...S.socs.map(x=>x.id))+1,nom:'شركة جديدة',adr:'',tel:'',ice:'',if_:'',rc:'',patente:'',cnss:'',rib:''};S.socs.push(s);S.socId=s.id;log('شركة جديدة');save();render();toast('تمت إضافة الشركة، أكمل معلوماتها')},
  userAdd:()=>{S.users.push({id:Math.max(...S.users.map(x=>x.id))+1,nom:'مستعمل جديد',role:'vendeur',pin:'0000'});log('مستعمل جديد');save();render();toast('الكود ديالو: 0000. بدلو.')},
- backup:async()=>{S.lastBackup=today();log('نسخة احتياطية');save();const name='bricoait-backup-'+today()+'.json';const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+ backup:async()=>{closeM();S.lastBackup=today();log('نسخة احتياطية');save();const name='bricoait-backup-'+today()+'.json';const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
   try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});render();toast('تم حفظ النسخة الاحتياطية');return}}catch(e){if(e&&e.name==='AbortError')return}
   dl(blob,name);render();toast('تم تحميل الملف: '+name)},
  restoreOk:()=>{S=migrate(pendingRestore);pendingRestore=null;cart=[];log('استرجاع نسخة احتياطية');save();if(!S.users.some(u=>u.id==me))ACT.logout();else render();toast('تم استرجاع البيانات')},
  restoreNo:()=>{pendingRestore=null;render()},
+ snapLoad:async v=>{try{const o=await idbGet(v);if(o){pendingRestore=o;render();toast('شوف التأكيد التحت')}}catch(e){toast('ما قدرتش نقرا هاد النسخة')}},
  emptyStart:()=>{if(!emptyArm){emptyArm=true;render();return}emptyArm=false;
   Object.assign(S,{arts:[],kits:[],clients:[{id:1,nom:'زبون عادي',tel:'',ice:'',plafond:0,solde:0,tarif:'detail',remise:0}],fours:[],docs:[],mvts:[],regs:[],cheques:[],depenses:[],clotures:[],seq:{},caisses:S.caisses.map(c=>({...c,solde:0})),banques:S.banques.map(b=>({...b,solde:0}))});
   cart=[];pCat='الكل';aCat='الكل';log('بداية بمحل فارغ');save();ACT.go('articles');toast('المحل فارغ: ابدأ بإضافة السلع، ولا استوردها من Excel')},
@@ -1003,6 +1020,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='posq'){const v=e.target.value.trim().toLowerCase();if(!v)return;const a=S.arts.find(x=>(x.barcode&&x.barcode.toLowerCase()===v)||x.code.toLowerCase()===v)||(()=>{const L=S.arts.filter(x=>(x.nom+' '+x.code).toLowerCase().includes(v));return L.length===1?L[0]:null})();if(a){addArt(a);e.target.value='';pQ='';$('#pgrid').innerHTML=prodGrid()}else toast('ما لقيتش سلعة بهاد الكود')}
 });
 addEventListener('hashchange',route);
-loadS().then(()=>{save();route()});
+loadS().then(()=>{save();route();autoSnap().then(()=>{if(view==='params')render()})});
 }
 </script>
