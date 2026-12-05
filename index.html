@@ -301,7 +301,7 @@ function seed(){
    socs:[{id:1,nom:'BRICO AIT',adr:'Hay El Farah, Agadir',tel:'0660 39 41 49',ice:'000000000000000',if_:'',rc:'',patente:'',cnss:'',rib:''},{id:2,nom:'BRICO AIT Distribution',adr:'Agadir',tel:'0660 39 41 49',ice:'000000000000000',if_:'',rc:'',patente:'',cnss:'',rib:''}],socId:1,
    users:[{id:1,nom:'ياسين',role:'admin',pin:'1234'},{id:2,nom:'بائع الكونطوار',role:'vendeur',pin:'0000'}],
    depots:[D1,D2],arts,
-   clients:[{id:1,nom:'زبون عادي',tel:'',ice:'',plafond:0,solde:0,tarif:'detail',remise:0},{id:2,nom:'Menuiserie Atlas',tel:'0661 23 45 67',ice:'001234567000089',plafond:15000,solde:8400,tarif:'gros',remise:0},{id:3,nom:'حسن النجار',tel:'0670 11 22 33',ice:'',plafond:5000,solde:5600,tarif:'gros',remise:0},{id:4,nom:'Atelier Souss MDF',tel:'0528 22 33 44',ice:'002345678000012',plafond:20000,solde:3200,tarif:'gros',remise:2},{id:5,nom:'Cuisines Agadir Design',tel:'0662 98 76 54',ice:'003456789000045',plafond:25000,solde:17900,tarif:'gros',remise:3}],
+   clients:[{id:1,nom:'زبون عادي',tel:'',ice:'',plafond:0,solde:0,tarif:'detail',remise:0},{id:2,nom:'Menuiserie Atlas',tel:'0661 23 45 67',ice:'001234567000089',plafond:15000,solde:8400,tarif:'gros',remise:0},{id:3,nom:'حسن النجار',tel:'0670 11 22 33',ice:'',plafond:5000,solde:5600,tarif:'gros',remise:0},{id:4,nom:'Atelier Souss MDF',tel:'0528 22 33 44',ice:'002345678000012',plafond:20000,solde:3200,tarif:'gros',remise:2},{id:5,nom:'Cuisines Agadir Design',tel:'0662 98 76 54',ice:'003456789000045',plafond:25000,solde:17900,tarif:'gros',remise:3},{id:6,nom:'Menuiserie Al Amal',tel:'0663 44 55 66',ice:'',plafond:10000,solde:0,tarif:'gros',remise:0},{id:7,nom:'عبد الله النجار',tel:'0671 22 88 99',ice:'',plafond:3000,solde:0,tarif:'gros',remise:0}],
    fours:[{id:1,nom:'MTM Maroc',tel:'0522 40 50 60',solde:12500},{id:2,nom:'Starax Distribution',tel:'0522 70 80 90',solde:6800},{id:3,nom:'Blum Casablanca',tel:'0522 10 20 30',solde:0}],
    kits:[{id:1,aid:17,comps:[{aid:4,q:1},{aid:6,q:1}]},{id:2,aid:18,comps:[{aid:11,q:1},{aid:12,q:2}]}],
    caisses:[{nom:'الكاسة الرئيسية',solde:4850},{nom:'الكاسة 2',solde:1200}],
@@ -322,6 +322,7 @@ function seed(){
       S.docs.push({id:++S.nid,type,num:num2(type),date:d,tiers:c,lignes:L,remise:0,mode,soc:1,depot:D1,statut:mode==='كريدي'?ST.unpaid:ST.paid});
     }
   }
+  [[6,82,5],[7,70,9]].forEach(([c,from,step])=>{for(let o=-89;o<=-from+0;o+=step){const a=arts[Math.floor(rnd()*8)];const ty=rnd()<.5?'FAC':'BL';S.docs.push({id:++S.nid,type:ty,num:num2(ty),date:addDays(t,o),tiers:c,lignes:[L1(a,2+Math.floor(rnd()*10),true)],remise:0,mode:'نقدا',soc:1,depot:D1,statut:ST.paid})}});
   [[2,[[5,2],[9,1],[1,12]],-2],[5,[[7,6],[4,20],[6,20]],-1],[4,[[2,200],[8,120]],0]].forEach(([c,ls,o])=>{
     S.docs.push({id:++S.nid,type:'DEV',num:num2('DEV'),date:addDays(t,o),tiers:c,lignes:ls.map(([a,q])=>L1(arts[a-1],q,true)),remise:5,mode:'—',soc:1,depot:D1,statut:ST.wait})});
   [[1,[[2,1000],[12,300]],-20,'كريدي'],[2,[[4,60],[6,150]],-12,'شيك'],[3,[[1,100]],-6,'تحويل'],[1,[[11,50],[8,300]],-2,'كريدي'],[2,[[20,10]],-150,'نقدا']].forEach(([f,ls,o,m])=>{
@@ -682,11 +683,39 @@ function readKit(){kitE.aid=+$('#kaid').value;kitE.comps=$$('.krow').map(r=>({ai
 
 /* ---------- الزبناء والموردون ---------- */
 const relMsg=c=>`السلام عليكم ${c.nom}،\nكنذكركم بأن الحساب ديالكم عند ${soc().nom} هو ${fmt(c.solde)} درهم.\nشكرا على الثقة.`;
+let cTab='all',cPer=90,cAbs=30;
+function cliStats(){
+  const t=today(),o={};
+  S.docs.filter(d=>d.soc==S.socId&&isVA(d)&&d.tiers!=1).forEach(d=>{const x=o[d.tiers]=o[d.tiers]||{n:0,ca:0,mg:0,first:d.date,last:d.date,nP:0,caP:0,mgP:0};
+    const g=sg(d);if(g>0)x.n++;x.ca+=g*tot(d);x.mg+=g*mrg(d);if(d.date<x.first)x.first=d.date;if(g>0&&d.date>x.last)x.last=d.date;
+    if(diffDays(t,d.date)<cPer){if(g>0)x.nP++;x.caP+=g*tot(d);x.mgP+=g*mrg(d)}});
+  return S.clients.filter(c=>c.id!=1&&o[c.id]).map(c=>{const x=o[c.id];return {c,...x,abs:diffDays(t,x.last),gap:x.n>1?Math.round(diffDays(x.last,x.first)/(x.n-1)):0}});
+}
+const backMsg=c=>`السلام عليكم ${c.nom}،\nتوحشناكم عند ${soc().nom}! وصلات سلعة جديدة (مفصلات، سكك، إكسسوارات المطبخ والدريسينگ).\nمرحبا بكم فأي وقت.`;
 function vClients(){
-  return `<h1>الزبناء</h1><p class="sub">مجموع الكريدي: ${dh(sum(S.clients,c=>c.solde))}. يصبح الزبون «في خطر» عند 80% من السقف، و«موقوفا» إذا تجاوزه.</p>
-  <div class="bar-h"><button class="btn sp" data-a="cliExp">تصدير Excel</button><button class="btn p" data-a="cli" data-v="new">زبون جديد</button></div>
+  const tabs=[['all','كل الزبناء'],['top','اللي كيشريو بزاف'],['abs','الغايبين']];
+  let body='';
+  if(cTab==='all'){
+    body=`<div class="bar-h"><button class="btn sp" data-a="cliExp">تصدير Excel</button><button class="btn p" data-a="cli" data-v="new">زبون جديد</button></div>
   <section class="panel"><div class="scroll"><table><thead><tr><th>الزبون</th><th>الثمن</th><th class="n">السقف</th><th class="n">الكريدي</th><th>الاستعمال</th><th>الحالة</th><th></th></tr></thead><tbody>
   ${S.clients.map(c=>{const s=cStat(c),p=c.plafond?Math.min(100,c.solde/c.plafond*100):0;return `<tr class="click" data-a="cli" data-v="${c.id}"><td>${esc(c.nom)}</td><td>${c.tarif==='gros'?'جملة':'تقسيط'}${c.remise?' −'+c.remise+'%':''}</td><td class="n">${dh(c.plafond)}</td><td class="n"><b>${dh(c.solde)}</b></td><td style="min-width:80px"><div class="hb" style="margin:0"><div class="t"><i style="width:${p.toFixed(0)}%;background:${s[0]==='r'?'var(--brick)':s[0]==='w'?'var(--warn)':'var(--ok)'}"></i></div></div></td><td><span class="tag ${s[0]}">${s[1]}</span></td><td>${c.tel&&c.solde>0?`<a class="wa sm" href="${wa(c.tel,relMsg(c))}" target="_blank" rel="noopener">تذكير</a>`:''}</td></tr>`}).join('')}</tbody></table></div></section>`;
+  }else if(cTab==='top'){
+    const L=cliStats().filter(x=>x.nP>0).sort((a,b)=>b.nP-a.nP||b.caP-a.caP);rep.ctop=L;const mx=L[0]?.nP||1,tot2=sum(L,x=>x.caP);
+    body=`<div class="bar-h"><div class="chips">${[[30,'30 يوم'],[90,'3 شهور'],[365,'عام']].map(([k,l])=>`<button class="chip ${k===cPer?'on':''}" data-a="cper" data-v="${k}">${l}</button>`).join('')}</div><button class="btn sm sp" data-a="cliRepExp" data-v="top">Excel</button></div>
+    <p class="note" style="margin:0 0 10px">مرتبين على حساب <b>شحال من مرة شراو</b>. هادو هوما الزبناء ديال الدهب: عطيهم الأولوية، وثمن مزيان، وعيط ليهم ملي توصل سلعة جديدة.</p>
+    <section class="panel"><div class="scroll"><table><thead><tr><th>#</th><th>الزبون</th><th class="n">مرات الشرا</th><th style="min-width:80px"></th><th class="n">المبلغ</th><th class="n">من المبيعات</th>${adm()?'<th class="n">الهامش</th>':''}<th>آخر مرة</th></tr></thead><tbody>
+    ${L.map((x,i)=>`<tr class="click" data-a="cli" data-v="${x.c.id}"><td>${i+1}</td><td>${esc(x.c.nom)}</td><td class="n"><b>${x.nP}</b></td><td><div class="hb" style="margin:0"><div class="t"><i style="width:${(x.nP/mx*100).toFixed(0)}%"></i></div></div></td><td class="n">${dh(x.caP)}</td><td class="n">${tot2?Math.round(x.caP/tot2*100):0}%</td>${adm()?`<td class="n">${dh(x.mgP)}</td>`:''}<td>${fr(x.last)}</td></tr>`).join('')||'<tr><td colspan="8">ما كاين حتى زبون مسجل شرا فهاد المدة.</td></tr>'}</tbody></table></div></section>`;
+  }else{
+    const L=cliStats().filter(x=>x.n>=2&&x.abs>=cAbs).sort((a,b)=>b.ca-a.ca);rep.cabs=L;
+    body=`<div class="bar-h"><label class="lbl" style="flex-direction:row;align-items:center;gap:6px;margin:0">ما جاوش من<select data-c="cabs">${[15,30,60,90].map(x=>opt(x,x+' يوم',cAbs)).join('')}</select></label><button class="btn sm sp" data-a="cliRepExp" data-v="abs">Excel</button></div>
+    <p class="note" style="margin:0 0 10px">زبناء كانو كيشريو عندك، وغبرو. مرتبين على حساب شحال شراو فالمجموع: <b>اللول هو اللي خسرتي فيه كثر</b>. عيط ليهم ولا صيفط ليهم WhatsApp. ممكن مشاو عند شي منافس.</p>
+    <section class="panel"><div class="scroll"><table><thead><tr><th>الزبون</th><th>آخر مرة</th><th class="n">غايب</th><th>كان كيجي</th><th class="n">شرا فالمجموع</th><th class="n">مرات</th><th></th></tr></thead><tbody>
+    ${L.map(x=>`<tr><td><span data-a="cli" data-v="${x.c.id}" style="text-decoration:underline;cursor:pointer">${esc(x.c.nom)}</span></td><td>${fr(x.last)}</td><td class="n"><span class="tag ${x.abs>=90?'r':x.abs>=60?'w':''}">${x.abs} يوم</span></td><td>${x.gap?'كل '+x.gap+' يوم':'—'}${x.gap&&x.abs>x.gap*3?' <span class="tag r">غريب</span>':''}</td><td class="n">${dh(x.ca)}</td><td class="n">${x.n}</td><td style="white-space:nowrap">${x.c.tel?`<a class="wa sm" href="${wa(x.c.tel,backMsg(x.c))}" target="_blank" rel="noopener">WhatsApp</a> <a class="btn sm" href="tel:${esc(String(x.c.tel).replace(/\s/g,''))}">عيط</a>`:'<span class="note">ما عندوش نمرة</span>'}</td></tr>`).join('')||'<tr><td colspan="7">مزيان: ما كاين حتى زبون غايب.</td></tr>'}</tbody></table></div>
+    ${L.length?`<p class="note">المجموع اللي كانو كيشريو هاد الزبناء: <b>${dh(sum(L,x=>x.ca))}</b>.</p>`:''}</section>`;
+  }
+  const nAbs=cliStats().filter(x=>x.n>=2&&x.abs>=cAbs).length;
+  return `<h1>الزبناء</h1><p class="sub">مجموع الكريدي: ${dh(sum(S.clients,c=>c.solde))}. البيع لـ "زبون عادي" ما كيتحسبش هنا: <b>سجل سمية النجارين فكل بيعة</b> باش تعرف شكون كيشري.</p>
+  <div class="bar-h chips">${tabs.map(([k,t])=>`<button class="chip ${k===cTab?'on':''}" data-a="ctab" data-v="${k}">${t}${k==='abs'&&nAbs?` <b class="tag r" style="padding:0 6px">${nAbs}</b>`:''}</button>`).join('')}</div>${body}`;
 }
 function payForm(k,id){return `<div class="sec"><h2>${k==='cli'?'استخلاص دفعة':'أداء للمورد'}</h2><div class="form"><label>المبلغ<input id="pm" type="number" min="0" step="0.01"></label><label>طريقة الأداء<select id="pmode">${['نقدا','شيك','تحويل'].map(m=>opt(m,m,'')).join('')}</select></label><label>رقم الشيك<input id="pnum"></label><label>تاريخ أداء الشيك<input id="pech" type="date" value="${today()}"></label></div><button class="btn p" data-a="${k}Pay" data-v="${id}">تسجيل الدفعة</button></div>`}
 function cliHTML(id){
@@ -943,6 +972,9 @@ const ACT={
   Object.assign(c,{nom,tel:$('#c-tel').value.trim(),ice:$('#c-ice').value.trim()});if(adm()){c.plafond=num($('#c-pl').value);c.tarif=$('#c-tar').value;c.remise=Math.min(30,num($('#c-rem').value))}
   if(v==='new')S.clients.push(c);log((v==='new'?'زبون جديد: ':'تعديل زبون: ')+c.nom);save();render();openM(cliHTML(c.id));toast('تم حفظ الزبون')},
  cliPay:v=>pay('cli',v),
+ ctab:v=>{cTab=v;render()},
+ cper:v=>{cPer=+v;render()},
+ cliRepExp:v=>v==='top'?exportX(rep.ctop.map((x,i)=>({rang:i+1,client:x.c.nom,tel:x.c.tel,nb_achats:x.nP,montant:r2(x.caP),derniere_visite:x.last})),'meilleurs-clients'):exportX(rep.cabs.map(x=>({client:x.c.nom,tel:x.c.tel,derniere_visite:x.last,jours_absent:x.abs,rythme_jours:x.gap,total_achats:r2(x.ca),nb_achats:x.n})),'clients-absents'),
  cliExp:()=>exportX(S.clients.map(c=>({nom:c.nom,tel:c.tel,ice:c.ice,tarif:c.tarif,remise:c.remise,plafond:c.plafond,credit:r2(c.solde)})),'clients-'+today()),
  fou:v=>openM(fouHTML(v)),
  fouSave:v=>{const nom=$('#o-nom').value.trim();if(!nom)return toast('الاسم إجباري');let f=v==='new'?{id:Math.max(0,...S.fours.map(x=>x.id))+1,solde:0}:fou(v);Object.assign(f,{nom,tel:$('#o-tel').value.trim()});if(v==='new')S.fours.push(f);log('مورد: '+f.nom);save();render();openM(fouHTML(f.id));toast('تم حفظ المورد')},
@@ -1002,6 +1034,7 @@ const CH={
  rfrom:t=>{if(t.value){rFrom=t.value;render()}},
  rto:t=>{if(t.value){rTo=t.value;render()}},
  rdorm:t=>{rDorm=+t.value;render()},
+ cabs:t=>{cAbs=+t.value;render()},
  buyArt:t=>{const r=t.closest('.brow');r.querySelector('.b-p').value=art(t.value).pa},
  impfile:async t=>{const f=t.files[0];if(!f)return;try{let rows;if(/\.csv$/i.test(f.name))rows=parseCSV(await f.text());else{const X=await loadXL();const wb=X.read(await f.arrayBuffer());rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}
   imp=rows.map(mapRow).filter(r=>r.nom);if(!imp.length)return toast('ما لقيت حتى سطر فيه "nom" (اسم السلعة)');openM(impHTML())}catch(e){toast('ما قدرتش نقرا الملف. جرب CSV، ولا تأكد من الأنترنيت.')}},
