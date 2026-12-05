@@ -1,9 +1,10 @@
-"""Build the installable phone/PC app (PWA) in docs/ from index.html.
-index.html is the app source (also published as the Claude preview).
-Run: python3 tools/build.py   then commit docs/ (GitHub Pages serves docs/)."""
+"""Build the installable phone/PC app (PWA) from src/app.html.
+Writes the same app to the repo root and to docs/, so GitHub Pages works
+whether it serves "/ (root)" or "/docs".
+Run: python3 tools/build.py   then commit and push."""
 import pathlib, hashlib, json
 root = pathlib.Path(__file__).resolve().parent.parent
-src = (root / 'index.html').read_text(encoding='utf-8')
+src = (root / 'src' / 'app.html').read_text(encoding='utf-8')
 head, body = src.split('<header class="top">', 1)
 body = '<header class="top">' + body
 ver = hashlib.sha1(src.encode()).hexdigest()[:10]
@@ -28,6 +29,7 @@ try{{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}}
 </body>
 </html>
 '''
+import shutil
 out = root / 'docs'
 out.mkdir(exist_ok=True)
 (out / 'index.html').write_text(page, encoding='utf-8')
@@ -49,4 +51,6 @@ self.addEventListener('fetch',e=>{{
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{{if(res.ok||res.type==='opaque'){{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}}return res}})));
 }});
 ''', encoding='utf-8')
-print('built docs/ version', ver)
+for f in ['index.html','manifest.webmanifest','sw.js','icon-192.png','icon-512.png']:
+    shutil.copyfile(out / f, root / f)
+print('built root + docs/ version', ver)
