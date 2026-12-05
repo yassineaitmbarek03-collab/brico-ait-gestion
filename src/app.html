@@ -908,7 +908,7 @@ function renderLogin(){
 }
 
 /* ---------- التنقل ---------- */
-const NAV=[['dash','لوحة القيادة'],['caisse','الكاسة'],['ventes','المبيعات'],['cloture','إغلاق الكاسة'],['achats','المشتريات',1],['articles','السلع والستوك'],['inv','الجرد',1],['fab','التصنيع',1],['clients','الزبناء'],['fours','الموردون',1],['treso','الخزينة',1],['rapports','التقارير',1],['params','الإعدادات',1]];
+const NAV=[['dash','لوحة القيادة'],['caisse','Caisse'],['ventes','المبيعات'],['cloture','إغلاق الكاسة'],['achats','المشتريات',1],['articles','السلع والستوك'],['inv','الجرد',1],['fab','التصنيع',1],['clients','الزبناء'],['fours','الموردون',1],['treso','الخزينة',1],['rapports','التقارير',1],['params','الإعدادات',1]];
 const VIEWS={dash:vDash,caisse:vCaisse,ventes:vVentes,cloture:vCloture,achats:vAchats,articles:vArticles,inv:vInv,fab:vFab,clients:vClients,fours:vFours,treso:vTreso,rapports:vRapports,params:vParams};
 let view='dash';
 function route(){const h=location.hash.slice(1);if(VIEWS[h])view=h;closeM();render()}
