@@ -73,7 +73,28 @@ Tu reprends le développement de **BRICO AIT Gestion**, un logiciel de gestion c
     - **7 copies automatiques quotidiennes** dans le téléphone, restaurables en un clic ;
     - indicateur « stockage protégé ✓ ».
 18. **Démarrage** : données de démonstration, bouton « commencer avec un magasin vide » et bouton pour remettre la démo.
-19. **Performance** testée avec 5 000 articles et 50 000 ventes : chargement en moins d'une seconde. La grille de caisse est limitée à 60 articles et la liste des articles à 300 (la recherche sert à trouver le reste).
+19. **Casse et pertes** (menu « الكسر والضياع », accessible à tous) :
+    - déclaration avec article, dépôt, quantité, cause (casse, vol, défaut fournisseur, perdu, abîmé, erreur, autre) et note ;
+    - l'utilisateur et l'heure sont enregistrés ;
+    - le stock diminue avec un mouvement tracé ;
+    - le vendeur ne voit que ses propres déclarations ;
+    - l'admin voit la valeur, les totaux par cause et par employé, et l'export Excel ;
+    - jamais supprimé : l'annulation par l'admin remet le stock et garde la trace.
+    - Les pertes (déclarations + écarts d'inventaire au coût) sont déduites du bénéfice net (tableau de bord et rapports).
+20. **Hausses de prix d'achat** :
+    - détection d'une hausse d'au moins 5 % entre deux achats (sur 90 jours) ;
+    - impact sur la marge ;
+    - nouveau prix détail et gros proposé, en gardant l'ancienne marge ;
+    - application seulement après « appliquer » puis « confirmer » ;
+    - bouton « ignorer » ;
+    - section dans Achats et fenêtre juste après un achat concerné.
+21. **Protection contre les erreurs** :
+    - prix minimum facultatif par article (`pmin`), sinon le coût ;
+    - vente sous le minimum ou à perte, ou dépassement du plafond de crédit : confirmation pour l'admin, et pour le vendeur **code PIN du gérant saisi sur place** ;
+    - les tentatives refusées et les autorisations sont enregistrées dans le journal, avec `d.auth` sur le document ;
+    - alerte « articles vendus sous le coût » (détail ou gros) ;
+    - les modifications de prix inhabituelles (plus de 25 %, ou sous le coût) demandent une confirmation et sont marquées ⚠️ dans le journal.
+22. **Performance** testée avec 5 000 articles et 50 000 ventes : chargement en moins d'une seconde. La grille de caisse est limitée à 60 articles et la liste des articles à 300 (la recherche sert à trouver le reste).
 
 ## Règles à respecter
 - Écrire au propriétaire en **darija marocaine en lettres arabes** (jamais en lettres latines), de façon simple, **une seule étape à la fois**, et lui demander une capture d'écran.
@@ -87,7 +108,8 @@ Tu reprends le développement de **BRICO AIT Gestion**, un logiciel de gestion c
 1. **Synchronisation cloud** : plusieurs appareils et plusieurs magasins, suivi en direct depuis la maison, sauvegarde automatique hors du téléphone, alertes envoyées au téléphone de l'admin. C'est la priorité si un deuxième magasin ou un vendeur sur son propre téléphone arrive. En attente : savoir s'il y a un PC au comptoir.
 2. **Ouverture de caisse** avec fond de caisse (le matin), à intégrer dans le calcul de la clôture.
 3. Renommer « إغلاق الكاسة » en « Clôture de caisse » (si le propriétaire le veut).
-4. Comparaison des prix entre plusieurs fournisseurs par article.
-5. Impression d'étiquettes code-barres.
+4. **Groupe 2 validé** : plusieurs fournisseurs par article avec comparaison (transport compris) ; rapports avancés (jour de la semaine, panier moyen, taux de retour, comparaison mensuelle et annuelle) ; rentabilité réelle par client (remises, retours, impayés).
+5. **Groupe 3 validé** : étiquettes code-barres (plusieurs formats) ; budget des dépenses par catégorie ; prévision de trésorerie sur 30, 60 et 90 jours.
+   Écartés pour l'instant : pointage des présences, points de fidélité, budget d'achat par fournisseur, centre de notifications complet, rentabilité par magasin (à faire avec le cloud).
 6. Droits personnalisés par utilisateur (au-delà des rôles admin et vendeur).
 7. Assistant vocal IA (plus tard, avec la clé API derrière un Cloudflare Worker, jamais dans le dépôt).
