@@ -328,13 +328,15 @@ function seed(){
   [[1,[[2,1000],[12,300]],-20,'كريدي'],[2,[[4,60],[6,150]],-12,'شيك'],[3,[[1,100]],-6,'تحويل'],[1,[[11,50],[8,300]],-2,'كريدي'],[2,[[20,10]],-150,'نقدا']].forEach(([f,ls,o,m])=>{
     S.docs.push({id:++S.nid,type:'BA',num:num2('BA'),date:addDays(t,o),tiers:f,lignes:ls.map(([a,q])=>({aid:a,nom:arts[a-1].nom,q,pu:arts[a-1].pa,pa:arts[a-1].pa,tva:20})),remise:0,mode:m,soc:1,statut:m==='كريدي'?ST.unpaid:ST.paid,depot:D2})});
   S.docs.forEach(d=>{if(d.type==='DEV')return;d.lignes.forEach(l=>S.mvts.push({date:d.date,aid:l.aid,depot:d.type==='BA'?D2:D1,q:d.type==='BA'?l.q:-l.q,motif:TYPES[d.type]+' '+d.num}))});
+  const LOC={'مفصلات':'A1','سكك الجرارات':'A2','مقابض':'A3','مطبخ':'B1','دريسينگ':'B2','إكسسوارات':'B3','براغي':'C1','مستهلكات':'C2','كيتات':'C3'};
+  S.arts.forEach(a=>{a.loc={[D1]:LOC[a.cat]||'',[D2]:LOC[a.cat]?'R'+LOC[a.cat]:''}});
   return migrate(S);
 }
 function migrate(S){
   S.logs=S.logs||[];S.clotures=S.clotures||[];S.regs=S.regs||[];S.kits=S.kits||[];
   S.users.forEach(u=>{if(!u.pin)u.pin=u.role==='admin'?'1234':'0000'});
   S.socs.forEach(s=>['if_','rc','patente','cnss','rib'].forEach(k=>{if(s[k]==null)s[k]=''}));
-  S.arts.forEach(a=>{if(a.tva==null)a.tva=20;if(a.pv2==null)a.pv2=r2(a.pv*.92);if(a.barcode==null)a.barcode=''});
+  S.arts.forEach(a=>{if(!a.loc)a.loc={};if(a.pal==null)a.pal=a.pa;if(a.tva==null)a.tva=20;if(a.pv2==null)a.pv2=r2(a.pv*.92);if(a.barcode==null)a.barcode=''});
   S.clients.forEach(c=>{if(!c.tarif)c.tarif='detail';if(c.remise==null)c.remise=0});
   S.docs.forEach(d=>{d.lignes.forEach(l=>{if(l.tva==null)l.tva=20});if(!d.depot)d.depot=D1});
   return S;
@@ -379,6 +381,8 @@ const soc=()=>S.socs.find(s=>s.id==S.socId)||S.socs[0];
 const nid=()=>++S.nid;
 const nextNum=t=>{S.seq[t]=(S.seq[t]||0)+1;return t+'-'+today().slice(0,4)+'-'+String(S.seq[t]).padStart(4,'0')};
 const stk=a=>sum(S.depots,d=>a.stock[d]||0);
+const loc=(a,d)=>(a.loc&&a.loc[d])||'';
+const locTag=(a,d)=>loc(a,d)?`<span class="tag" style="background:#141210;color:#fff">${esc(loc(a,d))}</span>`:'';
 const tot=d=>sum(d.lignes,l=>l.q*l.pu)*(1-(d.remise||0)/100);
 const mrg=d=>sum(d.lignes,l=>l.q*(l.pu*(1-(d.remise||0)/100)-l.pa));
 const isV=d=>d.type==='TK'||d.type==='FAC'||d.type==='BL';
@@ -415,7 +419,7 @@ function parseCSV(t){
   const h=(rows.shift()||[]).map(x=>x.replace(/^﻿/,''));
   return rows.filter(r=>r.some(x=>String(x).trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));
 }
-const COLS={code:['code','الكود','ref','référence','reference'],nom:['nom','designation','désignation','الاسم','السلعة','article','libellé','libelle'],cat:['categorie','catégorie','famille','الفئة'],marque:['marque','الماركة'],unite:['unite','unité','الوحدة'],pa:['pa','prix achat',"prix d'achat",'ثمن الشراء'],pv:['pv','prix vente','prix de vente','ثمن البيع'],pv2:['pv2','prix gros','ثمن الجملة'],tva:['tva'],min:['min','stock min','الحد الأدنى'],s0:['stock','stock magasin','المحل'],s1:['stock depot','stock dépôt','المخزن'],barcode:['barcode','code barre','code-barre','الكود بار']};
+const COLS={code:['code','الكود','ref','référence','reference'],nom:['nom','designation','désignation','الاسم','السلعة','article','libellé','libelle'],cat:['categorie','catégorie','famille','الفئة'],marque:['marque','الماركة'],unite:['unite','unité','الوحدة'],pa:['pa','prix achat',"prix d'achat",'ثمن الشراء'],pv:['pv','prix vente','prix de vente','ثمن البيع'],pv2:['pv2','prix gros','ثمن الجملة'],tva:['tva'],min:['min','stock min','الحد الأدنى'],s0:['stock','stock magasin','المحل'],s1:['stock depot','stock dépôt','المخزن'],barcode:['barcode','code barre','code-barre','الكود بار'],l0:['emplacement','البلاصة','emplacement magasin'],l1:['emplacement depot','emplacement dépôt','بلاصة المخزن']};
 const mapRow=r=>{const o={},ks=Object.keys(r);for(const [k,al] of Object.entries(COLS)){const f=ks.find(x=>al.includes(String(x).trim().toLowerCase()));if(f!=null&&String(r[f]).trim()!=='')o[k]=String(r[f]).trim()}return o};
 let imp=[];
 
@@ -472,9 +476,9 @@ function freq(docs){
 let cart=[],pQ='',pCat='الكل',pCli=1,pMode='نقدا',pType='TK',pDep=D1,pRem=0,pWarn=false,pFrom=null;
 function prodGrid(){
   const q=pQ.toLowerCase(),c=cli(pCli);
-  const L=S.arts.filter(a=>(pCat==='الكل'||a.cat===pCat)&&(!q||(a.nom+' '+a.code+' '+a.marque+' '+a.barcode).toLowerCase().includes(q)));
+  const L=S.arts.filter(a=>(pCat==='الكل'||a.cat===pCat)&&(!q||(a.nom+' '+a.code+' '+a.marque+' '+a.barcode+' '+loc(a,pDep)).toLowerCase().includes(q)));
   if(!L.length)return '<p class="empty">لم يتم العثور على أي سلعة.</p>';
-  return L.slice(0,60).map(a=>{const s=a.stock[pDep]||0;return `<button class="prod ${s<=0?'out':''}" data-a="add" data-v="${a.id}"><small>${lat(a.code+', '+a.marque)}</small><span class="pnm">${esc(a.nom)}</span><span class="pr">${dh(price(a,c))}</span><small class="${s<=a.min?'lo':''}">${s} ${esc(a.unite)} في ${esc(pDep)}</small></button>`}).join('')+(L.length>60?`<p class="empty" style="grid-column:1/-1">${L.length} سلعة: كتب الاسم ولا الكود باش تلقاها.</p>`:'');
+  return L.slice(0,60).map(a=>{const s=a.stock[pDep]||0;return `<button class="prod ${s<=0?'out':''}" data-a="add" data-v="${a.id}"><small>${lat(a.code+', '+a.marque)}</small><span class="pnm">${esc(a.nom)}</span><span class="pr">${dh(price(a,c))}</span><small class="${s<=a.min?'lo':''}">${s} ${esc(a.unite)} في ${esc(pDep)} ${locTag(a,pDep)}</small></button>`}).join('')+(L.length>60?`<p class="empty" style="grid-column:1/-1">${L.length} سلعة: كتب الاسم ولا الكود باش تلقاها.</p>`:'');
 }
 function cartBox(){
   const c=cli(pCli)||S.clients[0],st=cStat(c),t=sum(cart,l=>l.q*l.pu)*(1-pRem/100);
@@ -592,9 +596,27 @@ function vVentes(){
 let buy=[],bh={};
 function vAchats(){
   const L=S.docs.filter(d=>d.soc==S.socId&&d.type==='BA').sort((a,b)=>b.date.localeCompare(a.date));
-  return `<h1>المشتريات</h1><p class="sub">استلام السلع من الموردين. كل عملية شراء تُحدّث الستوك وثمن الشراء.</p>
+  return `<h1>المشتريات</h1><p class="sub">استلام السلع من الموردين. كل شراء كيحدّث الستوك والتكلفة المتوسطة.</p>
   <div class="bar-h"><button class="btn p sp" data-a="newBuy">شراء جديد</button></div>
-  <section class="panel">${L.length?`<div class="scroll"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>المورد</th><th>الأداء</th><th class="n">المجموع</th><th>الحالة</th></tr></thead><tbody>${L.map(d=>`<tr class="click" data-a="doc" data-v="${d.id}"><td>${lat(d.num)}</td><td>${fr(d.date)}</td><td>${lat(fou(d.tiers)?.nom||'')}</td><td>${esc(d.mode)}</td><td class="n">${dh(tot(d))}</td><td>${stTag(d.statut)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا توجد مشتريات.</p>'}</section>`;
+  ${sugHTML()}
+  <section class="panel"><h2>وصولات الشراء</h2>${L.length?`<div class="scroll"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>المورد</th><th>الأداء</th><th class="n">المجموع</th><th>الحالة</th></tr></thead><tbody>${L.map(d=>`<tr class="click" data-a="doc" data-v="${d.id}"><td>${lat(d.num)}</td><td>${fr(d.date)}</td><td>${lat(fou(d.tiers)?.nom||'')}</td><td>${esc(d.mode)}</td><td class="n">${dh(tot(d))}</td><td>${stTag(d.statut)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا توجد مشتريات.</p>'}</section>`;
+}
+/* Suggestion de commande : stock sous le minimum ou couvrant moins de 15 jours de ventes */
+function suggest(){
+  const t=today(),sold={},lastF={};
+  S.docs.forEach(d=>{if(isV(d)&&diffDays(t,d.date)<30)d.lignes.forEach(l=>sold[l.aid]=(sold[l.aid]||0)+l.q);
+    if(d.type==='BA')d.lignes.forEach(l=>{if(!lastF[l.aid]||d.date>lastF[l.aid].date)lastF[l.aid]={date:d.date,f:d.tiers,pa:l.pu}})});
+  return S.arts.filter(a=>!S.kits.some(k=>k.aid===a.id)).map(a=>{const s=stk(a),v=sold[a.id]||0,cible=Math.max(2*a.min,Math.ceil(v*1.5));
+    const q=Math.max(0,Math.ceil(cible-s));return {a,s,v,q,f:lastF[a.id]?.f||S.fours[0]?.id,pa:lastF[a.id]?.pa??a.pal??a.pa,jours:v?Math.floor(s/(v/30)):999}})
+   .filter(x=>x.q>0&&(x.s<=x.a.min||x.jours<15)).sort((x,y)=>x.jours-y.jours);
+}
+function sugHTML(){
+  const L=suggest();if(!L.length)return '<section class="panel" style="margin-bottom:14px"><h2>اقتراح الطلبية</h2><p class="empty">مزيان: الستوك كافي، ما خاصك تطلب والو دابا.</p></section>';
+  const G={};L.forEach(x=>(G[x.f]=G[x.f]||[]).push(x));
+  return `<section class="panel" style="margin-bottom:14px"><h2>اقتراح الطلبية (${L.length} سلعة)</h2><p class="note" style="margin:-4px 0 10px">السلع اللي تحت الحد الأدنى، ولا اللي ما كيكفيهاش الستوك 15 يوم على حساب البيع ديال آخر 30 يوم. الكمية المقترحة كتكفي حوالي 45 يوم. المورد = آخر واحد شريتي منو.</p>
+  ${Object.entries(G).map(([fid,X])=>{const f=fou(fid);return `<div class="sec" style="margin-top:6px"><div class="bar-h" style="margin-bottom:6px"><b>${lat(f?.nom||'بلا مورد')}</b><span class="note" style="margin:0">≈ ${dh(sum(X,x=>x.q*x.pa))}</span>
+   <span class="sp"></span>${f&&f.tel?`<a class="wa sm" href="${wa(f.tel,`Bonjour ${f.nom},\nBon de commande ${soc().nom} :\n`+X.map(x=>`- ${x.a.code} ${x.a.nom} : ${x.q} ${x.a.unite}`).join('\n')+'\nMerci.')}" target="_blank" rel="noopener">صيفط الطلبية WhatsApp</a>`:''}<button class="btn sm p" data-a="sugBuy" data-v="${fid}">صاوب وصل الشراء</button></div>
+   <div class="scroll"><table><thead><tr><th>السلعة</th><th class="n">الستوك</th><th class="n">تباع فـ 30 يوم</th><th class="n">كيكفي</th><th class="n">نطلب</th></tr></thead><tbody>${X.map(x=>`<tr><td>${lat(x.a.nom)}</td><td class="n ${x.s<=x.a.min?'lo':''}">${x.s}</td><td class="n">${x.v}</td><td class="n">${x.jours>=999?'—':x.jours+' يوم'}</td><td class="n"><b>${x.q}</b></td></tr>`).join('')}</tbody></table></div></div>`}).join('')}</section>`;
 }
 function buyHTML(){
   return `<h2>شراء جديد</h2><div class="form">
@@ -612,16 +634,16 @@ function readBuy(){bh={f:$('#bf').value,d:$('#bd').value,m:$('#bm').value,num:$(
 let aQ='',aCat='الكل';
 function artTable(){
   const q=aQ.toLowerCase();
-  const L=S.arts.filter(a=>(aCat==='الكل'||a.cat===aCat)&&(!q||(a.nom+' '+a.code+' '+a.marque+' '+a.barcode).toLowerCase().includes(q)));
+  const L=S.arts.filter(a=>(aCat==='الكل'||a.cat===aCat)&&(!q||(a.nom+' '+a.code+' '+a.marque+' '+a.barcode+' '+Object.values(a.loc||{}).join(' ')).toLowerCase().includes(q)));
   if(!L.length)return '<p class="empty">لا توجد سلع. زيد سلعة، ولا استورد من Excel.</p>';
   return `<div class="scroll"><table><thead><tr><th>الكود</th><th>السلعة</th><th>الماركة</th>${adm()?'<th class="n">الشراء</th>':''}<th class="n">التقسيط</th><th class="n">الجملة</th>${adm()?'<th class="n">الهامش</th>':''}${S.depots.map(d=>`<th class="n">${esc(d)}</th>`).join('')}<th class="n">المجموع</th></tr></thead><tbody>
-  ${L.slice(0,300).map(a=>{const s=stk(a);return `<tr class="click" data-a="art" data-v="${a.id}"><td>${lat(a.code)}</td><td>${lat(a.nom)}</td><td>${lat(a.marque)}</td>${adm()?`<td class="n">${dh(a.pa)}</td>`:''}<td class="n">${dh(a.pv)}</td><td class="n">${dh(a.pv2)}</td>${adm()?`<td class="n">${a.pv?Math.round((a.pv-a.pa)/a.pv*100):0}%</td>`:''}${S.depots.map(d=>`<td class="n">${a.stock[d]||0}</td>`).join('')}<td class="n ${s<=a.min?'lo':''}">${s}</td></tr>`}).join('')}</tbody></table></div>
+  ${L.slice(0,300).map(a=>{const s=stk(a);return `<tr class="click" data-a="art" data-v="${a.id}"><td>${lat(a.code)}</td><td>${lat(a.nom)}</td><td>${lat(a.marque)}</td>${adm()?`<td class="n">${dh(a.pa)}</td>`:''}<td class="n">${dh(a.pv)}</td><td class="n">${dh(a.pv2)}</td>${adm()?`<td class="n">${a.pv?Math.round((a.pv-a.pa)/a.pv*100):0}%</td>`:''}${S.depots.map(d=>`<td class="n">${a.stock[d]||0} ${locTag(a,d)}</td>`).join('')}<td class="n ${s<=a.min?'lo':''}">${s}</td></tr>`}).join('')}</tbody></table></div>
   ${L.length>300?`<p class="note">كيبانو غير 300 من ${L.length}. قلب بالاسم ولا الكود.</p>`:''}${adm()?`<p class="note">${L.length} سلعة. قيمة الستوك بثمن الشراء: ${dh(sum(L,a=>stk(a)*a.pa))}.</p>`:''}`;
 }
 function vArticles(){
   const cats=['الكل',...new Set(S.arts.map(a=>a.cat))];
   return `<h1>السلع والستوك</h1><p class="sub">الستوك في كل مستودع، تاريخ الحركات، والتحويلات. بالأحمر: تحت الحد الأدنى.</p>
-  <div class="bar-h"><input type="search" data-i="aq" placeholder="ابحث عن سلعة" value="${esc(aQ)}"><select data-c="acat">${cats.map(c=>opt(c,c,aCat)).join('')}</select>
+  <div class="bar-h"><input type="search" data-i="aq" placeholder="ابحث: الاسم، الكود ولا البلاصة (A1)" value="${esc(aQ)}"><select data-c="acat">${cats.map(c=>opt(c,c,aCat)).join('')}</select>
   ${adm()?'<button class="btn sp" data-a="impOpen">استيراد من Excel</button><button class="btn" data-a="artExp">تصدير Excel</button><button class="btn p" data-a="art" data-v="new">سلعة جديدة</button>':''}</div>
   <section class="panel" id="atable">${artTable()}</section>`;
 }
@@ -631,7 +653,9 @@ function artHTML(id){
   const H=id==='new'?[]:S.mvts.filter(m=>m.aid==a.id).slice(-15).reverse();
   const f=(k,l,t='text')=>`<label>${l}<input id="f-${k}" type="${t}" value="${esc(a[k])}" ${ro} ${t==='number'?'step="0.01" min="0"':''}></label>`;
   return `<h2>${id==='new'?'سلعة جديدة':lat(a.nom)}</h2>
-  <div class="form">${f('code','الكود')}${f('nom','الاسم')}${f('cat','الفئة')}${f('marque','الماركة')}${f('unite','الوحدة')}${f('barcode','الكود-بار (اختياري)')}${adm()?f('pa','ثمن الشراء (TTC)','number'):''}${f('pv','ثمن التقسيط (TTC)','number')}${f('pv2','ثمن الجملة (TTC)','number')}<label>TVA<select id="f-tva" ${ro}>${TVAS.map(x=>opt(x,x+' %',a.tva)).join('')}</select></label>${f('min','الحد الأدنى للستوك','number')}</div>
+  <div class="form">${f('code','الكود')}${f('nom','الاسم')}${f('cat','الفئة')}${f('marque','الماركة')}${f('unite','الوحدة')}${f('barcode','الكود-بار (اختياري)')}${adm()?f('pa','التكلفة المتوسطة (TTC)','number'):''}${f('pv','ثمن التقسيط (TTC)','number')}${f('pv2','ثمن الجملة (TTC)','number')}<label>TVA<select id="f-tva" ${ro}>${TVAS.map(x=>opt(x,x+' %',a.tva)).join('')}</select></label>${f('min','الحد الأدنى للستوك','number')}</div>
+  <div class="form">${S.depots.map((d,i)=>`<label>البلاصة فـ ${esc(d)} (مثلا A1)<input id="f-l${i}" value="${esc(loc(a,d))}" ${ro} style="text-transform:uppercase"></label>`).join('')}</div>
+  ${adm()&&id!=='new'?`<p class="note" style="margin:0 0 8px">آخر ثمن شراء: <b>${dh(a.pal??a.pa)}</b>. التكلفة المتوسطة كتتحسب بوحدها مع كل شراء (AVCO): هي اللي كيتحسب بيها الربح.</p>`:''}
   ${id==='new'?`<div class="form">${S.depots.map((d,i)=>`<label>الستوك الأولي في ${esc(d)}<input id="f-s${i}" type="number" min="0" value="0"></label>`).join('')}</div>`:`<p>${S.depots.map(d=>`${esc(d)}: <b>${a.stock[d]||0}</b>`).join('، ')} ${esc(a.unite)}</p>`}
   ${adm()?`<div class="acts"><button class="btn p" data-a="artSave" data-v="${a.id}">حفظ</button></div>`:''}
   ${id!=='new'&&adm()?`<div class="sec"><h2>تحويل بين المستودعات</h2><div class="form"><label>من<select id="tf">${S.depots.map(d=>opt(d,d,D2)).join('')}</select></label><label>إلى<select id="tt">${S.depots.map(d=>opt(d,d,D1)).join('')}</select></label><label>الكمية<input id="tq" type="number" min="1" value="1"></label></div><button class="btn" data-a="transfer" data-v="${a.id}">تحويل</button></div>`:''}
@@ -646,18 +670,19 @@ function impHTML(){
 }
 
 /* ---------- الجرد ---------- */
-let iDep=D1,iCat='الكل',iQ='',invC={},invArm=false;
+let iDep=D1,iCat='الكل',iQ='',invC={},invArm=false,iSort='loc';
 function vInv(){
   const cats=['الكل',...new Set(S.arts.map(a=>a.cat))],q=iQ.toLowerCase();
-  const L=S.arts.filter(a=>(iCat==='الكل'||a.cat===iCat)&&(!q||(a.nom+' '+a.code).toLowerCase().includes(q)));
+  const L=S.arts.filter(a=>(iCat==='الكل'||a.cat===iCat)&&(!q||(a.nom+' '+a.code+' '+loc(a,iDep)).toLowerCase().includes(q)));
+  if(iSort==='loc')L.sort((x,y)=>(loc(x,iDep)||'~').localeCompare(loc(y,iDep)||'~')||x.code.localeCompare(y.code));
   const C=invC[iDep]||{};const ch=Object.entries(C).filter(([id,v])=>v!==''&&art(id)&&num(v)!==(art(id).stock[iDep]||0));
   const val=sum(ch,([id,v])=>(num(v)-(art(id).stock[iDep]||0))*art(id).pa);
   return `<h1>الجرد (Inventaire)</h1><p class="sub">حسب السلعة اللي فالمستودع، وكتب العدد الحقيقي. الفرق كيبان، ومن بعد "تطبيق الجرد" كيصحح الستوك. خلي الخانة خاوية إلا ما حسبتيهاش.</p>
-  <div class="bar-h"><select data-c="idep">${S.depots.map(d=>opt(d,d,iDep)).join('')}</select><select data-c="icat">${cats.map(c=>opt(c,c,iCat)).join('')}</select><input type="search" data-i="iq" placeholder="ابحث" value="${esc(iQ)}"></div>
+  <div class="bar-h"><select data-c="idep">${S.depots.map(d=>opt(d,d,iDep)).join('')}</select><select data-c="icat">${cats.map(c=>opt(c,c,iCat)).join('')}</select><input type="search" data-i="iq" placeholder="ابحث ولا البلاصة (A1)" value="${esc(iQ)}"><select data-c="isort">${opt('loc','مرتبة حسب البلاصة',iSort)}${opt('none','الترتيب العادي',iSort)}</select></div>
   <div class="panel" style="margin-bottom:12px"><b>${ch.length}</b> سلعة فيها فرق. قيمة الفرق بثمن الشراء: <b class="${val<0?'diffm':'diffp'}">${dh(val)}</b>
   <div class="acts" style="margin-top:8px"><button class="btn ${invArm?'p':''}" data-a="invApply">${invArm?'تأكيد: تصحيح '+ch.length+' سلعة':'تطبيق الجرد'}</button><button class="btn" data-a="invClear">مسح الأعداد</button></div></div>
-  <section class="panel"><div class="scroll"><table class="inv"><thead><tr><th>الكود</th><th>السلعة</th><th class="n">فالتطبيق</th><th class="n">العدد الحقيقي</th><th class="n">الفرق</th></tr></thead><tbody>
-  ${L.map(a=>{const sy=a.stock[iDep]||0,v=C[a.id]??'',df=v===''?'':num(v)-sy;return `<tr><td>${lat(a.code)}</td><td>${lat(a.nom)}</td><td class="n">${sy}</td><td class="n"><input type="number" min="0" data-i="inv" data-v="${a.id}" value="${esc(v)}" placeholder="${sy}"></td><td class="n" id="idf${a.id}">${df===''?'':`<span class="${df<0?'diffm':df>0?'diffp':''}">${df>0?'+':''}${df}</span>`}</td></tr>`}).join('')||'<tr><td colspan="5">لا توجد سلع.</td></tr>'}</tbody></table></div></section>`;
+  <section class="panel"><div class="scroll"><table class="inv"><thead><tr><th>البلاصة</th><th>الكود</th><th>السلعة</th><th class="n">فالتطبيق</th><th class="n">العدد الحقيقي</th><th class="n">الفرق</th></tr></thead><tbody>
+  ${L.map(a=>{const sy=a.stock[iDep]||0,v=C[a.id]??'',df=v===''?'':num(v)-sy;return `<tr><td>${locTag(a,iDep)}</td><td>${lat(a.code)}</td><td>${lat(a.nom)}</td><td class="n">${sy}</td><td class="n"><input type="number" min="0" data-i="inv" data-v="${a.id}" value="${esc(v)}" placeholder="${sy}"></td><td class="n" id="idf${a.id}">${df===''?'':`<span class="${df<0?'diffm':df>0?'diffp':''}">${df>0?'+':''}${df}</span>`}</td></tr>`}).join('')||'<tr><td colspan="6">لا توجد سلع.</td></tr>'}</tbody></table></div></section>`;
 }
 
 /* ---------- التصنيع ---------- */
@@ -733,10 +758,13 @@ function cliHTML(id){
   ${D.length?`<div class="sec"><h2>الوثائق</h2><div class="scroll"><table><tbody>${D.map(d=>`<tr class="click" data-a="doc" data-v="${d.id}"><td>${lat(d.num)}</td><td>${fr(d.date)}</td><td>${esc(d.mode)}</td><td class="n">${dh(sg(d)*tot(d))}</td><td>${stTag(d.statut)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
 }
 function vFours(){
+  const A=agingF(),bk=[0,0,0,0];A.forEach(x=>x.bk.forEach((v,i)=>bk[i]+=v));const ag={};A.forEach(x=>ag[x.f.id]=x);
   return `<h1>الموردون</h1><p class="sub">عليك ${dh(sum(S.fours,f=>f.solde))} في المجموع.</p>
-  <div class="bar-h"><button class="btn p sp" data-a="fou" data-v="new">مورد جديد</button></div>
-  <section class="panel"><div class="scroll"><table><thead><tr><th>المورد</th><th>الهاتف</th><th class="n">مشتريات الشهر</th><th class="n">الباقي للأداء</th></tr></thead><tbody>
-  ${S.fours.map(f=>`<tr class="click" data-a="fou" data-v="${f.id}"><td>${lat(f.nom)}</td><td style="white-space:nowrap">${lat(f.tel)}</td><td class="n">${dh(sum(S.docs.filter(d=>d.type==='BA'&&d.tiers==f.id&&d.date.slice(0,7)===today().slice(0,7)),tot))}</td><td class="n"><b>${dh(f.solde)}</b></td></tr>`).join('')||'<tr><td colspan="4">لا يوجد موردون.</td></tr>'}</tbody></table></div></section>`;
+  <div class="bar-h"><button class="btn sm" data-a="fouAgeExp">Excel</button><button class="btn p sp" data-a="fou" data-v="new">مورد جديد</button></div>
+  <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${['أقل من 30 يوم','30-60 يوم','60-90 يوم','أكثر من 90'].map((l,i)=>`<div class="panel kpi" style="padding:8px"><div class="l">${l}</div><div class="v" style="font-size:15px">${dh(bk[i])}</div></div>`).join('')}</div>
+  <p class="note" style="margin:0 0 10px">الديون حسب القدم: شحال من وقت وانت مسال لكل مورد. اللي فوق 60 يوم خلصو هوما اللولين باش تحافظ على الثقة والأثمنة.</p>
+  <section class="panel"><div class="scroll"><table><thead><tr><th>المورد</th><th>الهاتف</th><th class="n">مشتريات الشهر</th><th class="n">الباقي للأداء</th><th>أقدم دين</th><th>آخر أداء</th></tr></thead><tbody>
+  ${S.fours.map(f=>{const x=ag[f.id];return `<tr class="click" data-a="fou" data-v="${f.id}"><td>${lat(f.nom)}</td><td style="white-space:nowrap">${lat(f.tel)}</td><td class="n">${dh(sum(S.docs.filter(d=>d.type==='BA'&&d.tiers==f.id&&d.date.slice(0,7)===today().slice(0,7)),tot))}</td><td class="n"><b>${dh(f.solde)}</b></td><td>${x?`<span class="tag ${x.days>=90?'r':x.days>=60?'w':''}">${x.days} يوم</span>`:'—'}</td><td>${x&&x.last?fr(x.last):'—'}</td></tr>`}).join('')||'<tr><td colspan="6">لا يوجد موردون.</td></tr>'}</tbody></table></div></section>`;
 }
 function fouHTML(id){
   const f=id==='new'?{id:'new',nom:'',tel:'',solde:0}:fou(id);
@@ -791,13 +819,25 @@ function vTreso(){
 
 /* ---------- التقارير ---------- */
 let rFrom=addDays(today(),-29),rTo=today(),rDorm=60,rep={};
+/* Ancienneté des dettes : le solde est couvert par les documents à crédit les plus récents */
+function ageOf(docs,solde){
+  const t=today(),bk=[0,0,0,0];let rem=solde,oldest=t;
+  for(const d of docs.slice().sort((a,b)=>a.date<b.date?1:-1)){if(rem<=0.005)break;const part=Math.min(rem,tot(d));const dd=diffDays(t,d.date);bk[dd<30?0:dd<60?1:dd<90?2:3]+=part;rem-=part;oldest=d.date}
+  if(rem>0.005)bk[3]+=rem;
+  return {bk,days:rem>0.005?Math.max(90,diffDays(t,oldest)):diffDays(t,oldest)};
+}
 function aging(){
-  const t=today();
   return S.clients.filter(c=>c.solde>0).map(c=>{
-    const unpaid=S.docs.filter(d=>d.tiers==c.id&&isV(d)&&d.statut===ST.unpaid).map(d=>d.date).sort();
+    const a=ageOf(S.docs.filter(d=>d.tiers==c.id&&isV(d)&&d.mode==='كريدي'),c.solde);
     const last=S.regs.filter(r=>r.sens==='client'&&r.tid==c.id).map(r=>r.date).sort().pop()||'';
-    const days=unpaid[0]?diffDays(t,unpaid[0]):0;
-    return {c,days,last};
+    return {c,days:a.days,bk:a.bk,last};
+  }).sort((a,b)=>b.days-a.days);
+}
+function agingF(){
+  return S.fours.filter(f=>f.solde>0).map(f=>{
+    const a=ageOf(S.docs.filter(d=>d.tiers==f.id&&d.type==='BA'&&d.mode==='كريدي'),f.solde);
+    const last=S.regs.filter(r=>r.sens==='four'&&r.tid==f.id).map(r=>r.date).sort().pop()||'';
+    return {f,days:a.days,bk:a.bk,last};
   }).sort((a,b)=>b.days-a.days);
 }
 function vRapports(){
@@ -812,7 +852,7 @@ function vRapports(){
   const lastSale={};S.docs.filter(isV).forEach(d=>d.lignes.forEach(l=>{if(!lastSale[l.aid]||d.date>lastSale[l.aid])lastSale[l.aid]=d.date}));
   const dorm=S.arts.filter(a=>stk(a)>0&&(!lastSale[a.id]||diffDays(t,lastSale[a.id])>=rDorm)).map(a=>({a,last:lastSale[a.id]||'',val:stk(a)*a.pa})).sort((x,y)=>y.val-x.val);rep.dorm=dorm;
   const ag=aging();rep.ag=ag;
-  const bk=[0,0,0,0];ag.forEach(x=>{bk[x.days<30?0:x.days<60?1:x.days<90?2:3]+=x.c.solde});
+  const bk=[0,0,0,0];ag.forEach(x=>x.bk.forEach((v,i)=>bk[i]+=v));
   const tops=F.slice(0,20),fmx=tops[0]?.n||1;
   const pre=[['30','30 يوم'],['m','هاد الشهر'],['pm','الشهر اللي فات'],['y','هاد العام']];
   return `<h1>التقارير</h1><p class="sub">من ${fr(rFrom)} إلى ${fr(rTo)}.</p>
@@ -921,32 +961,33 @@ const ACT={
   if(mode==='نقدا')S.caisses[0].solde-=t;else if(c)c.solde-=t;
   S.docs.push(av);log(`إرجاع ${av.num} من ${d.num}: ${fmt(t)} درهم، ${mode}`);save();render();showDoc(av.id);toast('تسجل الإرجاع')},
  vtab:v=>{vTab=v;render()},
- newBuy:()=>{if(!S.arts.length||!S.fours.length)return toast('أضف على الأقل سلعة ومورد قبل الشراء');bh={f:S.fours[0].id,d:D2,m:'كريدي',num:'',ech:today()};buy=[{aid:S.arts[0].id,q:1,pa:S.arts[0].pa}];openM(buyHTML())},
- buyAdd:()=>{readBuy();const a=S.arts[0];buy.push({aid:a.id,q:1,pa:a.pa});openM(buyHTML())},
+ newBuy:()=>{if(!S.arts.length||!S.fours.length)return toast('أضف على الأقل سلعة ومورد قبل الشراء');bh={f:S.fours[0].id,d:D2,m:'كريدي',num:'',ech:today()};buy=[{aid:S.arts[0].id,q:1,pa:S.arts[0].pal??S.arts[0].pa}];openM(buyHTML())},
+ sugBuy:v=>{if(!S.fours.length)return toast('زيد مورد هو اللول');const X=suggest().filter(x=>String(x.f)===String(v));if(!X.length)return;bh={f:+v||S.fours[0].id,d:D2,m:'كريدي',num:'',ech:today()};buy=X.map(x=>({aid:x.a.id,q:x.q,pa:x.pa}));openM(buyHTML());toast('راجع الكميات والأثمنة، ومن بعد سجل')},
+ buyAdd:()=>{readBuy();const a=S.arts[0];buy.push({aid:a.id,q:1,pa:a.pal??a.pa});openM(buyHTML())},
  buyDel:v=>{readBuy();buy.splice(v,1);openM(buyHTML())},
  buySave:()=>{readBuy();const L=buy.filter(l=>l.q>0);if(!L.length)return toast('أضف سطرا واحدا على الأقل');
   if(bh.m==='شيك'&&!bh.num)return toast('أدخل رقم الشيك');
   const f=fou(bh.f),d={id:nid(),type:'BA',num:nextNum('BA'),date:today(),tiers:f.id,lignes:L.map(l=>({aid:l.aid,nom:art(l.aid).nom,q:l.q,pu:l.pa,pa:l.pa,tva:art(l.aid).tva})),remise:0,mode:bh.m,soc:S.socId,statut:bh.m==='كريدي'?ST.unpaid:ST.paid,depot:bh.d};
-  const t=tot(d);L.forEach(l=>{const a=art(l.aid);a.stock[bh.d]=(a.stock[bh.d]||0)+l.q;a.pa=l.pa;mvt(a.id,bh.d,l.q,TYPES.BA+' '+d.num)});
+  const t=tot(d);L.forEach(l=>{const a=art(l.aid);const s0=Math.max(0,stk(a));a.pa=s0+l.q>0?r2((s0*a.pa+l.q*l.pa)/(s0+l.q)):l.pa;a.pal=l.pa;a.stock[bh.d]=(a.stock[bh.d]||0)+l.q;mvt(a.id,bh.d,l.q,TYPES.BA+' '+d.num)});
   if(bh.m==='كريدي')f.solde+=t;else if(bh.m==='نقدا')S.caisses[0].solde-=t;else if(bh.m==='تحويل')S.banques[0].solde-=t;else S.cheques.push({id:nid(),sens:'four',tid:f.id,tiers:f.nom,num:bh.num,banque:S.banques[0].nom,montant:t,ech:bh.ech||today(),statut:ST.run});
   S.docs.push(d);log(`شراء ${d.num}: ${fmt(t)} درهم، ${f.nom}`);save();closeM();render();toast('تم تسجيل الشراء وتحديث الستوك')},
  art:v=>openM(artHTML(v)),
  artSave:v=>{const g=k=>$('#f-'+k)?.value??'';if(!g('nom').trim())return toast('اسم السلعة إجباري');
   const code=g('code').trim();if(code&&S.arts.some(x=>x.code===code&&x.id!=v))return toast('هاد الكود ديال سلعة أخرى');
   let a=v==='new'?{id:Math.max(0,...S.arts.map(x=>x.id))+1,stock:{}}:art(v);const old=v==='new'?null:{pa:a.pa,pv:a.pv,pv2:a.pv2};
-  Object.assign(a,{code,nom:g('nom').trim(),cat:g('cat').trim()||'متفرقات',marque:g('marque').trim(),unite:g('unite').trim()||'قطعة',barcode:g('barcode').trim(),pv:num(g('pv')),pv2:num(g('pv2'))||num(g('pv')),tva:+g('tva')||0,min:num(g('min'))});if(adm())a.pa=num(g('pa'));
+  Object.assign(a,{code,nom:g('nom').trim(),cat:g('cat').trim()||'متفرقات',marque:g('marque').trim(),unite:g('unite').trim()||'قطعة',barcode:g('barcode').trim(),loc:Object.fromEntries(S.depots.map((d,i)=>[d,($('#f-l'+i)?.value||'').trim().toUpperCase()])),pv:num(g('pv')),pv2:num(g('pv2'))||num(g('pv')),tva:+g('tva')||0,min:num(g('min'))});if(adm())a.pa=num(g('pa'));if(v==='new')a.pal=a.pa;
   if(v==='new'){S.depots.forEach((d,i)=>{const q=num($('#f-s'+i).value);a.stock[d]=q;if(q)mvt(a.id,d,q,'ستوك أولي')});S.arts.push(a);log('سلعة جديدة: '+a.nom)}
   else{const ch=['pa','pv','pv2'].filter(k=>old[k]!==a[k]).map(k=>`${k} ${fmt(old[k])}→${fmt(a[k])}`);log('تعديل سلعة: '+a.nom+(ch.length?' ('+ch.join('، ')+')':''))}
   save();closeM();render();toast('تم حفظ السلعة')},
- artExp:()=>exportX(S.arts.map(a=>({code:a.code,nom:a.nom,categorie:a.cat,marque:a.marque,unite:a.unite,pa:a.pa,pv:a.pv,pv2:a.pv2,tva:a.tva,min:a.min,stock:a.stock[D1]||0,'stock depot':a.stock[D2]||0,barcode:a.barcode})),'articles-'+today()),
+ artExp:()=>exportX(S.arts.map(a=>({code:a.code,nom:a.nom,categorie:a.cat,marque:a.marque,unite:a.unite,pa:a.pa,pv:a.pv,pv2:a.pv2,tva:a.tva,min:a.min,stock:a.stock[D1]||0,'stock depot':a.stock[D2]||0,barcode:a.barcode,emplacement:loc(a,D1),'emplacement depot':loc(a,D2)})),'articles-'+today()),
  impOpen:()=>openM(`<h2>استيراد السلع من Excel</h2><p>الملف خاصو يكون فيه سطر اللول بسميات الأعمدة. التطبيق كيعرف هادو:</p>
-  <div class="scroll"><table><tbody><tr><td><b>code</b></td><td>الكود (إلا كان موجود، السلعة كتتحدّث)</td></tr><tr><td><b>nom</b></td><td>الاسم (إجباري)</td></tr><tr><td><b>categorie, marque, unite</b></td><td>الفئة، الماركة، الوحدة</td></tr><tr><td><b>pa, pv, pv2</b></td><td>ثمن الشراء، التقسيط، الجملة</td></tr><tr><td><b>tva, min</b></td><td>TVA %، الحد الأدنى</td></tr><tr><td><b>stock, stock depot</b></td><td>الستوك فالمحل وفالمخزن</td></tr><tr><td><b>barcode</b></td><td>الكود-بار</td></tr></tbody></table></div>
+  <div class="scroll"><table><tbody><tr><td><b>code</b></td><td>الكود (إلا كان موجود، السلعة كتتحدّث)</td></tr><tr><td><b>nom</b></td><td>الاسم (إجباري)</td></tr><tr><td><b>categorie, marque, unite</b></td><td>الفئة، الماركة، الوحدة</td></tr><tr><td><b>pa, pv, pv2</b></td><td>ثمن الشراء، التقسيط، الجملة</td></tr><tr><td><b>tva, min</b></td><td>TVA %، الحد الأدنى</td></tr><tr><td><b>stock, stock depot</b></td><td>الستوك فالمحل وفالمخزن</td></tr><tr><td><b>barcode</b></td><td>الكود-بار</td></tr><tr><td><b>emplacement, emplacement depot</b></td><td>البلاصة فالمحل وفالمخزن (A1، A2…)</td></tr></tbody></table></div>
   <div class="acts"><button class="btn" data-a="impTpl">تحميل نموذج Excel</button><label class="btn p" style="display:inline-flex;align-items:center">ختار الملف (.xlsx / .csv)<input type="file" accept=".xlsx,.xls,.csv" data-c="impfile" hidden></label></div>
   <p class="note">قراءة ملفات Excel كتحتاج الأنترنيت أول مرة. ملفات CSV كتخدم بلا أنترنيت.</p>`),
- impTpl:()=>exportX([{code:'CH-BL110',nom:'Charnière Blum Clip Top 110°',categorie:'مفصلات',marque:'Blum',unite:'قطعة',pa:28,pv:38,pv2:35,tva:20,min:40,stock:140,'stock depot':300,barcode:''}],'modele-articles'),
+ impTpl:()=>exportX([{code:'CH-BL110',nom:'Charnière Blum Clip Top 110°',categorie:'مفصلات',marque:'Blum',unite:'قطعة',pa:28,pv:38,pv2:35,tva:20,min:40,stock:140,'stock depot':300,barcode:'',emplacement:'A1','emplacement depot':'RA1'}],'modele-articles'),
  impOk:()=>{let n=0,u=0;imp.forEach(r=>{let a=r.code?S.arts.find(x=>x.code===r.code):null;const isNew=!a;
-   if(isNew){a={id:Math.max(0,...S.arts.map(x=>x.id))+1,code:r.code||'',nom:r.nom,cat:'متفرقات',marque:'',unite:'قطعة',pa:0,pv:0,pv2:0,tva:20,min:0,barcode:'',stock:{}};S.depots.forEach(d=>a.stock[d]=0);S.arts.push(a);n++}else u++;
-   a.nom=r.nom;if(r.cat)a.cat=r.cat;if(r.marque)a.marque=r.marque;if(r.unite)a.unite=r.unite;if(r.barcode)a.barcode=r.barcode;
+   if(isNew){a={id:Math.max(0,...S.arts.map(x=>x.id))+1,code:r.code||'',nom:r.nom,cat:'متفرقات',marque:'',unite:'قطعة',pa:0,pal:0,pv:0,pv2:0,tva:20,min:0,barcode:'',stock:{},loc:{}};S.depots.forEach(d=>a.stock[d]=0);S.arts.push(a);n++}else u++;
+   a.nom=r.nom;if(r.cat)a.cat=r.cat;if(r.marque)a.marque=r.marque;if(r.unite)a.unite=r.unite;if(r.barcode)a.barcode=r.barcode;a.loc=a.loc||{};if(r.l0)a.loc[D1]=r.l0.toUpperCase();if(r.l1)a.loc[D2]=r.l1.toUpperCase();if(r.pa!=null&&isNew)a.pal=num(r.pa);
    ['pa','pv','pv2','tva','min'].forEach(k=>{if(r[k]!=null)a[k]=num(r[k])});if(!a.pv2)a.pv2=a.pv;
    [['s0',D1],['s1',D2]].forEach(([k,d])=>{if(r[k]!=null&&S.depots.includes(d)){const q=num(r[k]),df=q-(a.stock[d]||0);a.stock[d]=q;if(df)mvt(a.id,d,df,isNew?'ستوك أولي (استيراد)':'استيراد')}})});
   log(`استيراد Excel: ${n} جديدة، ${u} محدّثة`);imp=[];save();closeM();render();toast(`تزادو ${n} سلعة، وتحدّثو ${u}`)},
@@ -979,6 +1020,7 @@ const ACT={
  cliRepExp:v=>v==='top'?exportX(rep.ctop.map((x,i)=>({rang:i+1,client:x.c.nom,tel:x.c.tel,nb_achats:x.nP,montant:r2(x.caP),derniere_visite:x.last})),'meilleurs-clients'):exportX(rep.cabs.map(x=>({client:x.c.nom,tel:x.c.tel,derniere_visite:x.last,jours_absent:x.abs,rythme_jours:x.gap,total_achats:r2(x.ca),nb_achats:x.n})),'clients-absents'),
  cliExp:()=>exportX(S.clients.map(c=>({nom:c.nom,tel:c.tel,ice:c.ice,tarif:c.tarif,remise:c.remise,plafond:c.plafond,credit:r2(c.solde)})),'clients-'+today()),
  fou:v=>openM(fouHTML(v)),
+ fouAgeExp:()=>exportX(agingF().map(x=>({fournisseur:x.f.nom,tel:x.f.tel,reste:r2(x.f.solde),jours:x.days,moins_30:r2(x.bk[0]),'30_60':r2(x.bk[1]),'60_90':r2(x.bk[2]),plus_90:r2(x.bk[3]),dernier_paiement:x.last})),'dettes-fournisseurs-'+today()),
  fouSave:v=>{const nom=$('#o-nom').value.trim();if(!nom)return toast('الاسم إجباري');let f=v==='new'?{id:Math.max(0,...S.fours.map(x=>x.id))+1,solde:0}:fou(v);Object.assign(f,{nom,tel:$('#o-tel').value.trim()});if(v==='new')S.fours.push(f);log('مورد: '+f.nom);save();render();openM(fouHTML(f.id));toast('تم حفظ المورد')},
  fouPay:v=>pay('fou',v),
  clotOk:()=>{const v=$('#clc').value;if(v==='')return toast('كتب المبلغ اللي حسبتي');const c=S.caisses[0],cpt=num(v),att=c.solde,ec=r2(cpt-att);
@@ -1034,11 +1076,12 @@ const CH={
  fdep:t=>{fDep=t.value;render()},
  idep:t=>{iDep=t.value;invArm=false;render()},
  icat:t=>{iCat=t.value;render()},
+ isort:t=>{iSort=t.value;render()},
  rfrom:t=>{if(t.value){rFrom=t.value;render()}},
  rto:t=>{if(t.value){rTo=t.value;render()}},
  rdorm:t=>{rDorm=+t.value;render()},
  cabs:t=>{cAbs=+t.value;render()},
- buyArt:t=>{const r=t.closest('.brow');r.querySelector('.b-p').value=art(t.value).pa},
+ buyArt:t=>{const r=t.closest('.brow');r.querySelector('.b-p').value=art(t.value).pal??art(t.value).pa},
  impfile:async t=>{const f=t.files[0];if(!f)return;try{let rows;if(/\.csv$/i.test(f.name))rows=parseCSV(await f.text());else{const X=await loadXL();const wb=X.read(await f.arrayBuffer());rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}
   imp=rows.map(mapRow).filter(r=>r.nom);if(!imp.length)return toast('ما لقيت حتى سطر فيه "nom" (اسم السلعة)');openM(impHTML())}catch(e){toast('ما قدرتش نقرا الملف. جرب CSV، ولا تأكد من الأنترنيت.')}},
  uname:t=>{const u=S.users.find(x=>x.id==t.dataset.v);u.nom=t.value.trim()||u.nom;log('تعديل اسم مستعمل');save();render()},
