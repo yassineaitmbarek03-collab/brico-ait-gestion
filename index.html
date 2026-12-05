@@ -349,7 +349,8 @@ const idbSet=(k,v)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transactio
 const saveLS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('الذاكرة عامرة: دير نسخة احتياطية')}};
 const save=()=>{if(useLS)return saveLS();let snap;try{snap=structuredClone(S)}catch(e){snap=JSON.parse(JSON.stringify(S))}idbSet(KEY,snap).then(()=>{try{localStorage.removeItem(KEY)}catch(e){}}).catch(()=>{useLS=true;saveLS()})};
 /* Copies automatiques quotidiennes dans le téléphone (7 derniers jours) */
-let snaps=[];
+let snaps=[],persisted=null;
+try{navigator.storage.persisted().then(v=>persisted=v)}catch(e){}
 const idbKeys=()=>idb().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
 const idbDel=k=>idb().then(db=>new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res()}));
 async function autoSnap(){
@@ -844,6 +845,7 @@ function vParams(){
   <section class="panel"><h2>المستعملون والكود السري</h2><div class="scroll"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الكود السري</th></tr></thead><tbody>${S.users.map(u=>`<tr><td><input value="${esc(u.nom)}" data-c="uname" data-v="${u.id}" style="width:100%;min-width:110px"></td><td><select data-c="urole" data-v="${u.id}">${opt('admin','مدير',u.role)}${opt('vendeur','بائع',u.role)}</select></td><td><input type="password" inputmode="numeric" placeholder="••••" data-c="upin" data-v="${u.id}" style="width:90px" autocomplete="new-password"></td></tr>`).join('')}</tbody></table></div><div class="acts"><button class="btn" data-a="userAdd">إضافة مستعمل</button></div><p class="note">بدل الكود: كتب كود جديد (4 أرقام على الأقل) وخرج من الخانة. <b>بدل الأكواد الأصلية (1234 و 0000) دابا.</b></p></section></div>
   <section class="panel" style="margin-top:14px"><h2>صلاحيات الدخول</h2><div class="scroll"><table class="rights"><thead><tr><th>الوظيفة</th><th>المدير</th><th>البائع</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]?'نعم':'لا'}</td><td>${r[2]?'نعم':'لا'}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="panel" style="margin-top:14px"><h2>النسخة الاحتياطية (Backup)</h2><p class="note" style="margin:0 0 10px">آخر نسخة: ${S.lastBackup?fr(S.lastBackup):'لم تُحفظ أي نسخة بعد'}. احفظ نسخة كل يوم في آخر الخدمة، وأرسلها إلى Google Drive أو WhatsApp.</p>
+  <p style="margin:0 0 10px">${persisted?'<span class="tag ok">التخزين محمي ✓</span> التيليفون ما يقدرش يمسح البيانات بوحدو ملي تعمر الذاكرة.':`<span class="tag w">التخزين ماشي محمي</span> <button class="btn sm" data-a="persist">حمي التخزين</button> (ركب التطبيق فالشاشة باش يتحمى)`}</p>
   <div class="warn" style="background:#eef7f0;border-color:#b9dcc4;color:#1d5c33;margin-bottom:10px"><b>نسخ تلقائية:</b> التطبيق كيحفظ نسخة بوحدو كل نهار فالتيليفون، وكيخلي آخر 7 أيام. هادي كتحميك من الغلط (مسحتي شي حاجة بالغلط). <b>ولكن ما كتحميكش إلا ضاع التيليفون</b>: لهادشي صيفط النسخة لـ Drive.
   ${snaps.length?`<div class="chips" style="margin-top:8px">${snaps.map(k=>`<button class="chip" data-a="snapLoad" data-v="${k}">${fr(k.slice(5))}</button>`).join('')}</div>`:''}</div>
   ${pendingRestore?`<div class="warn">هذه النسخة (${pendingRestore.arts.length} سلعة، ${pendingRestore.clients.length} زبون، ${pendingRestore.docs.length} وثيقة) ستعوّض كل البيانات الحالية.</div><div class="acts"><button class="btn p" data-a="restoreOk">تأكيد الاسترجاع</button><button class="btn" data-a="restoreNo">إلغاء</button></div>`
@@ -1005,6 +1007,7 @@ const ACT={
   dl(blob,name);render();toast('تم تحميل الملف: '+name)},
  restoreOk:()=>{S=migrate(pendingRestore);pendingRestore=null;cart=[];log('استرجاع نسخة احتياطية');save();if(!S.users.some(u=>u.id==me))ACT.logout();else render();toast('تم استرجاع البيانات')},
  restoreNo:()=>{pendingRestore=null;render()},
+ persist:async()=>{try{persisted=await navigator.storage.persist()}catch(e){}render();toast(persisted?'التخزين ولا محمي ✓':'ما قبلش: ركب التطبيق فالشاشة الرئيسية وعاود')},
  snapLoad:async v=>{try{const o=await idbGet(v);if(o){pendingRestore=o;render();toast('شوف التأكيد التحت')}}catch(e){toast('ما قدرتش نقرا هاد النسخة')}},
  emptyStart:()=>{if(!emptyArm){emptyArm=true;render();return}emptyArm=false;
   Object.assign(S,{arts:[],kits:[],clients:[{id:1,nom:'زبون عادي',tel:'',ice:'',plafond:0,solde:0,tarif:'detail',remise:0}],fours:[],docs:[],mvts:[],regs:[],cheques:[],depenses:[],clotures:[],seq:{},caisses:S.caisses.map(c=>({...c,solde:0})),banques:S.banques.map(b=>({...b,solde:0}))});
