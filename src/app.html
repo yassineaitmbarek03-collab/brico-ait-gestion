@@ -413,10 +413,15 @@ const mapRow=r=>{const o={},ks=Object.keys(r);for(const [k,al] of Object.entries
 let imp=[];
 
 /* ---------- Alertes ---------- */
+/* Écarts de caisse non vus par l'administrateur */
+const ecTxt=x=>x.ec>0?`زايدة <b class="diffp">${dh(x.ec)}</b>`:`ناقصة <b class="diffm">${dh(-x.ec)}</b>`;
+function ecList(L){return `<ul class="al">${L.map(x=>`<li><span>${esc(x.t)}، <b>${esc(x.u)}</b>: الكاسة ${ecTxt(x)}${x.note?`<br><small>ملاحظة: ${esc(x.note)}</small>`:''}</span><button class="btn sm" data-a="ecVu" data-v="${x.i}">شفت ✓</button></li>`).join('')}</ul>`}
+function ecPopup(){const L=alerts().ec;if(!L.length)return;openM(`<h2>⚠️ فرق فإغلاق الكاسة</h2><p>${L.length===1?'كاين إغلاق':'كاينين '+L.length+' ديال الإغلاقات'} فيه فرق بين الفلوس اللي خاص يكونو واللي لقى العامل:</p>${ecList(L)}<p class="note">كليكي "شفت" ملي تراجع مع العامل. الملاحظة كتبقى كتبان حتى تكليكي.</p><div class="acts"><button class="btn" data-a="close">من بعد</button></div>`)}
 function alerts(){
   const t=today();
   return{ch:S.cheques.filter(c=>c.statut===ST.run&&diffDays(c.ech,t)<=7).sort((a,b)=>a.ech.localeCompare(b.ech)),
-   st:S.arts.filter(a=>stk(a)<=a.min),cl:S.clients.filter(c=>c.plafond>0&&c.solde>c.plafond)};
+   st:S.arts.filter(a=>stk(a)<=a.min),cl:S.clients.filter(c=>c.plafond>0&&c.solde>c.plafond),
+   ec:adm()?S.clotures.map((x,i)=>({...x,i})).filter(x=>Math.abs(x.ec)>0.009&&!x.vu).reverse():[]};
 }
 const ech=e=>{const d=diffDays(e,today());return d<0?`<span class="tag r">فات بـ ${-d} يوم</span>`:d===0?'<span class="tag r">اليوم</span>':`<span class="tag ${d<=3?'w':''}">بعد ${d} يوم</span>`};
 
@@ -447,6 +452,7 @@ function vDash(){
    <section class="panel"><h2>السلع الأكثر حركة (30 يوم)</h2><p class="note" style="margin:-6px 0 10px">مرتبة على حساب شحال من مرة تباعت، ماشي على حساب الفلوس.</p>${fq.length?fq.map(x=>`<div class="hb"><span>${lat(x.nom)}</span><b class="n">${x.n} مرة</b><div class="t"><i style="width:${(x.n/fmx*100).toFixed(1)}%"></i></div></div>`).join(''):'<p class="empty">لا توجد مبيعات بعد.</p>'}${adm()?'<button class="btn sm" data-a="go" data-v="rapports">التقرير الكامل</button>':''}</section>
   </div>
   <section class="panel"><h2>التنبيهات</h2>
+   ${A.ec.length?`<div class="alh" style="color:var(--brick)">⚠️ فرق فإغلاق الكاسة</div>${ecList(A.ec)}`:''}
    <div class="alh">شيكات قريبة الأجل (7 أيام)</div>
    <ul class="al">${A.ch.map(c=>`<li><span>${c.sens==='client'?'مستلم من':'صادر إلى'} ${lat(c.tiers)}<br><b>${dh(c.montant)}</b></span>${ech(c.ech)}</li>`).join('')||'<li>لا شيء</li>'}</ul>
    <div class="alh">ستوك ناقص</div>
@@ -786,7 +792,7 @@ function vCloture(){
   ${adm()?`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))"><div class="panel kpi"><div class="l">خاص يكون فالكاسة</div><div class="v">${dh(c.solde)}</div></div><div class="panel kpi"><div class="l">مبيعات نقدا اليوم</div><div class="v">${dh(sum(T,d=>sg(d)*tot(d)))}</div></div><div class="panel kpi"><div class="l">مصاريف من الكاسة</div><div class="v">${dh(dep)}</div></div></div>`:''}
   <div class="form"><label>الفلوس اللي حسبتي فالكاسة<input id="clc" type="number" min="0" step="0.01" inputmode="decimal"></label><label>ملاحظة<input id="cln"></label></div>
   <button class="btn p" data-a="clotOk">إغلاق الكاسة</button></section>
-  <section class="panel"><h2>آخر الإغلاقات</h2>${H.length?`<div class="scroll"><table><thead><tr><th>التاريخ</th><th>شكون</th>${adm()?'<th class="n">خاص</th><th class="n">لقى</th><th class="n">الفرق</th>':'<th class="n">لقى</th>'}</tr></thead><tbody>${H.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(x.u)}</td>${adm()?`<td class="n">${dh(x.att)}</td><td class="n">${dh(x.cpt)}</td><td class="n ${x.ec<0?'diffm':x.ec>0?'diffp':''}">${dh(x.ec)}</td>`:`<td class="n">${dh(x.cpt)}</td>`}</tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا يوجد أي إغلاق بعد.</p>'}</section></div>`;
+  <section class="panel"><h2>آخر الإغلاقات</h2>${H.length?`<div class="scroll"><table><thead><tr><th>التاريخ</th><th>شكون</th>${adm()?'<th class="n">خاص</th><th class="n">لقى</th><th class="n">الفرق</th>':'<th class="n">لقى</th>'}</tr></thead><tbody>${H.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(x.u)}${x.note&&adm()?`<br><small>${esc(x.note)}</small>`:''}</td>${adm()?`<td class="n">${dh(x.att)}</td><td class="n">${dh(x.cpt)}</td><td class="n ${x.ec<0?'diffm':x.ec>0?'diffp':''}">${dh(x.ec)}${Math.abs(x.ec)>0.009?(x.vu?' <small>✓</small>':' <span class="tag r">جديد</span>'):''}</td>`:`<td class="n">${dh(x.cpt)}</td>`}</tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا يوجد أي إغلاق بعد.</p>'}</section></div>`;
 }
 
 /* ---------- الخزينة ---------- */
@@ -932,7 +938,7 @@ function render(){
   $('#nav').innerHTML=NAV.filter(x=>!x[2]||adm()).map(x=>`<button class="${x[0]===view?'on':''}" data-a="go" data-v="${x[0]}">${x[1]}</button>`).join('');
   $('#tsoc').innerHTML=S.socs.map(s=>opt(s.id,s.nom,S.socId)).join('');
   $('#tme').innerHTML=me?`<b>${esc(user().nom)}</b>${adm()?' (مدير)':''}`:'';
-  const A=alerts(),c=A.ch.length+A.st.length+A.cl.length;$('#tbell').innerHTML=`التنبيهات${c?`<b>${c}</b>`:''}`;
+  const A=alerts(),c=A.ch.length+A.st.length+A.cl.length+A.ec.length;$('#tbell').innerHTML=`التنبيهات${c?`<b>${c}</b>`:''}`;
   $('#main').innerHTML=me?VIEWS[view]():'';rCart();
 }
 
@@ -943,7 +949,7 @@ const ACT={
  close:()=>closeM(),
  print:()=>{try{window.print()}catch(e){toast('الطباعة ما خدامة هنا')}},
  lsel:v=>{lSel=+v;renderLogin()},
- login:()=>{const u=S.users.find(x=>x.id==lSel),p=$('#lpin').value;if(!u||p!==u.pin){$('#lpin').value='';return toast('الكود غالط')}me=u.id;lSel=null;try{sessionStorage.setItem('bricoait-me',me)}catch(e){}log('دخول');save();render()},
+ login:()=>{const u=S.users.find(x=>x.id==lSel),p=$('#lpin').value;if(!u||p!==u.pin){$('#lpin').value='';return toast('الكود غالط')}me=u.id;lSel=null;try{sessionStorage.setItem('bricoait-me',me)}catch(e){}log('دخول');save();render();if(adm())ecPopup()},
  logout:()=>{log('خروج');save();me=null;try{sessionStorage.removeItem('bricoait-me')}catch(e){}cart=[];closeM();render()},
  tocart:()=>$('#cart')?.scrollIntoView({behavior:'smooth'}),
  add:v=>addArt(art(v)),
@@ -1036,8 +1042,9 @@ const ACT={
  fouAgeExp:()=>exportX(agingF().map(x=>({fournisseur:x.f.nom,tel:x.f.tel,reste:r2(x.f.solde),jours:x.days,moins_30:r2(x.bk[0]),'30_60':r2(x.bk[1]),'60_90':r2(x.bk[2]),plus_90:r2(x.bk[3]),dernier_paiement:x.last})),'dettes-fournisseurs-'+today()),
  fouSave:v=>{const nom=$('#o-nom').value.trim();if(!nom)return toast('الاسم إجباري');let f=v==='new'?{id:Math.max(0,...S.fours.map(x=>x.id))+1,solde:0}:fou(v);Object.assign(f,{nom,tel:$('#o-tel').value.trim()});if(v==='new')S.fours.push(f);log('مورد: '+f.nom);save();render();openM(fouHTML(f.id));toast('تم حفظ المورد')},
  fouPay:v=>pay('fou',v),
+ ecVu:v=>{const x=S.clotures[+v];if(!x)return;x.vu=today();log(`شاف الفرق ديال الكاسة (${x.t}، ${x.u}): ${fmt(x.ec)} درهم`);save();const left=alerts().ec.length;render();if(!$('#modal').hidden){left?ecPopup():closeM()}toast('تسجل')},
  clotOk:()=>{const v=$('#clc').value;if(v==='')return toast('كتب المبلغ اللي حسبتي');const c=S.caisses[0],cpt=num(v),att=c.solde,ec=r2(cpt-att);
-  S.clotures.push({t:nowStr(),u:user().nom,att,cpt,ec,note:$('#cln').value.trim()});c.solde=cpt;log(`إغلاق الكاسة: لقى ${fmt(cpt)}، خاص ${fmt(att)}، الفرق ${fmt(ec)}`);save();render();
+  S.clotures.push({t:nowStr(),u:user().nom,att,cpt,ec,note:$('#cln').value.trim(),...(adm()?{vu:today()}:{})});c.solde=cpt;log(`إغلاق الكاسة: لقى ${fmt(cpt)}، خاص ${fmt(att)}، الفرق ${fmt(ec)}`);save();render();
   toast(adm()?(ec===0?'الكاسة مضبوطة ✓':'الفرق: '+fmt(ec)+' درهم'):'تسجل الإغلاق، شكرا');
   if(adm()&&S.lastBackup!==today())openM(`<h2>آخر حاجة فالنهار: النسخة الاحتياطية</h2><p>كليكي هنا، ومن بعد ختار <b>Drive</b> ولا <b>WhatsApp</b>. 10 ثواني، وبياناتك فالأمان إلا ضاع التيليفون.</p><div class="acts"><button class="btn p big" data-a="backup">صيفط النسخة دابا</button><button class="btn" data-a="close">من بعد</button></div>`)},
  ttab:v=>{tTab=v;render()},
