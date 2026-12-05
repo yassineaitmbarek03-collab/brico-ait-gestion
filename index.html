@@ -339,10 +339,20 @@ function migrate(S){
   return S;
 }
 
-let S=null;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=(!S||S.v!==1)?seed():migrate(S);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('الذاكرة عامرة: دير نسخة احتياطية')}};
+let S=null,useLS=false;
+/* IndexedDB : des centaines de Mo, au lieu de ~5 Mo pour localStorage */
+let _db=null;
+const idb=()=>_db||(_db=new Promise((res,rej)=>{const r=indexedDB.open('bricoait',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idbGet=k=>idb().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+const idbSet=(k,v)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+const saveLS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('الذاكرة عامرة: دير نسخة احتياطية')}};
+const save=()=>{if(useLS)return saveLS();let snap;try{snap=structuredClone(S)}catch(e){snap=JSON.parse(JSON.stringify(S))}idbSet(KEY,snap).then(()=>{try{localStorage.removeItem(KEY)}catch(e){}}).catch(()=>{useLS=true;saveLS()})};
+async function loadS(){
+  let o=null;
+  try{o=await idbGet(KEY)}catch(e){useLS=true}
+  if(!o){try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  S=(!o||o.v!==1)?seed():migrate(o);
+}
 
 let me=null;try{me=+sessionStorage.getItem('bricoait-me')||null}catch(e){}
 const art=id=>S.arts.find(a=>a.id==id);
@@ -449,7 +459,7 @@ function prodGrid(){
   const q=pQ.toLowerCase(),c=cli(pCli);
   const L=S.arts.filter(a=>(pCat==='الكل'||a.cat===pCat)&&(!q||(a.nom+' '+a.code+' '+a.marque+' '+a.barcode).toLowerCase().includes(q)));
   if(!L.length)return '<p class="empty">لم يتم العثور على أي سلعة.</p>';
-  return L.map(a=>{const s=a.stock[pDep]||0;return `<button class="prod ${s<=0?'out':''}" data-a="add" data-v="${a.id}"><small>${lat(a.code+', '+a.marque)}</small><span class="pnm">${esc(a.nom)}</span><span class="pr">${dh(price(a,c))}</span><small class="${s<=a.min?'lo':''}">${s} ${esc(a.unite)} في ${esc(pDep)}</small></button>`}).join('');
+  return L.slice(0,60).map(a=>{const s=a.stock[pDep]||0;return `<button class="prod ${s<=0?'out':''}" data-a="add" data-v="${a.id}"><small>${lat(a.code+', '+a.marque)}</small><span class="pnm">${esc(a.nom)}</span><span class="pr">${dh(price(a,c))}</span><small class="${s<=a.min?'lo':''}">${s} ${esc(a.unite)} في ${esc(pDep)}</small></button>`}).join('')+(L.length>60?`<p class="empty" style="grid-column:1/-1">${L.length} سلعة: كتب الاسم ولا الكود باش تلقاها.</p>`:'');
 }
 function cartBox(){
   const c=cli(pCli)||S.clients[0],st=cStat(c),t=sum(cart,l=>l.q*l.pu)*(1-pRem/100);
@@ -550,7 +560,7 @@ function retHTML(id){
 let vTab='ALL',vQ='';
 function ventesTable(){
   const q=vQ.toLowerCase();
-  const L=S.docs.filter(d=>d.soc==S.socId&&d.type!=='BA'&&(vTab==='ALL'||d.type===vTab)&&(!q||(d.num+' '+(cli(d.tiers)?.nom||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const L=S.docs.filter(d=>d.soc==S.socId&&d.type!=='BA'&&(vTab==='ALL'||d.type===vTab)&&(!q||(d.num+' '+(cli(d.tiers)?.nom||'')).toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
   if(!L.length)return '<p class="empty">لا توجد وثائق.</p>';
   return `<div class="scroll"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الزبون</th><th>الأداء</th><th class="n">المجموع</th>${adm()?'<th class="n">الهامش</th>':''}<th>الحالة</th></tr></thead><tbody>
   ${L.slice(0,150).map(d=>`<tr class="click" data-a="doc" data-v="${d.id}"><td>${lat(d.num)}</td><td>${fr(d.date)}</td><td>${esc(cli(d.tiers)?.nom||'')}</td><td>${esc(d.mode)}</td><td class="n">${dh(sg(d)*tot(d))}</td>${adm()?`<td class="n">${d.type==='DEV'?'':dh(sg(d)*mrg(d))}</td>`:''}<td>${stTag(d.statut)}</td></tr>`).join('')}</tbody></table></div>
@@ -590,8 +600,8 @@ function artTable(){
   const L=S.arts.filter(a=>(aCat==='الكل'||a.cat===aCat)&&(!q||(a.nom+' '+a.code+' '+a.marque+' '+a.barcode).toLowerCase().includes(q)));
   if(!L.length)return '<p class="empty">لا توجد سلع. زيد سلعة، ولا استورد من Excel.</p>';
   return `<div class="scroll"><table><thead><tr><th>الكود</th><th>السلعة</th><th>الماركة</th>${adm()?'<th class="n">الشراء</th>':''}<th class="n">التقسيط</th><th class="n">الجملة</th>${adm()?'<th class="n">الهامش</th>':''}${S.depots.map(d=>`<th class="n">${esc(d)}</th>`).join('')}<th class="n">المجموع</th></tr></thead><tbody>
-  ${L.map(a=>{const s=stk(a);return `<tr class="click" data-a="art" data-v="${a.id}"><td>${lat(a.code)}</td><td>${lat(a.nom)}</td><td>${lat(a.marque)}</td>${adm()?`<td class="n">${dh(a.pa)}</td>`:''}<td class="n">${dh(a.pv)}</td><td class="n">${dh(a.pv2)}</td>${adm()?`<td class="n">${a.pv?Math.round((a.pv-a.pa)/a.pv*100):0}%</td>`:''}${S.depots.map(d=>`<td class="n">${a.stock[d]||0}</td>`).join('')}<td class="n ${s<=a.min?'lo':''}">${s}</td></tr>`}).join('')}</tbody></table></div>
-  ${adm()?`<p class="note">${L.length} سلعة. قيمة الستوك بثمن الشراء: ${dh(sum(L,a=>stk(a)*a.pa))}.</p>`:''}`;
+  ${L.slice(0,300).map(a=>{const s=stk(a);return `<tr class="click" data-a="art" data-v="${a.id}"><td>${lat(a.code)}</td><td>${lat(a.nom)}</td><td>${lat(a.marque)}</td>${adm()?`<td class="n">${dh(a.pa)}</td>`:''}<td class="n">${dh(a.pv)}</td><td class="n">${dh(a.pv2)}</td>${adm()?`<td class="n">${a.pv?Math.round((a.pv-a.pa)/a.pv*100):0}%</td>`:''}${S.depots.map(d=>`<td class="n">${a.stock[d]||0}</td>`).join('')}<td class="n ${s<=a.min?'lo':''}">${s}</td></tr>`}).join('')}</tbody></table></div>
+  ${L.length>300?`<p class="note">كيبانو غير 300 من ${L.length}. قلب بالاسم ولا الكود.</p>`:''}${adm()?`<p class="note">${L.length} سلعة. قيمة الستوك بثمن الشراء: ${dh(sum(L,a=>stk(a)*a.pa))}.</p>`:''}`;
 }
 function vArticles(){
   const cats=['الكل',...new Set(S.arts.map(a=>a.cat))];
@@ -1006,7 +1016,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='posq'){const v=e.target.value.trim().toLowerCase();if(!v)return;const a=S.arts.find(x=>(x.barcode&&x.barcode.toLowerCase()===v)||x.code.toLowerCase()===v)||(()=>{const L=S.arts.filter(x=>(x.nom+' '+x.code).toLowerCase().includes(v));return L.length===1?L[0]:null})();if(a){addArt(a);e.target.value='';pQ='';$('#pgrid').innerHTML=prodGrid()}else toast('ما لقيتش سلعة بهاد الكود')}
 });
 addEventListener('hashchange',route);
-route();
+loadS().then(()=>{save();route()});
 }
 </script>
 
