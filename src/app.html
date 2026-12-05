@@ -609,12 +609,16 @@ function showDoc(id,F){const d=S.docs.find(x=>x.id==id);if(!d)return;
   if(F){openM(`<div dir="ltr" lang="fr" class="frm"><h2>${esc(TYPES_FR[d.type])} ${esc(d.num)} <span class="tag ${d.statut===ST.paid?'ok':'w'}">${esc(ST_FR[d.statut]||d.statut)}</span></h2></div>${docHTML(d)}
   <div class="acts" dir="ltr"><button class="btn p" data-a="print">Imprimer / PDF</button>${c&&c.tel?`<a class="wa" href="${wa(c.tel,msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn" data-a="close">Nouvelle vente</button></div>`);return}
   openM(`<h2>${esc(TYPES[d.type])} ${lat(d.num)} ${stTag(d.statut)}${Object.keys(rq).length?' <span class="tag r">فيها إرجاع</span>':''}</h2>${docHTML(d)}
+  ${canRet?`<div class="acts" style="margin:0 0 10px"><button class="btn" data-a="ret" data-v="${d.id}" style="border-color:var(--brick);color:var(--brick)">↩️ إرجاع / إلغاء</button></div>`:''}
   <div class="acts"><button class="btn p" data-a="print">طباعة / PDF</button>
   ${c&&c.tel?`<a class="wa" href="${wa(c.tel,msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}
   ${d.type==='DEV'&&d.statut===ST.wait?`<button class="btn" data-a="devis2caisse" data-v="${d.id}">تحويل إلى فاتورة</button>`:''}
   ${canRet?`<button class="btn" data-a="ret" data-v="${d.id}">إرجاع / إلغاء</button>`:''}
   <button class="btn" data-a="close">إغلاق</button></div>
   <p class="note">"طباعة / PDF": ختار الطابعة، ولا "Enregistrer en PDF" باش تصيفطو. الوثيقة ما كتمسحش أبدا: للتصحيح دير إرجاع (Avoir).</p>`)}
+function rfList(q){q=(q||'').toLowerCase();
+  const L=S.docs.filter(d=>d.soc==S.socId&&isV(d)&&(!q||(d.num+' '+(cli(d.tiers)?.nom||'')+' '+d.lignes.map(l=>l.nom).join(' ')).toLowerCase().includes(q))&&(()=>{const rq=retQ(d);return d.lignes.some(l=>(rq[l.aid]||0)<l.q)})()).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id).slice(0,30);
+  return L.length?`<ul class="al">${L.map(d=>`<li class="click" data-a="ret" data-v="${d.id}" style="cursor:pointer;gap:8px"><span style="flex:1;min-width:0">${lat(d.num)} · ${fr(d.date)}<br><small>${esc(cli(d.tiers)?.nom||'')} · ${esc(d.lignes.map(l=>l.q+'× '+l.nom).join('، ').slice(0,90))}</small></span><b class="n" style="flex-shrink:0">${dh(tot(d))}</b></li>`).join('')}</ul>`:'<p class="empty">ما لقيت حتى بيعة.</p>'}
 function retHTML(id){
   const d=S.docs.find(x=>x.id==id),rq=retQ(d),c=cli(d.tiers);
   return `<h2>إرجاع من ${lat(d.num)}</h2><p class="note" style="margin:0 0 10px">دخل الكمية اللي رجعات. السلعة كترجع للستوك، وكيتصاوب "Avoir" مرتبط بالوثيقة. لإلغاء البيعة كاملة: كليكي "الكل".</p>
@@ -637,7 +641,7 @@ function ventesTable(){
 function vVentes(){
   return `<h1>المبيعات</h1><p class="sub">التيكيات، الفواتير، وصولات التسليم، عروض الأثمان والإرجاعات.</p>
   <div class="bar-h"><div class="chips">${[['ALL','الكل'],['TK','التيكيات'],['FAC','الفواتير'],['BL','وصولات التسليم'],['DEV','عروض الأثمان'],['AV','الإرجاعات']].map(([k,t])=>`<button class="chip ${k===vTab?'on':''}" data-a="vtab" data-v="${k}">${t}</button>`).join('')}</div>
-  <input class="sp" type="search" data-i="vq" placeholder="الرقم أو الزبون" value="${esc(vQ)}"><button class="btn p" data-a="go" data-v="caisse">بيع جديد</button></div>
+  <input class="sp" type="search" data-i="vq" placeholder="الرقم أو الزبون" value="${esc(vQ)}">${adm()?'<button class="btn" data-a="retFind" style="border-color:var(--brick);color:var(--brick)">↩️ إرجاع سلعة</button>':''}<button class="btn p" data-a="go" data-v="caisse">بيع جديد</button></div>
   <section class="panel" id="vtable">${ventesTable()}</section>`;
 }
 
@@ -1040,6 +1044,7 @@ const ACT={
  doc:v=>showDoc(v),
  devis2caisse:v=>{const d=S.docs.find(x=>x.id==v);cart=d.lignes.map(l=>({...l}));pRem=d.remise||0;pCli=d.tiers;pType='FAC';pMode=d.tiers==1?'نقدا':'كريدي';pFrom=d.id;pWarn=false;ACT.go('caisse')},
  ret:v=>openM(retHTML(v)),
+ retFind:()=>{openM(`<h2>↩️ إرجاع سلعة</h2><p class="note" style="margin:0 0 10px">قلب على البيعة: رقم التيكي، ولا سمية الزبون، ولا سمية السلعة. من بعد كليكي عليها.</p><input type="search" data-i="rf" placeholder="مثلا: TK-2026-0166 ولا Atlas ولا Charnière" style="width:100%"><div id="rflist" style="margin-top:10px">${rfList('')}</div>`);setTimeout(()=>$('[data-i=rf]')?.focus(),50)},
  retAll:()=>retAvailable().forEach(i=>{if(!i.disabled)i.value=i.dataset.max}),
  retSave:v=>{const d=S.docs.find(x=>x.id==v);const L=[];
   for(const i of retAvailable()){const q=Math.round(num(i.value));if(q<=0)continue;if(q>+i.dataset.max)return toast('الكمية أكبر من اللي تباع');const l=d.lignes.find(x=>x.aid==i.dataset.aid);L.push({...l,q})}
@@ -1201,6 +1206,7 @@ const CH={
 const IN={
  posq:t=>{pQ=t.value;$('#pgrid').innerHTML=prodGrid()},
  vq:t=>{vQ=t.value;$('#vtable').innerHTML=ventesTable()},
+ rf:t=>{$('#rflist').innerHTML=rfList(t.value)},
  aq:t=>{aQ=t.value;$('#atable').innerHTML=artTable()},
  iq:t=>{iQ=t.value;const p=t.selectionStart;render();const n=$('[data-i=iq]');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},
  inv:t=>{const C=invC[iDep]=invC[iDep]||{};C[t.dataset.v]=t.value;invArm=false;const a=art(t.dataset.v),cell=$('#idf'+a.id);if(cell){if(t.value===''){cell.innerHTML=''}else{const df=num(t.value)-(a.stock[iDep]||0);cell.innerHTML=`<span class="${df<0?'diffm':df>0?'diffp':''}">${df>0?'+':''}${df}</span>`}}}
