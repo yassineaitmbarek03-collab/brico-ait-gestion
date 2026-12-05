@@ -866,6 +866,13 @@ function vRapports(){
   const ag=aging();rep.ag=ag;
   const bk=[0,0,0,0];ag.forEach(x=>x.bk.forEach((v,i)=>bk[i]+=v));
   const tops=F.slice(0,20),fmx=tops[0]?.n||1;
+  /* Matrice fréquence × marge : médianes des articles vendus sur la période */
+  const med=a=>{const v=a.slice().sort((x,y)=>x-y);return v.length?v[Math.floor((v.length-1)/2)]:0};
+  const FM=F.filter(x=>x.ca>0).map(x=>({...x,pm:x.mg/x.ca*100}));
+  const mN=med(FM.map(x=>x.n)),mP=med(FM.map(x=>x.pm));
+  const Q={star:[],cow:[],gem:[],dog:[]};FM.forEach(x=>Q[x.n>=mN?(x.pm>=mP?'star':'cow'):(x.pm>=mP?'gem':'dog')].push(x));
+  Object.values(Q).forEach(L=>L.sort((a,b)=>b.mg-a.mg));rep.star=Q.star;
+  const QI=[['star','⭐ النجوم','كتباع بزاف + هامش كبير','هادو هوما اللي كيجيبو ليك الفلوس. ما خاصهومش يخواو أبدا، حطهم فالواجهة، وما تنقصش فالثمن ديالهم.','ok'],['cow','🔄 كتدور بزاف بهامش صغير','كتباع بزاف + هامش صغير','كيجيبو الزبناء. جرب تزيد فالثمن شوية (2 حتى 5%)، ولا قلب على مورد أرخص.','w'],['gem','💎 هامش كبير ولكن قليلة البيع','قليلة البيع + هامش كبير','قترحها على النجارين، وحطها حدا النجوم فالواجهة، وصورها فالفيسبوك.',''],['dog','⚠️ قليلة البيع وهامش صغير','قليلة + هامش صغير','ما تزيدش تشريها بزاف. بيع الستوك اللي عندك، ونقص الكمية فالطلبيات.','r']];
   const pre=[['30','30 يوم'],['m','هاد الشهر'],['pm','الشهر اللي فات'],['y','هاد العام']];
   return `<h1>التقارير</h1><p class="sub">من ${fr(rFrom)} إلى ${fr(rTo)}.</p>
   <div class="period"><label>من<input type="date" data-c="rfrom" value="${rFrom}"></label><label>إلى<input type="date" data-c="rto" value="${rTo}"></label><div class="chips">${pre.map(([k,l])=>`<button class="chip" data-a="rpre" data-v="${k}">${l}</button>`).join('')}</div></div>
@@ -874,6 +881,13 @@ function vRapports(){
   <p class="note" style="margin:0 0 10px">مرتبة على حساب <b>شحال من مرة تباعت</b> (عدد البيعات)، ماشي على حساب الفلوس. هادو هوما اللي ما خاصهومش يخواو أبدا.</p>
   <div class="scroll"><table><thead><tr><th>#</th><th>السلعة</th><th class="n">مرات البيع</th><th style="min-width:90px"></th><th class="n">الكمية</th><th class="n">المبيعات</th><th class="n">الهامش</th><th class="n">الستوك</th></tr></thead><tbody>
   ${tops.map((x,i)=>{const a=art(x.aid);return `<tr><td>${i+1}</td><td>${lat(x.nom)}</td><td class="n"><b>${x.n}</b></td><td><div class="hb" style="margin:0"><div class="t"><i style="width:${(x.n/fmx*100).toFixed(0)}%"></i></div></div></td><td class="n">${x.q}</td><td class="n">${dh(x.ca)}</td><td class="n">${dh(x.mg)}</td><td class="n ${a&&stk(a)<=a.min?'lo':''}">${a?stk(a):''}</td></tr>`}).join('')||'<tr><td colspan="8">لا توجد مبيعات فهاد المدة.</td></tr>'}</tbody></table></div></section>
+  <section class="panel" style="margin-bottom:14px"><div class="bar-h" style="margin-bottom:4px"><h2 style="margin:0">⭐ النجوم: كتباع بزاف وفيها ربح كبير</h2><button class="btn sm sp" data-a="rexp" data-v="star">Excel</button></div>
+  <p class="note" style="margin:0 0 10px">السلع اللي <b>تباعت بزاف ديال المرات</b> (${mN} مرة ولا كثر) <b>وفيها هامش كبير</b> (${Math.round(mP)}% ولا كثر) فنفس الوقت. مرتبة على حساب شحال ربحتي فيها.</p>
+  <div class="scroll"><table><thead><tr><th>#</th><th>السلعة</th><th class="n">مرات البيع</th><th class="n">الهامش %</th><th class="n">الربح</th><th class="n">الستوك</th></tr></thead><tbody>
+  ${Q.star.map((x,i)=>{const a=art(x.aid);return `<tr><td>${i+1}</td><td>${lat(x.nom)}</td><td class="n"><b>${x.n}</b></td><td class="n"><span class="tag ok">${Math.round(x.pm)}%</span></td><td class="n"><b>${dh(x.mg)}</b></td><td class="n ${a&&stk(a)<=a.min?'lo':''}">${a?stk(a):''}</td></tr>`}).join('')||'<tr><td colspan="6">ما كاين حتى سلعة فهاد المدة.</td></tr>'}</tbody></table></div>
+  ${Q.star.length?`<p class="note">النجوم = <b>${Q.star.length}</b> من ${FM.length} سلعة، ولكن جابو <b>${dh(sum(Q.star,x=>x.mg))}</b> من الربح، يعني <b>${mg?Math.round(sum(Q.star,x=>x.mg)/mg*100):0}%</b> من الهامش كامل.</p>`:''}
+  <h2 style="margin-top:16px">السلع كاملين فـ 4 ديال المجموعات</h2>
+  <div class="g2e">${QI.map(([k,t,d,adv,c])=>`<div class="panel" style="padding:12px"><div class="bar-h" style="margin-bottom:4px"><b>${t}</b><span class="tag ${c} sp">${Q[k].length} سلعة</span></div><div class="note" style="margin:0 0 6px">${d}: ${dh(sum(Q[k],x=>x.mg))} ربح</div><div style="font-size:13.5px;margin-bottom:6px">${adv}</div><div class="note" style="margin:0">${Q[k].slice(0,5).map(x=>esc(x.nom)).join(' · ')||'—'}</div></div>`).join('')}</div></section>
   <section class="panel" style="margin-bottom:14px"><div class="bar-h" style="margin-bottom:4px"><h2 style="margin:0">السلع النايمة</h2><label class="lbl" style="flex-direction:row;align-items:center;gap:6px;margin:0">ما تباعتش من<select data-c="rdorm">${[30,60,90,180].map(x=>opt(x,x+' يوم',rDorm)).join('')}</select></label><button class="btn sm sp" data-a="rexp" data-v="dorm">Excel</button></div>
   <p class="note" style="margin:0 0 10px">سلعة فالستوك وما تباعتش من مدة طويلة: <b>هادي فلوس ناعسة</b>. قيمتها: <b>${dh(sum(dorm,x=>x.val))}</b>. فكر فـ تخفيض ولا رجعها للمورد.</p>
   <div class="scroll"><table><thead><tr><th>السلعة</th><th>آخر بيعة</th><th class="n">الستوك</th><th class="n">القيمة</th></tr></thead><tbody>${dorm.slice(0,30).map(x=>`<tr><td>${lat(x.a.nom)}</td><td>${x.last?fr(x.last):'عمرها ما تباعت'}</td><td class="n">${stk(x.a)}</td><td class="n">${dh(x.val)}</td></tr>`).join('')||'<tr><td colspan="4">مزيان: ما كاينش سلعة نايمة.</td></tr>'}</tbody></table></div></section>
@@ -1047,7 +1061,8 @@ const ACT={
  depAdd:()=>{const l=$('#dl').value.trim(),m=num($('#dm').value);if(!l||m<=0)return toast('البيان والمبلغ إجباريان');const k=$('#da').value;S.depenses.push({id:nid(),date:$('#dd').value||today(),lib:l,cat:$('#dc').value,montant:m,compte:k});acct(k).o.solde-=m;log(`مصروف: ${l} ${fmt(m)}`);save();render();toast('تمت إضافة المصروف')},
  rpre:v=>{const t=today(),y=+t.slice(0,4),m=+t.slice(5,7);if(v==='30'){rFrom=addDays(t,-29);rTo=t}else if(v==='m'){rFrom=t.slice(0,8)+'01';rTo=t}else if(v==='pm'){const p=new Date(y,m-2,1),e=new Date(y,m-1,0);rFrom=ymd(p);rTo=ymd(e)}else{rFrom=y+'-01-01';rTo=t}render()},
  rexp:v=>{const p=rFrom+'_'+rTo;
-  if(v==='freq')exportX(rep.freq.map((x,i)=>({rang:i+1,article:x.nom,nb_ventes:x.n,quantite:x.q,ventes:r2(x.ca),marge:r2(x.mg),stock:art(x.aid)?stk(art(x.aid)):'',derniere_vente:x.last})),'mouvement-'+p);
+  if(v==='star')exportX(rep.star.map((x,i)=>({rang:i+1,article:x.nom,nb_ventes:x.n,quantite:x.q,ventes:r2(x.ca),marge:r2(x.mg),marge_pct:Math.round(x.pm)})),'articles-stars-'+p);
+  else if(v==='freq')exportX(rep.freq.map((x,i)=>({rang:i+1,article:x.nom,nb_ventes:x.n,quantite:x.q,ventes:r2(x.ca),marge:r2(x.mg),stock:art(x.aid)?stk(art(x.aid)):'',derniere_vente:x.last})),'mouvement-'+p);
   else if(v==='dorm')exportX(rep.dorm.map(x=>({article:x.a.nom,code:x.a.code,derniere_vente:x.last||'jamais',stock:stk(x.a),valeur:r2(x.val)})),'stock-dormant-'+today());
   else if(v==='cat')exportX(rep.cat.map(x=>({categorie:x.cat,nb:x.n,ventes:r2(x.ca),marge:r2(x.mg)})),'categories-'+p);
   else if(v==='age')exportX(rep.ag.map(x=>({client:x.c.nom,tel:x.c.tel,credit:r2(x.c.solde),jours:x.days,dernier_paiement:x.last})),'credits-'+today());
