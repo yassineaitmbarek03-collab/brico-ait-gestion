@@ -228,9 +228,15 @@ const TY={
  w_cL:{row:'w',ar:'قنت L',fr:'Haut angle L',ws:[60,65,70],def:65,f:'cL',corner:'L',shelves:1},
  w_cdiag:{row:'w',ar:'قنت مايل',fr:'Haut angle pan coupé',ws:[60,65,70],def:65,f:'diag',corner:'diag',shelves:1},
  w_fill:{row:'w',ar:'Fileur',fr:'Fileur haut',ws:[3,5,8,10,15],def:5,f:'panel',noCarc:1,fill:1},
- w_gap:{row:'w',ar:'فراغ',fr:'Espace libre',ws:[20,40,60,80,100],def:60,f:'none',noCarc:1,gap:1}
+ w_gap:{row:'w',ar:'فراغ',fr:'Espace libre',ws:[20,40,60,80,100],def:60,f:'none',noCarc:1,gap:1},
+ c_lift:{row:'c',ar:'باب كيطلع للفوق',fr:'Casquette relevante',ws:[30,40,45,50,60,80,90,100],def:60,f:'lift'},
+ c_d1:{row:'c',ar:'باب واحد',fr:'Casquette 1 porte',ws:[30,35,40,45,50,60],def:40,f:'d1'},
+ c_d2:{row:'c',ar:'جوج بيبان',fr:'Casquette 2 portes',ws:[60,70,80,90,100],def:80,f:'d2'},
+ c_panel:{row:'c',ar:'مسدود (بلا باب)',fr:'Casquette fixe',ws:[10,20,30,40,60,80],def:40,f:'panel',noCarc:1,cpanel:1},
+ c_gap:{row:'c',ar:'فراغ',fr:'Espace libre',ws:[20,40,60,80,100],def:60,f:'none',noCarc:1,gap:1}
 };
 const PAL_B=[['الصنادق',['b_d1','b_d2','b_dr2','b_dr3','b_dr4','b_sink','b_oven','b_dw','b_bin','b_bottle']],['القنت',['b_cdead','b_cL','b_cdiag']],['Colonnes (من الأرض حتى الفوق)',['t_pantry','t_oven','t_fridge','t_pull']],['أخرى',['b_fill','b_gap']]];
+const PAL_C=[['صنادق الكاسكيطة',['c_lift','c_d1','c_d2','c_panel','c_gap']]];
 const PAL_W=[['الصنادق الفوقانية',['w_d1','w_d2','w_lift','w_hood','w_open']],['القنت',['w_cdead','w_cL','w_cdiag']],['أخرى',['w_fill','w_gap']]];
 const SHAPES={I:{ar:'خط واحد',n:1},L:{ar:'شكل L',n:2},U:{ar:'شكل U',n:3},P:{ar:'جزيرة / جوج خطوط',n:2}};
 const ITEMS={window:{ar:'شرجم',fr:'Fenêtre',def:{x:100,w:100,y:105,h:110}},door:{ar:'باب',fr:'Porte',def:{x:20,w:80,y:0,h:210}},
@@ -293,7 +299,7 @@ function sampleProject(){
    c(0,'wall','w_d1',50),c(0,'wall','w_gap',110),c(0,'wall','w_d2',80),c(0,'wall','w_lift',60),c(0,'wall','w_cL',70),
    c(1,'base','b_dr2',60),c(1,'base','b_oven',60),c(1,'base','b_dr3',60),c(1,'base','b_bottle',20),
    c(1,'wall','w_d2',80),c(1,'wall','w_hood',60),c(1,'wall','w_d2',80)],
-  casq:{on:true,mat:'F',spots:false},
+  casq:{on:true,type:'boxes',depth:'wall',mat:'F',spots:false},
   lv:'mid',lvo:{},open:'handle',margin:20,showDetail:true,panels:true,tva:false,
   client:{name:'',tel:'',addr:''},lines:[{d:'Main d’œuvre : fabrication et pose',q:1,p:4500},{d:'Plan de travail',q:4.3,p:450},{d:'Transport',q:1,p:300}],
   col:{f:'#f3f1ec',c:'#f3f1ec',w:'#e9e7e2'},img:'',chOv:{}};
@@ -307,7 +313,7 @@ try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||!Array.isArray(DB.projects)||!DB.projects.length){DB={user:null,settings:defSettings(),catalog:defCatalog(),projects:[sampleProject()],cur:0}}
 DB.settings=Object.assign(defSettings(),DB.settings||{});
 {const have=new Set(DB.catalog.map(i=>i.cat+'|'+i.lvl));let mx=Math.max(0,...DB.catalog.map(i=>+i.id||0));defCatalog().forEach(i=>{if(!have.has(i.cat+'|'+i.lvl))DB.catalog.push({...i,id:++mx})})}
-DB.projects.forEach(p=>{if(!p.casq)p.casq={on:true,mat:'F',spots:false}});
+DB.projects.forEach(p=>{if(!p.casq)p.casq={on:true,mat:'F',spots:false};if(!p.casq.type)p.casq.type='boxes';if(!p.casq.depth)p.casq.depth='wall'});
 if(DB.cur>=DB.projects.length)DB.cur=0;
 const P=()=>DB.projects[DB.cur];
 let saveT=0;
@@ -315,7 +321,7 @@ function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setIt
 const UI={step:0,wall:0,row:'base',sel:null,ewall:0};
 
 /* ================= GEOMETRY ================= */
-function cabBox(c,d){const t=TY[c.t];if(t.row==='w'){const H=t.hood?d.hoodH:d.wallH;return {y0:d.wallY+d.wallH-H,H,D:d.wallD}}
+function cabBox(c,d){const t=TY[c.t];if(t.row==='c')return {y0:c.y0??(d.wallY+d.wallH),H:c.H??20,D:c.D??d.wallD};if(t.row==='w'){const H=t.hood?d.hoodH:d.wallH;return {y0:d.wallY+d.wallH-H,H,D:d.wallD}}
  if(t.row==='t')return {y0:d.feet,H:d.tallH,D:d.baseD};return {y0:d.feet,H:d.baseH,D:d.baseD}}
 function facades(c,d){
  const t=TY[c.t],bx=cabBox(c,d),W=c.w,H=bx.H,f=[];
@@ -351,18 +357,21 @@ function layout(p){
  const d=p.dims,corner=isCornerShape(p);let base=0;
  return p.walls.map((wl,k)=>{
   const cabs=p.cabs.filter(c=>c.wall===k);
-  const bs=cabs.filter(c=>c.row==='base'),ws=cabs.filter(c=>c.row==='wall');
-  let offB=0,offW=0,prevB=null,prevW=null;
+  const bs=cabs.filter(c=>c.row==='base'),ws=cabs.filter(c=>c.row==='wall'),cs=cabs.filter(c=>c.row==='casq');
+  let offB=0,offW=0,prevB=null,prevW=null,hadPW=false;
   if(corner&&k>0){const pr=p.cabs.filter(c=>c.wall===k-1);prevB=pr.filter(c=>c.row==='base').at(-1)||null;prevW=pr.filter(c=>c.row==='wall').at(-1)||null;
    offB=prevB&&TY[prevB.t].corner&&TY[prevB.t].corner!=='dead'?prevB.w:(prevB?d.baseD:0);
    offW=prevW&&TY[prevW.t].corner&&TY[prevW.t].corner!=='dead'?prevW.w:(prevW?d.wallD:0);
-   if(prevB&&!TY[prevB.t].corner)prevB=null;if(prevW&&!TY[prevW.t].corner)prevW=null}
+   hadPW=!!prevW;if(prevB&&!TY[prevB.t].corner)prevB=null;if(prevW&&!TY[prevW.t].corner)prevW=null}
   let x=offB;const B=bs.map(c=>{const o={c,x,w:c.w};x+=c.w;return o});const endB=x;
   const tall=B.filter(o=>TY[o.c.t].row==='t');
   x=offW;const Wc=ws.map(c=>{let mv=true;while(mv){mv=false;for(const t of tall){if(x<t.x+t.w&&x+c.w>t.x){x=t.x+t.w;mv=true}}}const o={c,x,w:c.w};x+=c.w;return o});
-  const L=LET[k];let ib=0,iw=0;
-  B.forEach(o=>o.lbl=L+(++ib));Wc.forEach(o=>o.lbl=L+'H'+(++iw));
-  return {k,len:wl.len,offB,offW,prevB,prevW,B,W:Wc,freeB:wl.len-endB,freeW:wl.len-x};
+  const endW=x,cq=p.casq||{},Hc=+p.ceiling||260,Dq=cq.depth==='base'?d.baseD:d.wallD;
+  const offC=hadPW?Math.max(offW,Dq+2):0;let Cc=[];
+  if(cq.on&&cq.type==='boxes'&&!(p.shape==='P'&&k===1)){x=offC;Cc=cs.map(c=>{const tl=tall.find(t=>x<t.x+t.w-.5&&x+c.w>t.x+.5);c.y0=tl?d.feet+d.tallH:d.wallY+d.wallH;c.H=Math.max(5,Hc-c.y0-1);c.D=Dq;const o={c,x,w:c.w};x+=c.w;return o})}else x=offC;
+  const L=LET[k];let ib=0,iw=0,ic=0;
+  B.forEach(o=>o.lbl=L+(++ib));Wc.forEach(o=>o.lbl=L+'H'+(++iw));Cc.forEach(o=>o.lbl=L+'K'+(++ic));
+  return {k,len:wl.len,offB,offW,offC,prevB,prevW,B,W:Wc,C:Cc,freeB:wl.len-endB,freeW:wl.len-endW,freeC:wl.len-x};
  });
 }
 
@@ -372,6 +381,7 @@ function warnings(p,lay){
  lay.forEach(L=>{const n=LET[L.k];
   if(L.freeB<0)out.push(`الحيط ${n}: الصنادق التحتانية فايتين الطول بـ ${-L.freeB} سم.`);
   if(L.freeW<0)out.push(`الحيط ${n}: الصنادق الفوقانية فايتين الطول بـ ${-L.freeW} سم.`);
+  if(L.C.length&&L.freeC<0)out.push(`الحيط ${n}: صنادق الكاسكيطة فايتين الطول بـ ${-L.freeC} سم.`);
   p.items.filter(i=>i.wall===L.k&&i.k==='window').forEach(i=>{
    [...L.W,...L.B.filter(o=>TY[o.c.t].row==='t')].forEach(o=>{const t=TY[o.c.t];if(t.gap)return;const bx=cabBox(o.c,d);
     if(o.x<i.x+i.w&&o.x+o.w>i.x&&bx.y0<i.y+i.h&&bx.y0+bx.H>i.y)out.push(`الصندوق ${o.lbl} كيغطي الشرجم ديال الحيط ${n}. حط «فراغ» فبلاصتو.`)})});
@@ -392,15 +402,24 @@ const CQM={F:'نفس اللوح ديال الوجوه',C:'نفس اللوح دي
 function casqRuns(p,lay){
  const c=p.casq||{},d=p.dims,Hc=+p.ceiling||260,out=[];if(!c.on)return out;
  lay.forEach(L=>{if(p.shape==='P'&&L.k===1)return;
-  const segs=[];
-  L.W.forEach(o=>{if(TY[o.c.t].gap)return;segs.push({x0:o.x,x1:o.x+o.w,b:d.wallY+d.wallH})});
-  L.B.forEach(o=>{if(TY[o.c.t].row==='t')segs.push({x0:o.x,x1:o.x+o.w,b:d.feet+d.tallH})});
-  if(L.prevW&&L.offW>d.wallD+2)segs.push({x0:d.wallD+2,x1:L.offW,b:d.wallY+d.wallH,corner:1});
+  const segs=[],Dq=c.depth==='base'?d.baseD:d.wallD;
+  if(c.type!=='boxes'){L.W.forEach(o=>{if(TY[o.c.t].gap)return;segs.push({x0:o.x,x1:o.x+o.w,b:d.wallY+d.wallH})});
+   L.B.forEach(o=>{if(TY[o.c.t].row==='t')segs.push({x0:o.x,x1:o.x+o.w,b:d.feet+d.tallH})})}
+  if(L.prevW&&L.offW>Dq+2)segs.push({x0:Dq+2,x1:L.offW,b:d.wallY+d.wallH,corner:1});
   segs.sort((a,b)=>a.x0-b.x0);const runs=[];
   segs.forEach(g=>{const r=runs.at(-1);if(r&&g.x0<=r.x1+.5&&Math.abs(g.b-r.b)<.5){r.x1=Math.max(r.x1,g.x1)}else runs.push({...g})});
-  runs.forEach(r=>{r.h=Hc-r.b;if(r.h<3)return;r.k=L.k;r.len=r.x1-r.x0;r.retS=r.x0>.5&&!(L.prevW&&r.x0<=d.wallD+3);r.retE=r.x1<L.len-.5;out.push(r)});
+  runs.forEach(r=>{r.h=Hc-r.b;if(r.h<3)return;r.k=L.k;r.D=Dq;r.len=r.x1-r.x0;r.retS=r.x0>.5&&!(L.prevW&&r.x0<=Dq+3);r.retE=r.x1<L.len-.5;out.push(r)});
  });
  return out;
+}
+
+function genCasq(p){
+ p.cabs=p.cabs.filter(c=>c.row!=='casq');p.casq.gen=true;const lay=layout(p),id=()=>Math.random().toString(36).slice(2,9);
+ lay.forEach(L=>{if(p.shape==='P'&&L.k===1)return;
+  const segs=[...L.W.map(o=>({x:o.x,w:o.w,t:TY[o.c.t]})),...L.B.filter(o=>TY[o.c.t].row==='t').map(o=>({x:o.x,w:o.w,t:TY[o.c.t]}))].sort((a,b)=>a.x-b.x);
+  let cur=L.offC;
+  segs.forEach(g=>{const s0=Math.max(g.x,cur),w=r1(g.x+g.w-s0);if(w<=0)return;if(s0>cur+.5)p.cabs.push({id:id(),wall:L.k,row:'casq',t:'c_gap',w:r1(s0-cur)});
+   const t=g.t.gap?'c_gap':g.t.corner?'c_panel':w<25?'c_panel':'c_lift';p.cabs.push({id:id(),wall:L.k,row:'casq',t,w});cur=s0+w})});
 }
 
 /* ================= ACCESSORIES ================= */
@@ -410,10 +429,10 @@ function accQty(p,lay){
  let plin=0,wt=0,led=0,rail=0,runs=0;
  lay.forEach(L=>{
   let hadWt=false;
-  [...L.B,...L.W].forEach(o=>{
-   const c=o.c,t=TY[c.t],{f}=facades(c,d),row=t.row;
-   if(!t.noCarc){a('confirmat',row==='t'||t.corner?12:8);if(row!=='w')a('foot',c.w>=90||t.corner?6:4);if(t.shelves&&!t.open)a('shelfPin',4*t.shelves);if(t.open)a('shelfPin',4*t.shelves);if(row==='w'){a('hanger',t.corner?3:2);a('plug',t.corner?3:2)}}
-   const golaRow=gola&&row!=='w';
+  [...L.B,...L.W,...L.C].forEach(o=>{
+   const c=o.c,t=TY[c.t],{f}=facades(c,d),row=t.row,low=row==='b'||row==='t';
+   if(!t.noCarc){a('confirmat',row==='t'||t.corner?12:8);if(low)a('foot',c.w>=90||t.corner?6:4);if(t.shelves&&!t.open)a('shelfPin',4*t.shelves);if(t.open)a('shelfPin',4*t.shelves);if(row==='c')a('cqBracket',4);if(row==='w'){a('hanger',t.corner?3:2);a('plug',t.corner?3:2)}}
+   const golaRow=gola&&low;
    f.forEach(x=>{
     if(x.k==='door'){if(t.f==='diag')a('hingeC',2);else a('hinge',x.h<=90?2:x.h<=160?3:x.h<=200?4:5);if(!golaRow)a('handle',1)}
     if(x.k==='lift'){a('hinge',2);a('lift',1);a('handle',1)}
@@ -425,7 +444,7 @@ function accQty(p,lay){
    if(golaRow&&!t.gap&&!t.fill&&row==='b'){const dr=f.filter(x=>x.k==='drawer').length;a('gola',c.w/100*(dr>=2?2:1))}
    if(t.sink)a('sink',1);if(t.bin)a('bin',1);if(t.bottle)a('bottle',1);if(t.pantry)a('pantry',1);if(t.fridge)a('fridgeKit',1);
    if(row==='b'&&t.corner==='dead')a('cornerB',1);if(row==='b'&&(t.corner==='L'||t.corner==='diag'))a('carousel',1);
-   if(row!=='w'&&!t.gap)plin+=c.w;if(row==='b'&&!t.gap){wt+=c.w;hadWt=true}
+   if(low&&!t.gap)plin+=c.w;if(row==='b'&&!t.gap){wt+=c.w;hadWt=true}
    if(row==='w'&&!t.gap&&!t.fill&&!t.hood)led+=c.w;if(row==='w'&&!t.gap)rail+=c.w;
   });
   if(hadWt)runs++;
@@ -434,7 +453,7 @@ function accQty(p,lay){
  if(plin)a('plinth',r1(plin/100*1.05));if(q.foot)a('clip',Math.ceil(q.foot/2));
  if(rail)a('rail',r1(rail/100));if(led){a('led',r1(led/100));a('ledDrv',1);a('ledSw',1)}
  if(wt){a('joint',r1(wt/100));if(corners)a('junction',corners);a('endcap',isCornerShape(p)?2:runs*2)}
- const CQ=casqRuns(p,lay);if(CQ.length){const tl=sum(CQ.map(r=>r.len));a('cqBracket',CQ.reduce((n,r)=>n+Math.max(4,Math.ceil(r.len/40)*2),0));
+ const CQ=casqRuns(p,lay),cqb=sum(lay.map(L=>sum(L.C.filter(o=>!TY[o.c.t].gap).map(o=>o.w))));if(CQ.length||cqb){const tl=sum(CQ.map(r=>r.len))+cqb;a('cqBracket',CQ.reduce((n,r)=>n+Math.max(4,Math.ceil(r.len/40)*2),0));
   if(p.casq.spots){a('spot',Math.max(2,Math.round(tl/60)));if(!q.ledDrv)a('ledDrv',1);if(!q.ledSw)a('ledSw',1)}}
  if(q.gola)q.gola=r1(q.gola);
  const scr=(q.hinge||0)*4+(q.hingeC||0)*4+(q.slide||0)*12+(q.handle||0)*2+(q.lift||0)*8;
@@ -450,7 +469,7 @@ const FN={door:'Porte',drawer:'Façade tiroir',lift:'Porte relevante',blind:'Pan
 function cabParts(o,p,S){
  const c=o.c,t=TY[c.t],d=p.dims,T=18,g=S.gap,bx=cabBox(c,d),W=c.w*10,H=bx.H*10,D=bx.D*10,res=[];
  const add=(mat,nm,L,Wd,q,ch)=>{if(L>0&&Wd>0)res.push({mat,nm,L:Math.round(L),W:Math.round(Wd),q,ch,cab:o.lbl})};
- const between=S.assembly==='between',isW=t.row==='w',inner=W-2*T;
+ const between=S.assembly==='between',isW=t.row==='w'||t.row==='c',inner=W-2*T;
  if(!t.noCarc){
   add('C','Côté',isW?(between?H:H-2*T):(between?H:H-T),D,2,1);
   add('C','Dessous',between?inner:W,D,1,1);
@@ -465,20 +484,21 @@ function cabParts(o,p,S){
  facades(c,d).f.forEach(f=>{
   if(f.k==='niche')return;
   let fw=f.w*10;if(f.diag)fw=Math.round((c.w-bx.D)*10*1.414);
-  add('F',FN[f.k],f.h*10-g,fw-g,1,15);
+  add('F',t.cpanel?'Casquette — panneau fixe':FN[f.k],f.h*10-g,fw-g,1,15);
   if(f.k==='drawer'){const sl=Math.max(250,Math.min(500,Math.floor((D-40)/50)*50));
    if(lv==='eco'){const hb=Math.max(60,Math.min(f.h*10-40,180));add('C','Côté tiroir',sl,hb,2,1);add('C','Avant/arrière tiroir',inner-26-2*T,hb-12,2,1);add('B','Fond tiroir',inner-26,sl,1,0)}
    else{add('C','Dos tiroir',inner-87,f.h*10>200?167:84,1,1);add('C','Fond tiroir',inner-75,sl-10,1,0)}}
  });
+ if(t.cpanel)add('C','Casquette — tasseau de fixation',W,80,1,0);
  if(t.f==='cL')add('F','Porte angle (2e battant)',H-g,(c.w-bx.D)*10-g,1,15);
  return res;
 }
 function allParts(p,S,lay){
- const raw=[];lay.forEach(L=>[...L.B,...L.W].forEach(o=>raw.push(...cabParts(o,p,S))));
+ const raw=[];lay.forEach(L=>[...L.B,...L.W,...L.C].forEach(o=>raw.push(...cabParts(o,p,S))));
  if(p.casq&&p.casq.mat!=='plat'){const m=p.casq.mat==='C'?'C':'F',sh=S['sheet'+m],max=sh.w-2*S.trim-10,D=p.dims;
   casqRuns(p,lay).forEach(r=>{const L=r.len*10,n=Math.ceil(L/max),H=Math.round(r.h*10-5),lb='Casq.'+LET[r.k];
    raw.push({mat:m,nm:'Casquette — bandeau'+(n>1?' (en '+n+' parties)':''),L:Math.round(L/n),W:H,q:n,ch:1,cab:lb});
-   const nr=(r.retS?1:0)+(r.retE?1:0);if(nr)raw.push({mat:m,nm:'Casquette — retour',L:H,W:D.wallD*10+18,q:nr,ch:2,cab:lb});
+   const nr=(r.retS?1:0)+(r.retE?1:0);if(nr)raw.push({mat:m,nm:'Casquette — retour',L:H,W:r.D*10+18,q:nr,ch:2,cab:lb});
    raw.push({mat:'C',nm:'Casquette — tasseau de fixation',L:Math.round(L/n),W:80,q:n,ch:0,cab:lb})})}
  const m=new Map();
  raw.forEach(r=>{const key=r.mat+'|'+r.nm+'|'+r.L+'|'+r.W+'|'+r.ch;let e=m.get(key);if(!e){e={...r,key,q:0,cabs:[]};m.set(key,e)}e.q+=r.q;if(!e.cabs.includes(r.cab))e.cabs.push(r.cab)});
@@ -531,7 +551,7 @@ function cabElev(o,d,g,Y,sel,fs){
  const c=o.c,t=TY[c.t],{bx,f}=facades(c,d),x=o.x,w=o.w;let s=`<g data-cab="${c.id}" style="cursor:pointer">`;
  if(t.gap){s+=`<rect x="${x}" y="${Y(bx.y0+bx.H)}" width="${w}" height="${bx.H}" class="e-gap"/><text x="${x+w/2}" y="${Y(bx.y0+bx.H/2)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">فراغ</text>`}
  else{
-  if(t.row!=='w'){s+=`<rect x="${x}" y="${Y(d.feet)}" width="${w}" height="${d.feet}" class="e-pl"/>`}
+  if(t.row==='b'||t.row==='t'){s+=`<rect x="${x}" y="${Y(d.feet)}" width="${w}" height="${d.feet}" class="e-pl"/>`}
   if(t.row==='b')s+=`<rect x="${x}" y="${Y(d.feet+d.baseH+d.wt)}" width="${w}" height="${d.wt}" class="e-wt"/>`;
   if(!t.noCarc||t.f==='dw')s+=`<rect x="${x}" y="${Y(bx.y0+bx.H)}" width="${w}" height="${bx.H}" class="e-cab"/>`;
   if(t.open){for(let i=1;i<=t.shelves;i++){const yy=bx.y0+bx.H*i/(t.shelves+1);s+=`<line x1="${x+1.8}" x2="${x+w-1.8}" y1="${Y(yy)}" y2="${Y(yy)}" stroke="currentColor" stroke-width="1.2"/>`}}
@@ -552,7 +572,7 @@ function elevSVG(p,k,lay,sel){
  if(L.prevB&&TY[L.prevB.t].f==='cL'){const cw=L.prevB.w,bx=cabBox(L.prevB,d);s+=`<rect x="0" y="${Y(d.feet)}" width="${cw}" height="${d.feet}" class="e-pl"/><rect x="0" y="${Y(bx.y0+bx.H+d.wt)}" width="${cw}" height="${d.wt}" class="e-wt"/><rect x="0" y="${Y(bx.y0+bx.H)}" width="${cw}" height="${bx.H}" class="e-cab"/>`+frontLines(bx.D,bx.y0,cw-bx.D,bx.H,{k:'door',hg:'R'},g,Y)}
  else if(L.prevB&&L.offB){const bx=cabBox(L.prevB,d);s+=`<rect x="0" y="${Y(bx.y0+bx.H)}" width="${L.offB}" height="${bx.H}" class="e-bl"/>`}
  if(L.prevW&&TY[L.prevW.t].f==='cL'){const cw=L.prevW.w,bx=cabBox(L.prevW,d);s+=`<rect x="0" y="${Y(bx.y0+bx.H)}" width="${cw}" height="${bx.H}" class="e-cab"/>`+frontLines(bx.D,bx.y0,cw-bx.D,bx.H,{k:'door',hg:'R'},g,Y)}
- L.B.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));L.W.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));
+ L.B.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));L.W.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));L.C.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));
  casqRuns(p,lay).filter(r=>r.k===k).forEach(r=>{s+=`<rect x="${r.x0}" y="0" width="${r.len}" height="${r.h}" class="${p.casq.mat==='plat'?'e-cqp':'e-cq'}"/>`;if(r.len>30&&r.h>6)s+=`<text x="${r.x0+r.len/2}" y="${r.h/2+fs*.3}" text-anchor="middle" font-size="${Math.min(fs*.75,r.h*.7)}" class="e-tm">كاسكيطة ${r.h}</text>`});
  p.items.filter(i=>i.wall===k&&(i.k==='sink'||i.k==='cooker')).forEach(i=>{const y=d.feet+d.baseH+d.wt;s+=`<rect x="${i.x}" y="${Y(y)-2.5}" width="${i.w}" height="2.5" class="e-mk"/><text x="${i.x+i.w/2}" y="${Y(y)-4}" text-anchor="middle" font-size="${fs*.75}" class="e-t" style="fill:var(--acc)">${ITEMS[i.k].ar}</text>`});
  const yb=Hc+fs*1.3;
@@ -625,9 +645,11 @@ function s1(){
   <p class="note">علو plan de travail دابا: <b>${d.feet+d.baseH+d.wt} سم</b> · الفراغ بين plan والفوقاني: <b>${d.wallY-(d.feet+d.baseH+d.wt)} سم</b>${d.wallY-(d.feet+d.baseH+d.wt)<50?' <span class="pill">قليل، العادي 55–65</span>':''}</p></details></div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">الكاسكيطة (بين الصنادق الفوقانية والسقف)</h3>
   <div class="row"><label class="fld"><span>الكاسكيطة</span><select data-k="casq.on" data-b="1"><option value="1" ${p.casq.on?'selected':''}>كاينة</option><option value="0" ${!p.casq.on?'selected':''}>ما كايناش</option></select></label>
-  ${p.casq.on?`<label class="fld"><span>المادة</span><select data-k="casq.mat">${Object.entries(CQM).map(([k,v])=>`<option value="${k}" ${p.casq.mat===k?'selected':''}>${v}</option>`).join('')}</select></label>
+  ${p.casq.on?`<label class="fld"><span>النوع</span><select data-k="casq.type"><option value="boxes" ${p.casq.type==='boxes'?'selected':''}>فيها صنادق (كيتحلو)</option><option value="closed" ${p.casq.type!=='boxes'?'selected':''}>مسدودة (بوندو)</option></select></label>
+  <label class="fld"><span>خارجة بحال</span><select data-k="casq.depth"><option value="wall" ${p.casq.depth!=='base'?'selected':''}>الصنادق الفوقانية (${d.wallD} سم)</option><option value="base" ${p.casq.depth==='base'?'selected':''}>الصنادق التحتانية (${d.baseD} سم)</option></select></label>
+  ${p.casq.type!=='boxes'?`<label class="fld"><span>المادة</span><select data-k="casq.mat">${Object.entries(CQM).map(([k,v])=>`<option value="${k}" ${p.casq.mat===k?'selected':''}>${v}</option>`).join('')}</select></label>`:''}
   <label class="fld"><span>Spots LED فالكاسكيطة</span><select data-k="casq.spots" data-b="1"><option value="0" ${!p.casq.spots?'selected':''}>لا</option><option value="1" ${p.casq.spots?'selected':''}>نعم</option></select></label>`:''}</div>
-  ${p.casq.on?`<p class="note">العلو ديال الكاسكيطة: <b>${(+p.ceiling||260)-(d.wallY+d.wallH)} سم</b> (السقف ${p.ceiling} − الفوق ديال الصنادق ${d.wallY+d.wallH}). ${p.casq.mat==='plat'?'بالجبص: ما كتدخلش فالديبيتاج.':'كتدخل فالديبيتاج: البوندو، والرجوعات، والتاسو ديال التثبيت.'}</p>`:''}</div>
+  ${p.casq.on?`<p class="note">العلو ديال الكاسكيطة: <b>${(+p.ceiling||260)-(d.wallY+d.wallH)} سم</b> (السقف ${p.ceiling} − الفوق ديال الصنادق ${d.wallY+d.wallH}). ${p.casq.type==='boxes'?'الصنادق ديال الكاسكيطة كيتقسمو أوتوماتيك على حساب الصنادق الفوقانية، وكيتحلو للفوق. تقدر تبدلهم فالخطوة 2 (صف «الكاسكيطة»).':p.casq.mat==='plat'?'بالجبص: ما كتدخلش فالديبيتاج.':'كتدخل فالديبيتاج: البوندو، والرجوعات، والتاسو ديال التثبيت.'}</p>`:''}</div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">الشرجم، الباب، الماجل، البوتاغاز، الثلاجة</h3>
   <div class="row">${Object.entries(ITEMS).map(([k,v])=>`<button class="btn s" data-act="addItem:${k}">+ ${v.ar}</button>`).join('')}</div>
   ${p.items.length?p.items.map((i,ix)=>`<div class="it"><span class="tg">${ITEMS[i.k].ar}</span>
@@ -641,8 +663,8 @@ function s1(){
 
 /* ================= STEP 2 ================= */
 function s2(){
- const p=P(),lay=layout(p);UI.wall=Math.min(UI.wall,p.walls.length-1);const L=lay[UI.wall],row=UI.row,list=row==='base'?L.B:L.W,free=row==='base'?L.freeB:L.freeW;
- const pal=(row==='base'?PAL_B:PAL_W).filter(([n])=>n!=='القنت'||(isCornerShape(p)&&UI.wall<p.walls.length-1));
+ const p=P(),lay=layout(p);UI.wall=Math.min(UI.wall,p.walls.length-1);const L=lay[UI.wall],row=UI.row,list=row==='base'?L.B:row==='casq'?L.C:L.W,free=row==='base'?L.freeB:row==='casq'?L.freeC:L.freeW;
+ const pal=(row==='base'?PAL_B:row==='casq'?PAL_C:PAL_W).filter(([n])=>n!=='القنت'||(isCornerShape(p)&&UI.wall<p.walls.length-1));
  const W=warnings(p,lay);
  return `<h1>2. اختار الصنادق</h1><p class="sub">ختار الحيط والصف، ومن بعد زيد الصنادق بالترتيب من اليسار لليمين. تقدر تبدل العرض ديال كل صندوق.</p>
  <div class="grid2"><div>
@@ -651,10 +673,11 @@ function s2(){
   <div class="fig" style="margin-top:10px;max-width:420px" id="figPlan2">${planSVG(p,lay,UI.wall)}</div>
   ${W.length?`<h3>تنبيهات</h3>${W.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}`:'<p class="note" style="margin-top:10px">✓ ما كاين حتى تنبيه.</p>'}
  </div><div>
-  <div class="tabs"><button class="tab ${row==='base'?'on':''}" data-act="row:base">الصنادق التحتانية</button><button class="tab ${row==='wall'?'on':''}" data-act="row:wall">الصنادق الفوقانية</button></div>
+  <div class="tabs"><button class="tab ${row==='base'?'on':''}" data-act="row:base">الصنادق التحتانية</button><button class="tab ${row==='wall'?'on':''}" data-act="row:wall">الصنادق الفوقانية</button>${p.casq.on&&p.casq.type==='boxes'?`<button class="tab ${row==='casq'?'on':''}" data-act="row:casq">الكاسكيطة</button>`:''}</div>
+  ${row==='casq'?`<div class="row" style="margin-bottom:6px"><button class="btn s" data-act="genCasq">عاود التقسيم الأوتوماتيك</button><span class="note">العلو: ${(+p.ceiling||260)-(p.dims.wallY+p.dims.wallH)} سم · العمق: ${p.casq.depth==='base'?p.dims.baseD:p.dims.wallD} سم</span></div>`:''}
   <div class="free ${free<0?'bad':free===0?'zero':'ok'}"><span>${free<0?`فايت الطول بـ ${-free} سم`:free===0?'الحيط عامر بالضبط ✓':`باقي ${free} سم فارغين`}</span>
    ${free>0&&free<=15?`<button class="btn s" data-act="fill">عمّر بـ Fileur ${free} سم</button>`:''}${free>15?`<button class="btn s" data-act="fill">زيد «فراغ» ${free} سم</button>`:''}</div>
-  ${(row==='base'?L.offB:L.offW)?`<p class="note">أول ${row==='base'?L.offB:L.offW} سم مشغولين بالقنت ديال الحيط ${LET[UI.wall-1]}.</p>`:''}
+  ${(row==='base'?L.offB:row==='casq'?L.offC:L.offW)?`<p class="note">أول ${row==='base'?L.offB:row==='casq'?L.offC:L.offW} سم مشغولين بالقنت ديال الحيط ${LET[UI.wall-1]}.</p>`:''}
   <div id="clist">${list.length?list.map(o=>{const t=TY[o.c.t],pres=t.ws.includes(o.c.w)?t.ws:[...t.ws,o.c.w].sort((a,b)=>a-b);
    return `<div class="cl ${UI.sel===o.c.id?'sel':''}" data-sel="${o.c.id}"><span class="lb">${o.lbl}</span><div class="nm">${t.ar}<small>${t.fr} · من ${o.x} حتى ${o.x+o.w}</small></div>
    <select data-cw="${o.c.id}" aria-label="العرض">${pres.map(w=>`<option ${w===o.c.w?'selected':''}>${w}</option>`).join('')}</select>
@@ -845,17 +868,17 @@ function build3D(resetCam){
   const L=lay[k];
   if(L.prevB){const pc=L.prevB,pb=cabBox(pc,d);bx(L.offB,d.wt,d.baseD+3,mW,L.offB/2,pb.y0+pb.H+d.wt/2,(d.baseD+3)/2,grp);bx(L.offB,d.feet-1,1.6,mPl,L.offB/2,d.feet/2,d.baseD-6,grp);bx(L.offB,pb.H,d.baseD,mC,L.offB/2,pb.y0+pb.H/2,d.baseD/2,grp);
    if(TY[pc.t].f==='cL')door3(grp,{k:'door',x:d.baseD,w:pc.w-d.baseD,y:0,h:pb.H,hg:'R'},pb.y0,pb.D)}
-  casqRuns(p,lay).filter(r=>r.k===k).forEach(r=>bx(r.len,r.h,d.wallD+1.8,p.casq.mat==='plat'?M(0xf4f2ee):mF,r.x0+r.len/2,r.b+r.h/2,(d.wallD+1.8)/2,grp));
+  casqRuns(p,lay).filter(r=>r.k===k).forEach(r=>bx(r.len,r.h,r.D+1.8,p.casq.mat==='plat'?M(0xf4f2ee):mF,r.x0+r.len/2,r.b+r.h/2,(r.D+1.8)/2,grp));
   if(L.prevW){const pc=L.prevW,pb=cabBox(pc,d);bx(L.offW,pb.H,pb.D,mC,L.offW/2,pb.y0+pb.H/2,pb.D/2,grp);if(TY[pc.t].f==='cL')door3(grp,{k:'door',x:pb.D,w:pc.w-pb.D,y:0,h:pb.H,hg:'R'},pb.y0,pb.D)}
-  [...L.B,...L.W].forEach(o=>{
+  [...L.B,...L.W,...L.C].forEach(o=>{
    const c=o.c,t=TY[c.t],{bx:b,f}=facades(c,d),x=o.x,w=o.w,T=1.8;if(t.gap)return;
    const g2=new T3.Group();g2.position.set(x,0,0);grp.add(g2);
-   if(t.row!=='w')bx(w,d.feet-1,1.6,mPl,w/2,d.feet/2,b.D-6,g2);
+   if(t.row==='b'||t.row==='t')bx(w,d.feet-1,1.6,mPl,w/2,d.feet/2,b.D-6,g2);
    if(t.row==='b')bx(w,d.wt,d.baseD+3,mW,w/2,d.feet+d.baseH+d.wt/2,(d.baseD+3)/2,g2);
    if(!t.noCarc){const y0=b.y0,H=b.H,D=b.D;bx(T,H,D,mC,T/2,y0+H/2,D/2,g2);bx(T,H,D,mC,w-T/2,y0+H/2,D/2,g2);bx(w-2*T,T,D,mC,w/2,y0+T/2,D/2,g2);bx(w-2*T,T,D,mC,w/2,y0+H-T/2,D/2,g2);bx(w,H,.5,mC,w/2,y0+H/2,.25,g2);
     for(let i=1;i<=(t.shelves||0);i++)bx(w-2*T-.4,T,D-4,mC,w/2,y0+H*i/((t.shelves||0)+1),D/2,g2)}
    if(t.f==='dw')bx(w-1,b.H-1,b.D-2,M(0xc9ccd0),w/2,b.y0+b.H/2,b.D/2,g2);
-   f.forEach(q=>door3(g2,q,b.y0,b.D,t.row!=='w'&&p.open==='gola'));
+   f.forEach(q=>door3(g2,q,b.y0,b.D,(t.row==='b'||t.row==='t')&&p.open==='gola'));
   });
  });
  function door3(par,q,y0,D,gola){
@@ -945,6 +968,7 @@ function s7(){
 /* ================= RENDER ================= */
 function render(){
  if(!DB.user){register();}
+ {const p=P();if(p.casq&&p.casq.on&&p.casq.type==='boxes'&&!p.casq.gen&&p.cabs.some(c=>c.row==='wall'))genCasq(p)}
  const ST=STEPS(),F=DB.shop?[s1,s2,s3,s4,s5,s6,s7]:[s1,s2,s3,s4,s5,s6a];if(UI.step>=ST.length)UI.step=ST.length-1;
  $('#steps').innerHTML=ST.map((s,i)=>`<button class="${UI.step===i?'on':''}" data-act="step:${i}"><b>${i+1}</b>${s}</button>`).join('');
  $('#main').innerHTML=F[UI.step]();
@@ -998,7 +1022,7 @@ function catalogModal(ok){
 }
 
 /* ================= EVENTS ================= */
-function addCab(tk){const p=P(),t=TY[tk],row=t.row==='w'?'wall':'base',lay=layout(p),L=lay[UI.wall],free=row==='base'?L.freeB:L.freeW;
+function addCab(tk){const p=P(),t=TY[tk],row=t.row==='w'?'wall':t.row==='c'?'casq':'base',lay=layout(p),L=lay[UI.wall],free=row==='base'?L.freeB:row==='casq'?L.freeC:L.freeW;
  let w=t.def;if(t.fill||t.gap){if(free>0)w=free}
  const c={id:Math.random().toString(36).slice(2,9),wall:UI.wall,row,t:tk,w};
  const same=p.cabs.filter(x=>x.wall===UI.wall&&x.row===row),last=same.at(-1);
@@ -1021,7 +1045,8 @@ function act(a,el){
   case 'dup':{const i=p.cabs.findIndex(c=>c.id===x);const c={...p.cabs[i],id:Math.random().toString(36).slice(2,9)};p.cabs.splice(i+1,0,c);UI.sel=c.id;save();render();break}
   case 'mv':{const c=p.cabs.find(q=>q.id===x),same=p.cabs.filter(q=>q.wall===c.wall&&q.row===c.row),i=same.indexOf(c),j=i+(+y);if(j<0||j>=same.length)break;
    const a1=p.cabs.indexOf(c),a2=p.cabs.indexOf(same[j]);[p.cabs[a1],p.cabs[a2]]=[p.cabs[a2],p.cabs[a1]];save();render();break}
-  case 'fill':{const L=layout(p)[UI.wall],free=UI.row==='base'?L.freeB:L.freeW;addCab(UI.row==='base'?(free<=15?'b_fill':'b_gap'):(free<=15?'w_fill':'w_gap'));break}
+  case 'fill':{const L=layout(p)[UI.wall],free=UI.row==='base'?L.freeB:UI.row==='casq'?L.freeC:L.freeW;addCab(UI.row==='base'?(free<=15?'b_fill':'b_gap'):UI.row==='casq'?(free<=15?'c_panel':'c_gap'):(free<=15?'w_fill':'w_gap'));break}
+  case 'genCasq':genCasq(p);save();render();toast('الكاسكيطة تقسمات من جديد ✓');break;
   case 'ch':{const e=debit(p).parts.find(z=>z.key===x);if(!e)break;p.chOv=p.chOv||{};p.chOv[x]=e.ch^(+y);save();render();break}
   case 'lv':p.lv=x;save();render();break;
   case 'lvreset':p.lvo={};save();render();break;
