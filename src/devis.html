@@ -640,7 +640,7 @@ function elevSVG(p,k,lay,sel){
  L.B.forEach(o=>{s+=`<line x1="${o.x}" x2="${o.x}" y1="${Hc+2}" y2="${yb+2}" class="e-dim"/><text x="${o.x+o.w/2}" y="${yb}" text-anchor="middle" font-size="${fs*.8}" class="e-t">${o.w}</text>`});
  s+=`<line x1="0" x2="${len}" y1="${Hc}" y2="${Hc}" stroke="currentColor" stroke-width="1.4"/>`;
  s+=`<text x="${len/2}" y="${yb+fs*1.3}" text-anchor="middle" font-size="${fs}" class="e-t">الحيط ${LET[k]} — ${len} سم</text>`;
- return `<svg viewBox="${-pad} ${-pad} ${len+pad*2} ${Hc+pad+fs*3.2}" role="img" aria-label="رسم من القدام للحيط ${LET[k]}">${s}</svg>`;
+ const id='ev'+(++SVGN);return `<svg id="${id}" viewBox="${-pad} ${-pad} ${len+pad*2} ${Hc+pad+fs*3.2}" role="img" aria-label="رسم من القدام للحيط ${LET[k]}">${finDefs(p,id,fs)}${s}</svg>`;
 }
 function planSVG(p,lay,selWall){
  const G=wallGeo(p),d=p.dims;let s='',pts=[];
@@ -665,7 +665,7 @@ function planSVG(p,lay,selWall){
   });
   const lc=pt(g,len/2,isl?d.baseD+22:-22);s+=`<text x="${lc[0]}" y="${lc[1]+fs*.35}" text-anchor="middle" font-size="${fs}" class="e-t">${LET[k]} · ${len}</text>`;
  });
- return `<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="رسم الكوزينة من الفوق">${s}</svg>`;
+ const id='pv'+(++SVGN);return `<svg id="${id}" viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="رسم الكوزينة من الفوق">${finDefs(p,id,fs,1)}${s}</svg>`;
 }
 function iconSVG(tk){
  const t=TY[tk],d={feet:10,baseH:72,baseD:56,wt:4,wallH:72,wallD:32,wallY:0,tallH:214,hoodH:36},c={t:tk,w:t.def,row:t.row==='w'?'wall':'base'};
@@ -751,7 +751,7 @@ function s2(){
    <div class="dm">${dimF(o.c,'w','العرض',o.c.w,'','ws-'+o.c.t)}${(t.row==='w'||t.row==='c')&&!t.gap?(()=>{const b=cabBox(o.c,p.dims),sh=t.row==='c'?Math.round(Math.max(5,(+p.ceiling||260)-o.c.y0-1)):(t.hood?p.dims.hoodH:p.dims.wallH),sd=t.row==='c'?(p.casq.depth==='base'?p.dims.baseD:p.dims.wallD):p.dims.wallD;return dimF(o.c,'h','العلو',o.c.h||'',sh)+dimF(o.c,'d','العمق',o.c.d||'',sd)})():''}</div>
    <datalist id="ws-${o.c.t}">${pres.map(w=>`<option value="${w}">`).join('')}</datalist></div>`}).join(''):'<p class="note">ما كاين حتى صندوق فهاد الصف. ختار من التحت.</p>'}</div>
   ${pal.map(([n,ks])=>`<h3>${n}</h3><div class="pal">${ks.map(k=>`<button data-act="add:${k}">${iconSVG(k)}${TY[k].ar}</button>`).join('')}</div>`).join('')}
- </div></div>`;
+ </div></div>${colorsCard(p)}`;
 }
 
 /* ================= STEP 3 ================= */
@@ -857,6 +857,7 @@ function paperHTML(p,v,U){
  <div style="text-align:right"><h2>DEVIS</h2><div>N° ${esc(devisNo(p))}</div><div>Date : ${frDate(p.date||today())}</div></div></div>
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>Client :</b> ${esc(p.client.name||'—')}<br>${p.client.tel?'Tél. '+esc(p.client.tel)+'<br>':''}${esc(p.client.addr||'')}</div>
  <div><b>Objet :</b> Cuisine ${p.shape==='I'?'linéaire':p.shape==='P'?'avec îlot':'en '+p.shape} — ${p.walls.map((w,k)=>LET[k]+' '+w.len+' cm').join(', ')}</div></div>
+ <div style="margin-top:6px"><b>Finitions :</b> façades ${esc(finOf('f',p.col.f).n)} · caissons ${esc(finOf('c',p.col.c).n)} · plan de travail ${esc(finOf('w',p.col.w).n)}</div>
  ${mainShot(p)?`<img class="p3" src="${mainShot(p)}" alt="Vue 3D de la cuisine">`:''}
  <table style="margin-top:12px"><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r1(r[1])} ${esc(r[2]||'')}</td><td class="n">${fmt(r[3])}</td><td class="n">${fmt(r[4])}</td></tr>`).join('')}</tbody></table>
@@ -878,13 +879,36 @@ function orderText(p,v){const U=p.artisan||DB.user||{};let t=`COMMANDE ${CONFIG.
  if(fee)t+=`\nDossier 3D payé : -${fmt(fee)} à déduire\nNET À PAYER : ${fmt(Math.max(0,tt-fee))}`;return t}
 
 /* ================= STEP 6 : 3D ================= */
-const COLS={f:['#f3f1ec','#3b3f44','#b98a5a','#6b4a32','#8a9a7b','#2a3a52','#d8c7ad','#9b2c2c'],c:['#f3f1ec','#cfcfcf','#b98a5a','#3b3f44'],w:['#e9e7e2','#222222','#a77b4f','#9a9690','#f5f5f5']};
+// الفينيسيونات: لون + نوع (wood خشب، marble رخام، granite گرانيت، gloss لامع)
+const FIN={
+ f:[['#f6f5f1','Blanc brillant','gloss'],['#ecebe6','Blanc mat'],['#c9c8c4','Gris perle'],['#3b3f44','Anthracite'],['#1f2023','Noir mat'],['#d8c7ad','Beige sable'],['#8a9a7b','Vert sauge'],['#2a3a52','Bleu nuit'],['#6e2232','Bordeaux','gloss'],['#d9bf95','Chêne clair','wood'],['#b98a5a','Chêne naturel','wood'],['#6b4a32','Noyer','wood'],['#3e2a1e','Wengé','wood']],
+ c:[['#f3f1ec','Blanc'],['#cfcfcf','Gris'],['#3b3f44','Anthracite'],['#d9bf95','Chêne clair','wood'],['#b98a5a','Chêne naturel','wood']],
+ w:[['#f2f0ec','Marbre blanc','marble'],['#e9e7e2','Blanc uni'],['#9a9690','Quartz gris','granite'],['#2a2a2c','Granit noir','granite'],['#5b4d42','Granit marron','granite'],['#a77b4f','Bois chêne','wood'],['#c8b69c','Travertin','marble']]};
+const finOf=(k,hex)=>{const f=FIN[k].find(x=>x[0]===hex);return {c:hex,n:f?f[1]:hex,t:f?f[2]||'':''}};
+const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+const isDark=hex=>{const n=parseInt(hex.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000<110};
+function swBg(k,hex){const t=finOf(k,hex).t;if(t==='wood')return `repeating-linear-gradient(95deg,${hex} 0 3px,${shade(hex,-.12)} 3px 4px,${hex} 4px 8px,${shade(hex,.1)} 8px 9px)`;
+ if(t==='marble')return `linear-gradient(135deg,transparent 40%,${shade(hex,-.25)} 42%,transparent 45%),linear-gradient(60deg,transparent 60%,${shade(hex,-.18)} 61%,transparent 63%),${hex}`;
+ if(t==='granite')return `radial-gradient(${shade(hex,.35)} 1px,transparent 1.5px) 0 0/5px 5px,radial-gradient(${shade(hex,-.3)} 1px,transparent 1.5px) 2px 3px/6px 6px,${hex}`;
+ if(t==='gloss')return `linear-gradient(135deg,${shade(hex,.5)} 0,${hex} 45%,${shade(hex,-.08)} 100%)`;return hex}
+// أنماط SVG للرسم 2D
+let SVGN=0;
+function finDefs(p,id,fs,plan){const P=(k,nm)=>{const {c,t}=finOf(k,p.col[k]);
+  if(t==='wood')return `<pattern id="${nm}" patternUnits="userSpaceOnUse" width="9" height="60"><rect width="9" height="60" fill="${c}"/><path d="M2 0Q3 30 2 60M5.5 0Q4.5 30 6 60" stroke="${shade(c,-.18)}" stroke-width=".35" fill="none"/><path d="M7.8 0V60" stroke="${shade(c,.12)}" stroke-width=".3"/></pattern>`;
+  if(t==='marble')return `<pattern id="${nm}" patternUnits="userSpaceOnUse" width="80" height="40"><rect width="80" height="40" fill="${c}"/><path d="M0 30Q20 10 40 22T80 8" stroke="${shade(c,-.28)}" stroke-width=".5" fill="none"/><path d="M10 0Q30 25 60 40" stroke="${shade(c,-.18)}" stroke-width=".3" fill="none"/></pattern>`;
+  if(t==='granite')return `<pattern id="${nm}" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="${c}"/><circle cx="1" cy="1" r=".45" fill="${shade(c,.35)}"/><circle cx="4" cy="3.5" r=".4" fill="${shade(c,-.3)}"/><circle cx="2.5" cy="5" r=".3" fill="${shade(c,.2)}"/></pattern>`;
+  if(t==='gloss')return `<linearGradient id="${nm}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.06)}"/></linearGradient>`;
+  return `<pattern id="${nm}" patternUnits="userSpaceOnUse" width="10" height="10"><rect width="10" height="10" fill="${c}"/></pattern>`};
+ const fD=isDark(p.col.f),cD=isDark(p.col.c),sw=(fs||8)*.14;
+ return `<defs>${P('f',id+'f')}${P('c',id+'c')}${P('w',id+'w')}</defs><style>#${id} .e-fa{fill:url(#${id}f)}#${id} .e-cab{fill:url(#${plan?id+'w':id+'c'})}#${id} .e-wt{fill:url(#${id}w)}#${id} .e-deco{fill:url(#${id}f)}
+ ${fD?`#${id} .e-hl{stroke:#e8e8e8}#${id} .e-fa{stroke:#111}`:''}#${id} .e-t,#${id} .e-cd{paint-order:stroke;stroke:#fff;stroke-width:${sw};stroke-linejoin:round}</style>`}
+function colorsCard(p){return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">الألوان والفينيسيون</h3>${[['f','البيبان والوجوه'],['c','الصندوق (الداخل)'],['w','Plan de travail']].map(([k,lb])=>`<h4 style="margin:10px 0 6px">${lb}: <span class="note">${esc(finOf(k,p.col[k]).n)}</span></h4><div class="sw">${FIN[k].map(([c,n])=>`<button style="background:${swBg(k,c)}" class="${p.col[k]===c?'on':''}" data-act="col:${k}:${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`).join('')}</div>`}
 function s6(){
  const p=P();
  return `<h1>6. الكوزينة بالـ 3D</h1><p class="sub">دوّرها بالصبع، كبّر بجوج صوابع، بدل الألوان، وحل البيبان باش يبانو الإكسسوارات. التصويرة تقدر تزيدها فالـ Devis.</p>
  <div id="v3d"><div class="msg">كيتحمّل الـ 3D…</div></div>
  <div class="row" style="margin:10px 0"><button class="btn p" data-act="toggleOpen">حل / سد البيبان</button><button class="btn" data-act="resetCam">رجّع الكاميرا</button><button class="btn k" data-act="shot">خود تصويرة</button><button class="btn g" data-act="autoShots">4 تصاور أوتوماتيك</button></div>
- <div class="grid2"><div class="card">${[['f','لون الوجوه'],['c','لون الصندوق'],['w','لون plan de travail']].map(([k,lb])=>`<h3 style="margin-top:4px">${lb}</h3><div class="sw">${COLS[k].map(c=>`<button style="background:${c}" class="${p.col[k]===c?'on':''}" data-act="col:${k}:${c}" aria-label="${c}"></button>`).join('')}</div>`).join('')}</div>
+ <div class="grid2"><div>${colorsCard(p).replace('style="margin-top:12px"','')}</div>
  <div class="card"><h3 style="margin-top:0">التصاور ديال الدوسي (${(p.shots||[]).length}/6)</h3>${(p.shots||[]).length?`<div class="shots">${p.shots.map((s,i)=>`<div><img src="${s}" alt="زاوية ${i+1}"><button data-act="delShot:${i}" aria-label="مسح">✕</button></div>`).join('')}</div><p class="note">التصويرة الأولى كتخرج فالغلاف ديال الدوسي وفالـ Devis.</p>`:'<p class="note">ما زال ما خديتي حتى تصويرة. ضغط «4 تصاور أوتوماتيك».</p>'}</div></div>`;
 }
 let R3=null;
@@ -914,11 +938,24 @@ function init3D(){
  if(R3.ro)R3.ro.disconnect();R3.ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R3.r.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()});R3.ro.observe(box);
  build3D(true);
 }
+const TEXC={};
+function finTex(k,hex){const {t}=finOf(k,hex);if(!t||t==='gloss')return null;const key=t+hex;if(TEXC[key])return TEXC[key];
+ const cv=document.createElement('canvas');cv.width=256;cv.height=512;const x=cv.getContext('2d');x.fillStyle=hex;x.fillRect(0,0,256,512);let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+ if(t==='wood'){for(let i=0;i<70;i++){const x0=rnd()*256,w=.6+rnd()*2.2;x.strokeStyle=shade(hex,(rnd()-.55)*.35);x.globalAlpha=.35+rnd()*.4;x.lineWidth=w;x.beginPath();x.moveTo(x0,0);for(let y=0;y<=512;y+=32)x.lineTo(x0+Math.sin(y/90+i)*3+(rnd()-.5)*1.5,y);x.stroke()}
+  x.globalAlpha=.25;for(let i=0;i<3;i++){const cx=rnd()*256,cy=rnd()*512;x.strokeStyle=shade(hex,-.3);x.lineWidth=1;for(let r=3;r<18;r+=3){x.beginPath();x.ellipse(cx,cy,r*.45,r*2.2,0,0,7);x.stroke()}}}
+ if(t==='marble'){x.globalAlpha=.06;for(let i=0;i<600;i++){x.fillStyle=shade(hex,(rnd()-.5)*.3);x.fillRect(rnd()*256,rnd()*512,6,6)}
+  for(let i=0;i<9;i++){x.globalAlpha=.25+rnd()*.45;x.strokeStyle=shade(hex,-.25-rnd()*.25);x.lineWidth=.5+rnd()*1.6;x.beginPath();let px=rnd()*256,py=rnd()*512;x.moveTo(px,py);for(let j=0;j<14;j++){px+=(rnd()-.35)*40;py+=(rnd()-.5)*60;x.lineTo(px,py)}x.stroke()}}
+ if(t==='granite'){for(let i=0;i<9000;i++){x.globalAlpha=.5+rnd()*.5;x.fillStyle=shade(hex,(rnd()-.5)*.9);const r=.6+rnd()*1.6;x.fillRect(rnd()*256,rnd()*512,r,r)}}
+ x.globalAlpha=1;const tx=new THREE.CanvasTexture(cv);TEXC[key]=tx;return tx}
+function finMat(k,hex){const {t}=finOf(k,hex),T3=THREE;
+ if(t==='gloss')return new T3.MeshPhongMaterial({color:hex,shininess:90,specular:0x555555});
+ const tx=finTex(k,hex);if(tx)return t==='wood'?new T3.MeshLambertMaterial({map:tx}):new T3.MeshPhongMaterial({map:tx,shininess:t==='marble'?60:40,specular:0x333333});
+ return new T3.MeshLambertMaterial({color:hex})}
 function build3D(resetCam){
  if(!R3)return;const p=P(),d=p.dims,lay=layout(p),G=wallGeo(p),S=DB.settings,T3=THREE;
  if(R3.root)R3.sc.remove(R3.root);const root=new T3.Group();R3.root=root;R3.sc.add(root);R3.anims=[];
  const M=c=>new T3.MeshLambertMaterial({color:c});
- const mF=M(p.col.f),mC=M(p.col.c),mW=M(p.col.w),mWall=M(0xf0eee9),mPl=M(0x55595e),mDark=M(0x222326),mWin=new T3.MeshLambertMaterial({color:0xe3f3fc,transparent:true,opacity:.38}),mIn=M(0xb9bcc0),mHand=M(0x2b2d30);
+ const mF=finMat('f',p.col.f),mC=finMat('c',p.col.c),mW=finMat('w',p.col.w),mWall=M(0xf0eee9),mPl=M(0x55595e),mDark=M(0x222326),mWin=new T3.MeshLambertMaterial({color:0xe3f3fc,transparent:true,opacity:.38}),mIn=M(0xb9bcc0),mHand=M(0x2b2d30);
  const bx=(w,h,dd,mat,x,y,z,par)=>{const m=new T3.Mesh(new T3.BoxGeometry(Math.max(w,.1),Math.max(h,.1),Math.max(dd,.1)),mat);m.position.set(x,y,z);(par||root).add(m);return m};
  const mAlu=M(0xc4c9ce),mSky=new T3.MeshBasicMaterial({color:0xcfe7f6}),mSill=M(0xe2dbd0);
  const win3D=(i,grp)=>{const f=4.5,n=winN(i),iw=i.w-2*f,ih=i.h-2*f,sw=iw/n,cx=i.x+i.w/2,cy=i.y+i.h/2,r=3.2;
@@ -1145,7 +1182,7 @@ function act(a,el){
   case 'sendPlan':sendPlan(p);break;
   case 'printDossier':doPrint('#dossier');break;
   case 'noimg':p.img='';save();render();break;
-  case 'col':p.col[x]=y;save();if(DB.shop&&UI.step===5){$$(`[data-act^="col:${x}:"]`).forEach(b=>b.classList.toggle('on',b.dataset.act===a));build3D(false)}break;
+  case 'col':{p.col[x]=y;save();if(DB.shop&&UI.step===5){$$(`[data-act^="col:${x}:"]`).forEach(b=>b.classList.toggle('on',b.dataset.act===a));const h=$$(`[data-act^="col:${x}:"]`)[0];if(h&&h.parentElement.previousElementSibling)h.parentElement.previousElementSibling.querySelector('.note').textContent=finOf(x,y).n;build3D(false)}else render();break}
   case 'projects':projectsModal();break;
   case 'settings':settingsModal();break;
   case 'catalog':catalogModal(DB.shop);break;
