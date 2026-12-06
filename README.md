@@ -11,3 +11,9 @@ Les données restent sur l'appareil (stockage du navigateur). Faire une sauvegar
 (Paramètres → النسخة الاحتياطية) chaque jour.
 
 Mise à jour : modifier `src/app.html`, lancer `python3 tools/build.py`, puis commit et push.
+
+## Devis Cuisine (pour les artisans)
+
+- `src/devis.html` : l'application Devis Cuisine (mesures, caissons, débitage, accessoires, devis, 3D).
+- Publiée dans `docs/devis/` par `tools/build.py` : https://yassineaitmbarek03-collab.github.io/brico-ait-gestion/devis/
+- Le service worker de la gestion ignore `/devis/` ; le devis a son propre service worker.

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d2125">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<title>BRICO AIT Devis Cuisine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop tool for menuisiers, direct and practical, Darija
+   IDEA: the menuisier's workshop drawing and cutting sheet, drawn live from his measures
+   PICTURE: live kitchen plan + elevation, cutting layouts on sheets, 3D model
+   COLOUR/TYPE: white sheet + graphite ink, MDF wood support, tool-orange accent; Cairo
+   LAYOUT: sticky header + step bar, drawing on top, controls under it, one column on phone */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f1ed,#131517);--card:light-dark(#fff,#1c1f23);--ink:light-dark(#1d2125,#ecebe7);
+ --mute:light-dark(#6b6f75,#9aa0a6);--line:light-dark(#e2ded6,#30353b);--acc:#e8590c;--acc2:light-dark(#fff1e8,#3a2314);
+ --wood:light-dark(#c9a27a,#a9825b);--wood2:light-dark(#f1e4d2,#2c251e);--ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#c0262d,#ff7a7f);
+ --win:light-dark(#cfe6f5,#23445a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hd{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:10px;padding:8px max(3vw,12px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--acc);color:#fff;font-style:normal;font-size:14px}
+.logo small{display:block;font-weight:600;font-size:12px;opacity:.75;line-height:1}
+.hd .sp{flex:1}
+.hb{background:transparent;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);color:var(--bg);border-radius:10px;min-height:40px;padding:4px 12px;font-size:14px;font-weight:600}
+.steps{position:sticky;top:56px;z-index:19;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(3vw,12px);scrollbar-width:none}
+.steps button{flex:none;border:0;background:transparent;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.steps button b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px}
+.steps button.on{background:var(--acc2);color:var(--acc)}.steps button.on b{background:var(--acc);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 120px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:4px 0 4px;text-wrap:balance}
+h2{font-size:19px;margin:22px 0 8px}
+h3{font-size:16px;margin:14px 0 6px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;position:relative}
+.fig svg{display:block;width:100%;height:auto;max-height:62vh}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;min-height:40px;font-weight:700;font-size:14px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.fld{display:flex;flex-direction:column;gap:2px;flex:1 1 120px}
+.fld>span{font-size:13px;color:var(--mute);font-weight:600}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:1px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700;background:var(--line);font-size:15px}
+.btn.p{background:var(--acc);color:#fff}.btn.k{background:var(--ink);color:var(--bg)}.btn.s{min-height:36px;padding:4px 10px;font-size:14px;border-radius:9px}
+.btn.g{background:#1f9d55;color:#fff}
+.btn:disabled{opacity:.45}
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.shapes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shp{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:14px}
+.shp.on{border-color:var(--acc);background:var(--acc2)}
+.shp svg{width:56px;height:56px}
+.it{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}
+.it .tg{font-weight:800;font-size:15px;grid-column:1/-1}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.pal button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:700;min-height:88px}
+.pal button:hover{border-color:var(--acc)}
+.pal svg{width:44px;height:44px}
+.cl{display:grid;grid-template-columns:auto minmax(0,1fr) 92px 74px auto;gap:6px;align-items:center;padding:6px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;background:var(--card)}
+.cl.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}
+.cl .nm{font-weight:700;font-size:14px;line-height:1.2}.cl .nm small{display:block;color:var(--mute);font-weight:600}
+.cl .lb{font-weight:800;background:var(--wood2);border-radius:8px;padding:2px 8px;font-size:13px}
+.cl .ac{display:flex;gap:2px}.cl .ac button{width:34px;height:36px;border:0;border-radius:8px;background:var(--line);font-weight:800}
+@media(max-width:520px){.cl{grid-template-columns:auto minmax(0,1fr) 84px 66px}.cl .ac{grid-column:1/-1;justify-content:flex-end}}
+.free{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;font-weight:700;margin:6px 0;flex-wrap:wrap}
+.free.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.free.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.free.zero{background:var(--line)}
+.warn{border-inline-start:4px solid var(--acc);background:var(--acc2);padding:8px 12px;border-radius:8px;margin:6px 0;font-size:14.5px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kp b{display:block;font-size:clamp(22px,3.4vw,30px);line-height:1.1;white-space:nowrap}
+.kp span{font-size:13px;color:var(--mute);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-size:13px;color:var(--mute);text-align:start;font-weight:700;padding:6px;border-bottom:2px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.chs{display:inline-grid;grid-template-columns:repeat(4,22px);gap:2px}
+.chs button{width:22px;height:22px;border-radius:5px;border:1px solid var(--line);background:var(--card);font-size:10px;padding:0}
+.chs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sheet{margin:10px 0}.sheet svg{width:100%;height:auto;display:block;background:var(--wood2);border-radius:6px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lv button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px;text-align:start}
+.lv button.on{border-color:var(--acc);background:var(--acc2)}
+.lv b{display:block;font-size:15px}.lv strong{display:block;font-size:clamp(18px,3vw,24px);white-space:nowrap}
+.lv span{font-size:12.5px;color:var(--mute)}
+.ph{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--wood2);display:grid;place-items:center;font-size:11px;color:var(--mute);font-weight:700;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.paper{background:#fff;color:#16191c;direction:ltr;text-align:left;font-family:"Segoe UI",Arial,sans-serif;border-radius:6px;padding:28px;box-shadow:0 2px 18px rgba(0,0,0,.12);max-width:820px;margin:0 auto;font-size:13.5px;line-height:1.45}
+.paper h2{margin:0;font-size:22px;color:#16191c}.paper table{font-size:12.5px}.paper th{color:#555;border-color:#ddd}.paper td{border-color:#eee}
+.paper .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #16191c;padding-bottom:12px;margin-bottom:12px}
+.paper .opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.paper .opt div{border:1px solid #ddd;border-radius:8px;padding:8px;text-align:center}
+.paper .opt div.on{border:2px solid #e8590c}
+.paper .opt b{display:block;font-size:16px}
+.paper .tot{margin-left:auto;width:min(320px,100%);margin-top:8px}.paper .tot td{padding:4px 6px}
+.paper .ft{margin-top:18px;border-top:1px solid #ddd;padding-top:8px;display:flex;gap:10px;align-items:center;color:#555;font-size:11.5px}
+.paper img.p3{width:100%;border-radius:6px;margin:10px 0;border:1px solid #eee}
+.badge{display:inline-flex;align-items:center;gap:5px;background:#16191c;color:#fff;border-radius:5px;padding:2px 7px;font-weight:800;font-size:11px}
+.badge i{width:8px;height:8px;background:#e8590c;border-radius:2px}
+#v3d{position:relative;height:min(64vh,560px);background:linear-gradient(#e9e6e0,#d7d1c7);border-radius:14px;overflow:hidden;touch-action:none}
+#v3d canvas{display:block;width:100%;height:100%}
+#v3d .msg{position:absolute;inset:0;display:grid;place-items:center;color:#555;font-weight:700;text-align:center;padding:20px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line)}
+.sw button.on{outline:3px solid var(--acc);outline-offset:2px}
+.foot{position:fixed;bottom:0;inset-inline:0;z-index:18;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;padding:8px max(3vw,12px) calc(8px + env(safe-area-inset-bottom))}
+.foot .btn{flex:0 1 220px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,14,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.ov.on{display:flex}
+.mod{background:var(--card);border-radius:16px;width:min(720px,100%);padding:18px;position:relative}
+.mod .x{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--line);font-size:20px}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700}
+details>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.e-wall{fill:light-dark(#faf8f4,#202327);stroke:var(--mute);stroke-width:.6}
+.e-win{fill:var(--win);stroke:#5b8db0;stroke-width:.8}
+.e-door{fill:light-dark(#e6ddd0,#3a332b);stroke:var(--mute);stroke-width:.8}
+.e-cab{fill:var(--wood2);stroke:var(--ink);stroke-width:.7}
+.e-fa{fill:light-dark(#fff,#2a2e33);stroke:var(--ink);stroke-width:.6}
+.e-bl{fill:light-dark(#e9e5de,#33373c);stroke:var(--ink);stroke-width:.5}
+.e-ni{fill:#3a3d41;stroke:var(--ink);stroke-width:.5}
+.e-pl{fill:light-dark(#8d9096,#55595e)}
+.e-wt{fill:light-dark(#9c9a96,#6b6965)}
+.e-gap{fill:none;stroke:var(--mute);stroke-dasharray:3 2;stroke-width:.6}
+.e-hl{stroke:var(--mute);stroke-width:.4;fill:none;stroke-dasharray:2 1.5}
+.e-sel{fill:none;stroke:var(--acc);stroke-width:2.2}
+.e-mk{fill:var(--acc);opacity:.9}
+.e-t{fill:var(--ink);font-family:Cairo,sans-serif;font-weight:700}
+.e-tm{fill:var(--mute);font-family:Cairo,sans-serif;font-weight:600}
+.e-dim{stroke:var(--acc);stroke-width:.6}
+@media print{body *{visibility:hidden}#paper,#paper *{visibility:visible}#paper{position:absolute;left:0;top:0;box-shadow:none;max-width:none;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hd">
+ <div class="logo"><i>BA</i><div>BRICO AIT<small>Devis Cuisine</small></div></div>
+ <div class="sp"></div>
+ <button class="hb" data-act="projects">المشاريع</button>
+ <button class="hb" data-act="settings">الإعدادات</button>
+ <button class="hb" data-act="catalog">الكتالوج</button>
+</header>
+<nav class="steps" id="steps"></nav>
+<main id="main"><p class="sub">كيتحمّل التطبيق…</p></main>
+<div class="foot"><button class="btn" data-act="prev">→ اللي قبل</button><button class="btn p" data-act="next">اللي من بعد ←</button></div>
+<div class="ov" id="ov"><div class="mod" id="mod"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* ================= CONFIG ================= */
+const CONFIG={SHOP:'BRICO AIT',SHOP_ADDR:'Hay El Farah, Agadir',SHOP_TEL:'06 60 39 41 49',SHOP_WA:'212660394149',
+ SHEET_URL:'' /* رابط Google Apps Script ديال التسجيل (يتزاد من بعد) */, ADMIN_PIN:'1234'};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=x=>Math.round(x*10)/10;
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' DH';
+const fmt0=n=>Math.round(n).toLocaleString('fr-FR')+' DH';
+const LET='ABC';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const frDate=s=>{const [y,m,d]=String(s).split('-');return d+'/'+m+'/'+y};
+
+/* ================= CABINET TYPES ================= */
+const DR={2:[.5,.5],3:[.25,.375,.375],4:[.25,.25,.25,.25]};
+const TY={
+ b_d1:{row:'b',ar:'باب واحد',fr:'Bas 1 porte',ws:[30,35,40,45,50,60],def:45,f:'d1',shelves:1},
+ b_d2:{row:'b',ar:'جوج بيبان',fr:'Bas 2 portes',ws:[60,70,80,90,100,120],def:80,f:'d2',shelves:1},
+ b_dr2:{row:'b',ar:'2 تيروارات',fr:'Bas 2 tiroirs',ws:[40,45,50,60,80,90],def:60,f:'dr',n:2},
+ b_dr3:{row:'b',ar:'3 تيروارات',fr:'Bas 3 tiroirs',ws:[40,45,50,60,80,90],def:60,f:'dr',n:3},
+ b_dr4:{row:'b',ar:'4 تيروارات',fr:'Bas 4 tiroirs',ws:[40,45,50,60],def:50,f:'dr',n:4},
+ b_sink:{row:'b',ar:'صندوق الماجل',fr:'Bas sous-évier',ws:[60,80,90,100,120],def:80,f:'d2',sink:1,noBack:1,shelves:0},
+ b_oven:{row:'b',ar:'صندوق الفرن',fr:'Bas four encastrable',ws:[60],def:60,f:'oven',shelves:0},
+ b_dw:{row:'b',ar:'اللافيزيل',fr:'Lave-vaisselle intégré',ws:[45,60],def:60,f:'dw',noCarc:1},
+ b_bin:{row:'b',ar:'صندوق الزبل',fr:'Bas poubelle',ws:[40,45,50,60],def:45,f:'d1',bin:1},
+ b_bottle:{row:'b',ar:'Porte-bouteilles',fr:'Bas porte-bouteilles',ws:[15,20,25,30],def:20,f:'pull',bottle:1},
+ b_cdead:{row:'b',ar:'قنت ميت',fr:'Bas angle aveugle',ws:[100,110,120],def:110,f:'dead',corner:'dead',shelves:1},
+ b_cL:{row:'b',ar:'قنت L',fr:'Bas angle L',ws:[90,100],def:90,f:'cL',corner:'L',shelves:1},
+ b_cdiag:{row:'b',ar:'قنت مايل',fr:'Bas angle pan coupé',ws:[90,100],def:90,f:'diag',corner:'diag',shelves:1},
+ t_pantry:{row:'t',ar:'Colonne رفوف',fr:'Colonne garde-manger',ws:[40,45,50,60],def:60,f:'pantry',shelves:4},
+ t_oven:{row:'t',ar:'Colonne الفرن',fr:'Colonne four + micro-ondes',ws:[60],def:60,f:'tOven',shelves:1},
+ t_fridge:{row:'t',ar:'Colonne الثلاجة',fr:'Colonne frigo intégré',ws:[60],def:60,f:'tFridge',fridge:1,shelves:1},
+ t_pull:{row:'t',ar:'Colonne coulissante',fr:'Colonne coulissante',ws:[20,30,40,45],def:30,f:'pull',pantry:1},
+ b_fill:{row:'b',ar:'Fileur',fr:'Fileur',ws:[3,5,8,10,15],def:5,f:'panel',noCarc:1,fill:1},
+ b_gap:{row:'b',ar:'فراغ',fr:'Espace libre',ws:[45,60,70,90],def:60,f:'none',noCarc:1,gap:1},
+ w_d1:{row:'w',ar:'باب واحد',fr:'Haut 1 porte',ws:[30,35,40,45,50,60],def:40,f:'d1',shelves:1},
+ w_d2:{row:'w',ar:'جوج بيبان',fr:'Haut 2 portes',ws:[60,70,80,90,100,120],def:80,f:'d2',shelves:1},
+ w_lift:{row:'w',ar:'باب كيطلع للفوق',fr:'Haut relevant',ws:[45,60,80,90,100,120],def:60,f:'lift',shelves:1},
+ w_hood:{row:'w',ar:'كاسية الشفاط',fr:'Haut hotte',ws:[60,90],def:60,f:'lift',hood:1,noBack:1},
+ w_open:{row:'w',ar:'رفوف مفتوحة',fr:'Haut ouvert',ws:[20,30,40,60],def:30,f:'none',shelves:2,open:1},
+ w_cdead:{row:'w',ar:'قنت ميت',fr:'Haut angle aveugle',ws:[80,90,100],def:90,f:'dead',corner:'dead',shelves:1},
+ w_cL:{row:'w',ar:'قنت L',fr:'Haut angle L',ws:[60,65,70],def:65,f:'cL',corner:'L',shelves:1},
+ w_cdiag:{row:'w',ar:'قنت مايل',fr:'Haut angle pan coupé',ws:[60,65,70],def:65,f:'diag',corner:'diag',shelves:1},
+ w_fill:{row:'w',ar:'Fileur',fr:'Fileur haut',ws:[3,5,8,10,15],def:5,f:'panel',noCarc:1,fill:1},
+ w_gap:{row:'w',ar:'فراغ',fr:'Espace libre',ws:[20,40,60,80,100],def:60,f:'none',noCarc:1,gap:1}
+};
+const PAL_B=[['الصنادق',['b_d1','b_d2','b_dr2','b_dr3','b_dr4','b_sink','b_oven','b_dw','b_bin','b_bottle']],['القنت',['b_cdead','b_cL','b_cdiag']],['Colonnes (من الأرض حتى الفوق)',['t_pantry','t_oven','t_fridge','t_pull']],['أخرى',['b_fill','b_gap']]];
+const PAL_W=[['الصنادق الفوقانية',['w_d1','w_d2','w_lift','w_hood','w_open']],['القنت',['w_cdead','w_cL','w_cdiag']],['أخرى',['w_fill','w_gap']]];
+const SHAPES={I:{ar:'خط واحد',n:1},L:{ar:'شكل L',n:2},U:{ar:'شكل U',n:3},P:{ar:'جزيرة / جوج خطوط',n:2}};
+const ITEMS={window:{ar:'شرجم',fr:'Fenêtre',def:{x:100,w:100,y:105,h:110}},door:{ar:'باب',fr:'Porte',def:{x:20,w:80,y:0,h:210}},
+ sink:{ar:'الماجل (الما)',fr:'Évier',def:{x:100,w:80}},cooker:{ar:'البوتاغاز / الفرن',fr:'Plaque',def:{x:200,w:60}},fridge:{ar:'الثلاجة',fr:'Frigo',def:{x:0,w:70}}};
+
+/* ================= CATALOGUE (أثمنة تجريبية) ================= */
+const CATS={hinge:'مفاصل',hingeC:'مفاصل القنت',slide:'سلايس التيروارات',handle:'مقابض',gola:'Profil Gola',lift:'سيستيم الباب اللي كيطلع',
+ foot:'رجلين',plinth:'Plinthe',clip:'Clips plinthe',hanger:'تعليق الصنادق',rail:'Rail التعليق',shelfPin:'Taquets الرفوف',confirmat:'Vis confirmat',
+ screwBox:'براغي 4x16',plug:'شوفيات + براغي',cornerB:'سيستيم القنت الميت',carousel:'Carrousel القنت',sink:'حماية الماجل',bin:'الزبل',
+ bottle:'Porte-bouteilles',pantry:'Colonne coulissante',fridgeKit:'Kit الثلاجة',dwKit:'Kit اللافيزيل',led:'LED تحت الصنادق',ledDrv:'Transfo LED',
+ ledSw:'Interrupteur LED',joint:'Joint plan de travail',junction:'Jonction plan de travail',endcap:'Embouts plan'};
+const LV={eco:'Économique',mid:'Moyen de gamme',high:'Haut de gamme'};
+const LVA={eco:'إيكونومي',mid:'موين گام',high:'هوت گام'};
+function defCatalog(){
+ const D=[
+ ['hinge','pc','Charnière 110° clip standard',4,'Charnière 110° frein intégré',9,'Blum CLIP top BLUMOTION 110°',38],
+ ['hingeC','pc','Charnière d’angle 135°',9,'Charnière 165° avec frein',22,'Blum CLIP top 155° BLUMOTION',85],
+ ['slide','jeu','Coulisses à billes 45 mm (paire)',35,'Boîte métallique double paroi soft-close',160,'Blum TANDEMBOX antaro',520],
+ ['handle','pc','Poignée aluminium 128 mm',8,'Poignée inox 160 mm',18,'Poignée design 192 mm noir mat',45],
+ ['gola','m','Profil gola aluminium',60,'Profil gola aluminium anodisé',70,'Profil gola premium noir',95],
+ ['lift','kit','Vérins à gaz 100 N (paire)',30,'Compas relevable avec frein',120,'Blum AVENTOS HK top',690],
+ ['foot','pc','Pied plastique réglable 100 mm',3,'Pied renforcé réglable 100–150 mm',5,'Pied réglable premium',9],
+ ['plinth','m','Plinthe PVC aspect alu 100 mm',25,'Plinthe aluminium 100 mm',35,'Plinthe aluminium brossé',55],
+ ['clip','pc','Clip plinthe',1,'Clip plinthe renforcé',1.5,'Clip plinthe premium',2],
+ ['hanger','pc','Suspente meuble haut',4,'Suspente réglable',8,'Suspente réglable renforcée',15],
+ ['rail','m','Rail de suspension',15,'Rail de suspension galvanisé',18,'Rail de suspension renforcé',25],
+ ['shelfPin','pc','Taquet étagère',.3,'Taquet étagère métal',.5,'Taquet anti-basculement',1.2],
+ ['confirmat','pc','Vis confirmat 7x50',.3,'Vis confirmat 7x50',.3,'Vis confirmat 7x50 zinguée',.4],
+ ['screwBox','boîte','Boîte vis 4x16 (200)',15,'Boîte vis 4x16 (200)',15,'Boîte vis Euro 6,3x13 (200)',25],
+ ['plug','pc','Cheville + vis 8 mm',.8,'Cheville + vis 8 mm',.8,'Cheville + vis 8 mm inox',1],
+ ['cornerB','kit','Plateau tournant 3/4',180,'Demi-lune (paire) avec frein',650,'Magic corner soft-close',2400],
+ ['carousel','kit','Carrousel 3/4 plastique',220,'Carrousel 3/4 métal',480,'Carrousel 3/4 chromé premium',950],
+ ['sink','pc','Tapis fond évier alu',45,'Protection fond évier aluminium',70,'Protection évier + organiseur',180],
+ ['bin','pc','Poubelle sur porte 15 L',70,'Poubelle coulissante 2 bacs',350,'Poubelle tri 3 bacs soft-close',900],
+ ['bottle','pc','Porte-bouteilles coulissant',260,'Porte-bouteilles soft-close',450,'Porte-bouteilles inox premium',900],
+ ['pantry','pc','Colonne coulissante 4 paniers',900,'Colonne coulissante 5 paniers soft-close',1800,'Colonne coulissante premium 6 paniers',4200],
+ ['fridgeKit','kit','Kit porte frigo intégré',60,'Kit porte frigo intégré renforcé',90,'Kit porte frigo glissières premium',150],
+ ['dwKit','kit','Kit façade lave-vaisselle',40,'Kit façade lave-vaisselle',60,'Kit façade lave-vaisselle premium',90],
+ ['led','m','Ruban LED + profil',45,'Profil aluminium + LED 12 V',75,'Profil LED encastré diffuseur',130],
+ ['ledDrv','pc','Transformateur LED 60 W',90,'Transformateur LED 60 W',140,'Transformateur LED 75 W slim',260],
+ ['ledSw','pc','Interrupteur',25,'Capteur infrarouge',60,'Capteur tactile dimmable',120],
+ ['joint','m','Joint d’étanchéité plan',12,'Joint d’étanchéité plan',18,'Joint d’étanchéité alu',30],
+ ['junction','kit','Kit jonction plan de travail',25,'Kit jonction plan de travail',35,'Kit jonction + profil alu',60],
+ ['endcap','pc','Embout plan de travail',10,'Embout plan de travail',15,'Embout aluminium',25]];
+ const out=[];let id=1;
+ D.forEach(([cat,unit,n1,p1,n2,p2,n3,p3])=>[['eco',n1,p1],['mid',n2,p2],['high',n3,p3]].forEach(([lvl,name,price])=>out.push({id:id++,cat,lvl,name,ref:'',price,unit,img:''})));
+ return out;
+}
+function defSettings(){return {kerf:4,trim:10,sheetC:{w:2800,h:2070},sheetF:{w:2800,h:2070},sheetB:{w:2440,h:1220},assembly:'between',top:'rails',railW:100,gap:3,backT:3,grain:false,
+ pC:480,pF:650,pB:110,pCh:4,shopTel:''}}
+function sampleProject(){
+ const c=(wall,row,t,w)=>({id:Math.random().toString(36).slice(2,9),wall,row,t,w});
+ return {id:'p'+Date.now(),name:'Cuisine L — exemple',date:today(),no:1,shape:'L',ceiling:260,aisle:120,
+  walls:[{len:430},{len:290}],
+  dims:{feet:10,baseH:72,baseD:56,wt:4,wallH:72,wallD:32,wallY:145,tallH:214,hoodH:36},
+  items:[{k:'window',wall:0,x:115,w:100,y:105,h:110},{k:'sink',wall:0,x:125,w:70},{k:'cooker',wall:1,x:150,w:60},{k:'fridge',wall:0,x:0,w:60}],
+  cabs:[c(0,'base','t_fridge',60),c(0,'base','b_dr3',60),c(0,'base','b_sink',80),c(0,'base','b_dw',60),c(0,'base','b_d2',80),c(0,'base','b_cL',90),
+   c(0,'wall','w_d1',50),c(0,'wall','w_gap',110),c(0,'wall','w_d2',80),c(0,'wall','w_lift',60),c(0,'wall','w_cL',70),
+   c(1,'base','b_dr2',60),c(1,'base','b_oven',60),c(1,'base','b_dr3',60),c(1,'base','b_bottle',20),
+   c(1,'wall','w_d2',80),c(1,'wall','w_hood',60),c(1,'wall','w_d2',80)],
+  lv:'mid',lvo:{},open:'handle',margin:20,showDetail:true,panels:true,tva:false,
+  client:{name:'',tel:'',addr:''},lines:[{d:'Main d’œuvre : fabrication et pose',q:1,p:4500},{d:'Plan de travail',q:4.3,p:450},{d:'Transport',q:1,p:300}],
+  col:{f:'#f3f1ec',c:'#f3f1ec',w:'#e9e7e2'},img:'',chOv:{}};
+}
+function blankProject(){const p=sampleProject();Object.assign(p,{id:'p'+Date.now(),name:'Cuisine جديدة',shape:'I',walls:[{len:300}],items:[],cabs:[],img:'',chOv:{},lvo:{},client:{name:'',tel:'',addr:''}});return p}
+
+/* ================= STORAGE ================= */
+const KEY='bricoDevis.v1';
+let DB=null;
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||!Array.isArray(DB.projects)||!DB.projects.length){DB={user:null,settings:defSettings(),catalog:defCatalog(),projects:[sampleProject()],cur:0}}
+DB.settings=Object.assign(defSettings(),DB.settings||{});
+if(DB.cur>=DB.projects.length)DB.cur=0;
+const P=()=>DB.projects[DB.cur];
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('ما تحفظش: الذاكرة ديال المتصفح عامرة')}},250)}
+const UI={step:0,wall:0,row:'base',sel:null,ewall:0};
+
+/* ================= GEOMETRY ================= */
+function cabBox(c,d){const t=TY[c.t];if(t.row==='w'){const H=t.hood?d.hoodH:d.wallH;return {y0:d.wallY+d.wallH-H,H,D:d.wallD}}
+ if(t.row==='t')return {y0:d.feet,H:d.tallH,D:d.baseD};return {y0:d.feet,H:d.baseH,D:d.baseD}}
+function facades(c,d){
+ const t=TY[c.t],bx=cabBox(c,d),W=c.w,H=bx.H,f=[];
+ const door=(x,w,y,h,hg)=>f.push({k:'door',x,w,y,h,hg});
+ switch(t.f){
+  case 'd1':door(0,W,0,H,'R');break;
+  case 'd2':door(0,W/2,0,H,'L');door(W/2,W/2,0,H,'R');break;
+  case 'dr':{let y=H;DR[t.n].forEach(q=>{const h=H*q;y-=h;f.push({k:'drawer',x:0,w:W,y,h})});break}
+  case 'oven':f.push({k:'drawer',x:0,w:W,y:0,h:H-60},{k:'niche',x:0,w:W,y:H-60,h:60,lb:'Four'});break;
+  case 'dw':f.push({k:'dw',x:0,w:W,y:0,h:H});break;
+  case 'pull':f.push({k:'pull',x:0,w:W,y:0,h:H});break;
+  case 'lift':f.push({k:'lift',x:0,w:W,y:0,h:H});break;
+  case 'panel':f.push({k:'panel',x:0,w:W,y:0,h:H});break;
+  case 'dead':{const dw=Math.max(20,Math.min(45,W-bx.D-5));door(0,dw,0,H,'L');if(W-bx.D-dw>0)f.push({k:'blind',x:dw,w:W-bx.D-dw,y:0,h:H});break}
+  case 'cL':door(0,W-bx.D,0,H,'L');break;
+  case 'diag':f.push({k:'door',x:0,w:W-bx.D,y:0,h:H,hg:'L',diag:1});break;
+  case 'pantry':door(0,W,0,d.baseH,'R');door(0,W,d.baseH,H-d.baseH,'R');break;
+  case 'tOven':f.push({k:'drawer',x:0,w:W,y:0,h:30},{k:'drawer',x:0,w:W,y:30,h:30},{k:'niche',x:0,w:W,y:60,h:60,lb:'Four'},{k:'niche',x:0,w:W,y:120,h:38,lb:'Micro-ondes'});door(0,W,158,H-158,'R');break;
+  case 'tFridge':{const a=Math.round(H*.42);door(0,W,0,a,'R');door(0,W,a,H-a,'R');break}
+ }
+ return {bx,f};
+}
+const isCornerShape=p=>p.shape==='L'||p.shape==='U';
+function wallGeo(p){
+ const W=p.walls,d=p.dims,g=[{O:[0,0],u:[1,0],n:[0,1]}];
+ if(isCornerShape(p))g[1]={O:[W[0].len,0],u:[0,1],n:[-1,0]};
+ if(p.shape==='U')g[2]={O:[W[0].len,W[1].len],u:[-1,0],n:[0,-1]};
+ if(p.shape==='P'){const D=d.baseD*2+(+p.aisle||120);g[1]={O:[W[1].len,D],u:[-1,0],n:[0,-1]}}
+ return g.slice(0,W.length);
+}
+const pt=(g,s,dd)=>[g.O[0]+g.u[0]*s+g.n[0]*dd,g.O[1]+g.u[1]*s+g.n[1]*dd];
+function layout(p){
+ const d=p.dims,corner=isCornerShape(p);let base=0;
+ return p.walls.map((wl,k)=>{
+  const cabs=p.cabs.filter(c=>c.wall===k);
+  const bs=cabs.filter(c=>c.row==='base'),ws=cabs.filter(c=>c.row==='wall');
+  let offB=0,offW=0,prevB=null,prevW=null;
+  if(corner&&k>0){const pr=p.cabs.filter(c=>c.wall===k-1);prevB=pr.filter(c=>c.row==='base').at(-1)||null;prevW=pr.filter(c=>c.row==='wall').at(-1)||null;
+   offB=prevB&&TY[prevB.t].corner&&TY[prevB.t].corner!=='dead'?prevB.w:(prevB?d.baseD:0);
+   offW=prevW&&TY[prevW.t].corner&&TY[prevW.t].corner!=='dead'?prevW.w:(prevW?d.wallD:0);
+   if(prevB&&!TY[prevB.t].corner)prevB=null;if(prevW&&!TY[prevW.t].corner)prevW=null}
+  let x=offB;const B=bs.map(c=>{const o={c,x,w:c.w};x+=c.w;return o});const endB=x;
+  const tall=B.filter(o=>TY[o.c.t].row==='t');
+  x=offW;const Wc=ws.map(c=>{let mv=true;while(mv){mv=false;for(const t of tall){if(x<t.x+t.w&&x+c.w>t.x){x=t.x+t.w;mv=true}}}const o={c,x,w:c.w};x+=c.w;return o});
+  const L=LET[k];let ib=0,iw=0;
+  B.forEach(o=>o.lbl=L+(++ib));Wc.forEach(o=>o.lbl=L+'H'+(++iw));
+  return {k,len:wl.len,offB,offW,prevB,prevW,B,W:Wc,freeB:wl.len-endB,freeW:wl.len-x};
+ });
+}
+
+/* ================= WARNINGS ================= */
+function warnings(p,lay){
+ const out=[],d=p.dims;
+ lay.forEach(L=>{const n=LET[L.k];
+  if(L.freeB<0)out.push(`الحيط ${n}: الصنادق التحتانية فايتين الطول بـ ${-L.freeB} سم.`);
+  if(L.freeW<0)out.push(`الحيط ${n}: الصنادق الفوقانية فايتين الطول بـ ${-L.freeW} سم.`);
+  p.items.filter(i=>i.wall===L.k&&i.k==='window').forEach(i=>{
+   [...L.W,...L.B.filter(o=>TY[o.c.t].row==='t')].forEach(o=>{const t=TY[o.c.t];if(t.gap)return;const bx=cabBox(o.c,d);
+    if(o.x<i.x+i.w&&o.x+o.w>i.x&&bx.y0<i.y+i.h&&bx.y0+bx.H>i.y)out.push(`الصندوق ${o.lbl} كيغطي الشرجم ديال الحيط ${n}. حط «فراغ» فبلاصتو.`)})});
+  p.items.filter(i=>i.wall===L.k&&i.k==='sink').forEach(i=>{const ok=L.B.some(o=>TY[o.c.t].sink&&o.x<=i.x&&o.x+o.w>=i.x+i.w);
+   if(L.B.length&&!ok)out.push(`الماجل ديال الحيط ${n} (من ${i.x} حتى ${i.x+i.w} سم) ما تحتوش صندوق الماجل.`)});
+  p.items.filter(i=>i.wall===L.k&&i.k==='cooker').forEach(i=>{const hood=L.W.find(o=>TY[o.c.t].hood);
+   if(L.W.length&&(!hood||Math.abs((hood.x+hood.w/2)-(i.x+i.w/2))>10))out.push(`الشفاط خاصو يكون فوق البوتاغاز ديال الحيط ${n} (${i.x}–${i.x+i.w} سم).`)});
+  L.B.forEach((o,ix)=>{if(TY[o.c.t].f==='dw'){const nb=[L.B[ix-1],L.B[ix+1]].some(q=>q&&TY[q.c.t].sink);if(!nb)out.push(`اللافيزيل ${o.lbl} حسن يكون حدا صندوق الماجل (الما والصرف).`)}});
+  if(isCornerShape(p)&&L.k<p.walls.length-1){const lb=L.B.at(-1);if(lb&&!TY[lb.c.t].corner)out.push(`الحيط ${n}: آخر صندوق تحتاني خاصو يكون صندوق القنت.`)}
+  [...L.B,...L.W].forEach((o,ix,arr)=>{if(TY[o.c.t].corner&&o!==L.B.at(-1)&&o!==L.W.at(-1))out.push(`صندوق القنت ${o.lbl} خاصو يكون فاللخر ديال الحيط ${n}.`)});
+ });
+ return out;
+}
+
+/* ================= ACCESSORIES ================= */
+function lvlFor(p,cat){return p.lvo[cat]||p.lv}
+function accQty(p,lay){
+ const q={},a=(k,n)=>q[k]=(q[k]||0)+n,d=p.dims,gola=p.open==='gola';
+ let plin=0,wt=0,led=0,rail=0,runs=0;
+ lay.forEach(L=>{
+  let hadWt=false;
+  [...L.B,...L.W].forEach(o=>{
+   const c=o.c,t=TY[c.t],{f}=facades(c,d),row=t.row;
+   if(!t.noCarc){a('confirmat',row==='t'||t.corner?12:8);if(row!=='w')a('foot',c.w>=90||t.corner?6:4);if(t.shelves&&!t.open)a('shelfPin',4*t.shelves);if(t.open)a('shelfPin',4*t.shelves);if(row==='w'){a('hanger',t.corner?3:2);a('plug',t.corner?3:2)}}
+   const golaRow=gola&&row!=='w';
+   f.forEach(x=>{
+    if(x.k==='door'){if(t.f==='diag')a('hingeC',2);else a('hinge',x.h<=90?2:x.h<=160?3:x.h<=200?4:5);if(!golaRow)a('handle',1)}
+    if(x.k==='lift'){a('hinge',2);a('lift',1);a('handle',1)}
+    if(x.k==='drawer'){a('slide',1);if(!golaRow)a('handle',1)}
+    if(x.k==='pull'&&!golaRow)a('handle',1);
+    if(x.k==='dw'){a('dwKit',1);if(!golaRow)a('handle',1)}
+   });
+   if(t.f==='cL')a('hingeC',2);
+   if(golaRow&&!t.gap&&!t.fill&&row==='b'){const dr=f.filter(x=>x.k==='drawer').length;a('gola',c.w/100*(dr>=2?2:1))}
+   if(t.sink)a('sink',1);if(t.bin)a('bin',1);if(t.bottle)a('bottle',1);if(t.pantry)a('pantry',1);if(t.fridge)a('fridgeKit',1);
+   if(row==='b'&&t.corner==='dead')a('cornerB',1);if(row==='b'&&(t.corner==='L'||t.corner==='diag'))a('carousel',1);
+   if(row!=='w'&&!t.gap)plin+=c.w;if(row==='b'&&!t.gap){wt+=c.w;hadWt=true}
+   if(row==='w'&&!t.gap&&!t.fill&&!t.hood)led+=c.w;if(row==='w'&&!t.gap)rail+=c.w;
+  });
+  if(hadWt)runs++;
+ });
+ const corners=p.shape==='L'?1:p.shape==='U'?2:0;
+ if(plin)a('plinth',r1(plin/100*1.05));if(q.foot)a('clip',Math.ceil(q.foot/2));
+ if(rail)a('rail',r1(rail/100));if(led){a('led',r1(led/100));a('ledDrv',1);a('ledSw',1)}
+ if(wt){a('joint',r1(wt/100));if(corners)a('junction',corners);a('endcap',isCornerShape(p)?2:runs*2)}
+ if(q.gola)q.gola=r1(q.gola);
+ const scr=(q.hinge||0)*4+(q.hingeC||0)*4+(q.slide||0)*12+(q.handle||0)*2+(q.lift||0)*8;
+ if(scr)a('screwBox',Math.max(1,Math.ceil(scr/200)));
+ return q;
+}
+function priceOf(cat,lvl){const it=DB.catalog.find(i=>i.cat===cat&&i.lvl===lvl)||DB.catalog.find(i=>i.cat===cat);return it||{name:CATS[cat],price:0,unit:'pc',img:''}}
+function accLines(p,q,force){return Object.keys(CATS).filter(k=>q[k]>0).map(cat=>{const lvl=force||lvlFor(p,cat),it=priceOf(cat,lvl);return {cat,lvl,it,q:q[cat],tot:q[cat]*(+it.price||0)}})}
+const sum=a=>a.reduce((s,x)=>s+x,0);
+
+/* ================= DEBITAGE ================= */
+const FN={door:'Porte',drawer:'Façade tiroir',lift:'Porte relevante',blind:'Panneau aveugle',panel:'Fileur',dw:'Façade lave-vaisselle',pull:'Façade coulissante'};
+function cabParts(o,p,S){
+ const c=o.c,t=TY[c.t],d=p.dims,T=18,g=S.gap,bx=cabBox(c,d),W=c.w*10,H=bx.H*10,D=bx.D*10,res=[];
+ const add=(mat,nm,L,Wd,q,ch)=>{if(L>0&&Wd>0)res.push({mat,nm,L:Math.round(L),W:Math.round(Wd),q,ch,cab:o.lbl})};
+ const between=S.assembly==='between',isW=t.row==='w',inner=W-2*T;
+ if(!t.noCarc){
+  add('C','Côté',isW?(between?H:H-2*T):(between?H:H-T),D,2,1);
+  add('C','Dessous',between?inner:W,D,1,1);
+  if(isW||t.row==='t'||S.top==='full'||t.f==='diag')add('C','Dessus',isW?(between?inner:W):inner,D,1,1);
+  else add('C','Traverse',inner,S.railW,2,1);
+  if(!t.noBack)add('B','Dos',H-4,W-4,1,0);
+  if(t.shelves)add('C','Étagère',inner-2,D-20-S.backT,t.shelves,t.open?1:1);
+  if(t.corner==='L'||t.corner==='diag'){add('C','Complément angle (dessous/dessus)',W-D,D,2,0);add('C','Côté',isW?(between?H:H-2*T):(between?H:H-T),D,1,1);add('B','Dos angle',H-4,W-D-4,1,0)}
+  if(t.f==='oven'||t.f==='tOven')add('C','Tablette four',inner,D-20,t.f==='tOven'?2:1,1);
+ }
+ const lv=lvlFor(p,'slide');
+ facades(c,d).f.forEach(f=>{
+  if(f.k==='niche')return;
+  let fw=f.w*10;if(f.diag)fw=Math.round((c.w-bx.D)*10*1.414);
+  add('F',FN[f.k],f.h*10-g,fw-g,1,15);
+  if(f.k==='drawer'){const sl=Math.max(250,Math.min(500,Math.floor((D-40)/50)*50));
+   if(lv==='eco'){const hb=Math.max(60,Math.min(f.h*10-40,180));add('C','Côté tiroir',sl,hb,2,1);add('C','Avant/arrière tiroir',inner-26-2*T,hb-12,2,1);add('B','Fond tiroir',inner-26,sl,1,0)}
+   else{add('C','Dos tiroir',inner-87,f.h*10>200?167:84,1,1);add('C','Fond tiroir',inner-75,sl-10,1,0)}}
+ });
+ if(t.f==='cL')add('F','Porte angle (2e battant)',H-g,(c.w-bx.D)*10-g,1,15);
+ return res;
+}
+function allParts(p,S,lay){
+ const raw=[];lay.forEach(L=>[...L.B,...L.W].forEach(o=>raw.push(...cabParts(o,p,S))));
+ const m=new Map();
+ raw.forEach(r=>{const key=r.mat+'|'+r.nm+'|'+r.L+'|'+r.W+'|'+r.ch;let e=m.get(key);if(!e){e={...r,key,q:0,cabs:[]};m.set(key,e)}e.q+=r.q;if(!e.cabs.includes(r.cab))e.cabs.push(r.cab)});
+ const arr=[...m.values()];arr.forEach(e=>{if(p.chOv&&p.chOv[e.key]!=null)e.ch=p.chOv[e.key];e.grain=S.grain&&e.mat==='F'});
+ const ord={C:0,F:1,B:2};arr.sort((a,b)=>ord[a.mat]-ord[b.mat]||b.L*b.W-a.L*a.W);arr.forEach((e,i)=>e.no=i+1);
+ return arr;
+}
+function nest(parts,sheet,S){
+ const k=S.kerf,SW=sheet.w-2*S.trim+k,SH=sheet.h-2*S.trim+k,items=[],bad=[],sheets=[];
+ parts.forEach(pp=>{for(let i=0;i<pp.q;i++)items.push({p:pp,w:pp.L+k,h:pp.W+k,rot:!pp.grain})});
+ items.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||b.w*b.h-a.w*a.h);
+ const place=(s,it)=>{let best=null;
+  for(const f of s.free){for(const [w,h,r] of (it.rot?[[it.w,it.h,0],[it.h,it.w,1]]:[[it.w,it.h,0]])){
+   if(w<=f.w&&h<=f.h){const sc=f.w*f.h-w*h;if(!best||sc<best.sc)best={f,w,h,r,sc}}}}
+  if(!best)return false;const {f,w,h}=best;
+  s.pl.push({x:f.x,y:f.y,w,h,r:best.r,p:it.p});s.free.splice(s.free.indexOf(f),1);
+  const rw=f.w-w,rh=f.h-h;let A,B;
+  if(rw<rh){A={x:f.x+w,y:f.y,w:rw,h};B={x:f.x,y:f.y+h,w:f.w,h:rh}}else{A={x:f.x+w,y:f.y,w:rw,h:f.h};B={x:f.x,y:f.y+h,w,h:rh}}
+  [A,B].forEach(z=>{if(z.w>k&&z.h>k)s.free.push(z)});return true};
+ for(const it of items){
+  if(!(it.w<=SW&&it.h<=SH)&&!(it.rot&&it.h<=SW&&it.w<=SH)){bad.push(it.p);continue}
+  let ok=false;for(const s of sheets)if(place(s,it)){ok=true;break}
+  if(!ok){const s={free:[{x:0,y:0,w:SW,h:SH}],pl:[]};sheets.push(s);place(s,it)}
+ }
+ sheets.forEach(s=>{s.used=sum(s.pl.map(z=>z.p.L*z.p.W));s.eff=s.used/(sheet.w*sheet.h);s.chutes=s.free.filter(z=>Math.min(z.w,z.h)>=150&&z.w*z.h>=60000).sort((a,b)=>b.w*b.h-a.w*a.h)});
+ return {sheets,bad,sheet};
+}
+function debit(p){
+ const S=DB.settings,lay=layout(p),parts=allParts(p,S,lay),res={};
+ [['C',S.sheetC],['F',S.sheetF],['B',S.sheetB]].forEach(([m,sh])=>{const ps=parts.filter(x=>x.mat===m);res[m]=ps.length?nest(ps,sh,S):{sheets:[],bad:[],sheet:sh}});
+ const ch={C:0,F:0};parts.forEach(x=>{if(x.mat==='B')return;let e=0;if(x.ch&1)e+=x.L;if(x.ch&2)e+=x.L;if(x.ch&4)e+=x.W;if(x.ch&8)e+=x.W;ch[x.mat]+=e*x.q/1000});
+ ch.C=Math.ceil(ch.C*1.1);ch.F=Math.ceil(ch.F*1.1);
+ return {lay,parts,res,ch};
+}
+const MAT={C:'Caisson — mélaminé 18 mm',F:'Façades 18 mm',B:'Dos / fonds — HDF'};
+const MATA={C:'الصندوق (Caisson) 18 ملم',F:'الوجوه (Façades) 18 ملم',B:'الظهر (HDF)'};
+
+/* ================= DRAWINGS ================= */
+function frontLines(x,y,w,h,f,g,Y){
+ const gi=g/2,X0=x+gi,Y0=Y(y+h)+gi,W=w-g,H=h-g;let s='';
+ const cls=f.k==='blind'||f.k==='panel'?'e-bl':f.k==='niche'?'e-ni':'e-fa';
+ s+=`<rect x="${X0}" y="${Y0}" width="${Math.max(0,W)}" height="${Math.max(0,H)}" class="${cls}"/>`;
+ if(f.k==='door'){const hx=f.hg==='L'?X0:X0+W,ox=f.hg==='L'?X0+W:X0;s+=`<polyline points="${ox},${Y0} ${hx},${Y0+H/2} ${ox},${Y0+H}" class="e-hl"/>`;if(f.diag)s+=`<line x1="${X0}" y1="${Y0}" x2="${X0+W}" y2="${Y0+H}" class="e-hl"/>`}
+ if(f.k==='lift')s+=`<polyline points="${X0},${Y0+H} ${X0+W/2},${Y0} ${X0+W},${Y0+H}" class="e-hl"/>`;
+ if(f.k==='drawer'||f.k==='pull'){const hw=Math.min(W*.4,16);s+=`<line x1="${X0+W/2-hw/2}" y1="${Y0+Math.min(5,H/4)}" x2="${X0+W/2+hw/2}" y2="${Y0+Math.min(5,H/4)}" stroke="currentColor" stroke-width="1.2"/>`}
+ if(f.k==='niche'||f.k==='dw'){s+=`<text x="${X0+W/2}" y="${Y0+H/2+2}" text-anchor="middle" font-size="${Math.min(7,W/6)}" class="e-tm" style="fill:${f.k==='niche'?'#ddd':''}">${f.lb||'LV'}</text>`}
+ return s;
+}
+function cabElev(o,d,g,Y,sel,fs){
+ const c=o.c,t=TY[c.t],{bx,f}=facades(c,d),x=o.x,w=o.w;let s=`<g data-cab="${c.id}" style="cursor:pointer">`;
+ if(t.gap){s+=`<rect x="${x}" y="${Y(bx.y0+bx.H)}" width="${w}" height="${bx.H}" class="e-gap"/><text x="${x+w/2}" y="${Y(bx.y0+bx.H/2)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">فراغ</text>`}
+ else{
+  if(t.row!=='w'){s+=`<rect x="${x}" y="${Y(d.feet)}" width="${w}" height="${d.feet}" class="e-pl"/>`}
+  if(t.row==='b')s+=`<rect x="${x}" y="${Y(d.feet+d.baseH+d.wt)}" width="${w}" height="${d.wt}" class="e-wt"/>`;
+  if(!t.noCarc||t.f==='dw')s+=`<rect x="${x}" y="${Y(bx.y0+bx.H)}" width="${w}" height="${bx.H}" class="e-cab"/>`;
+  if(t.open){for(let i=1;i<=t.shelves;i++){const yy=bx.y0+bx.H*i/(t.shelves+1);s+=`<line x1="${x+1.8}" x2="${x+w-1.8}" y1="${Y(yy)}" y2="${Y(yy)}" stroke="currentColor" stroke-width="1.2"/>`}}
+  f.forEach(q=>s+=frontLines(x+q.x,bx.y0+q.y,q.w,q.h,q,g,Y));
+ }
+ s+=`<text x="${x+2}" y="${Y(bx.y0+bx.H)+fs*.95}" font-size="${fs*.72}" class="e-t">${o.lbl}</text>`;
+ if(sel===c.id)s+=`<rect x="${x}" y="${Y(bx.y0+bx.H)}" width="${w}" height="${bx.H}" class="e-sel"/>`;
+ return s+'</g>';
+}
+function elevSVG(p,k,lay,sel){
+ const L=lay[k],d=p.dims,Hc=+p.ceiling||260,len=L.len,g=DB.settings.gap/10,fs=Math.max(len,Hc)/42,Y=y=>Hc-y,pad=fs*1.2;let s='';
+ s+=`<rect x="0" y="0" width="${len}" height="${Hc}" class="e-wall"/>`;
+ p.items.filter(i=>i.wall===k).forEach(i=>{const I=ITEMS[i.k];
+  if(i.k==='window'){s+=`<rect x="${i.x}" y="${Y(i.y+i.h)}" width="${i.w}" height="${i.h}" class="e-win"/><line x1="${i.x+i.w/2}" x2="${i.x+i.w/2}" y1="${Y(i.y+i.h)}" y2="${Y(i.y)}" stroke="#5b8db0" stroke-width=".8"/><text x="${i.x+i.w/2}" y="${Y(i.y+i.h)-fs*.35}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
+  else if(i.k==='door'){s+=`<rect x="${i.x}" y="${Y(i.h)}" width="${i.w}" height="${i.h}" class="e-door"/><text x="${i.x+i.w/2}" y="${Y(i.h/2)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
+  else if(i.k==='fridge'){s+=`<rect x="${i.x}" y="${Y(185)}" width="${i.w}" height="185" fill="none" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width=".8"/><text x="${i.x+i.w/2}" y="${Y(195)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
+ });
+ if(L.prevB&&TY[L.prevB.t].f==='cL'){const cw=L.prevB.w,bx=cabBox(L.prevB,d);s+=`<rect x="0" y="${Y(d.feet)}" width="${cw}" height="${d.feet}" class="e-pl"/><rect x="0" y="${Y(bx.y0+bx.H+d.wt)}" width="${cw}" height="${d.wt}" class="e-wt"/><rect x="0" y="${Y(bx.y0+bx.H)}" width="${cw}" height="${bx.H}" class="e-cab"/>`+frontLines(bx.D,bx.y0,cw-bx.D,bx.H,{k:'door',hg:'R'},g,Y)}
+ else if(L.prevB&&L.offB){const bx=cabBox(L.prevB,d);s+=`<rect x="0" y="${Y(bx.y0+bx.H)}" width="${L.offB}" height="${bx.H}" class="e-bl"/>`}
+ if(L.prevW&&TY[L.prevW.t].f==='cL'){const cw=L.prevW.w,bx=cabBox(L.prevW,d);s+=`<rect x="0" y="${Y(bx.y0+bx.H)}" width="${cw}" height="${bx.H}" class="e-cab"/>`+frontLines(bx.D,bx.y0,cw-bx.D,bx.H,{k:'door',hg:'R'},g,Y)}
+ L.B.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));L.W.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));
+ p.items.filter(i=>i.wall===k&&(i.k==='sink'||i.k==='cooker')).forEach(i=>{const y=d.feet+d.baseH+d.wt;s+=`<rect x="${i.x}" y="${Y(y)-2.5}" width="${i.w}" height="2.5" class="e-mk"/><text x="${i.x+i.w/2}" y="${Y(y)-4}" text-anchor="middle" font-size="${fs*.75}" class="e-t" style="fill:var(--acc)">${ITEMS[i.k].ar}</text>`});
+ const yb=Hc+fs*1.3;
+ L.B.forEach(o=>{s+=`<line x1="${o.x}" x2="${o.x}" y1="${Hc+2}" y2="${yb+2}" class="e-dim"/><text x="${o.x+o.w/2}" y="${yb}" text-anchor="middle" font-size="${fs*.8}" class="e-t">${o.w}</text>`});
+ s+=`<line x1="0" x2="${len}" y1="${Hc}" y2="${Hc}" stroke="currentColor" stroke-width="1.4"/>`;
+ s+=`<text x="${len/2}" y="${yb+fs*1.3}" text-anchor="middle" font-size="${fs}" class="e-t">الحيط ${LET[k]} — ${len} سم</text>`;
+ return `<svg viewBox="${-pad} ${-pad} ${len+pad*2} ${Hc+pad+fs*3.2}" role="img" aria-label="رسم من القدام للحيط ${LET[k]}">${s}</svg>`;
+}
+function planSVG(p,lay,selWall){
+ const G=wallGeo(p),d=p.dims;let s='',pts=[];
+ G.forEach((g,k)=>{const len=p.walls[k].len;pts.push(pt(g,0,-30),pt(g,len,-30),pt(g,0,d.baseD+40),pt(g,len,d.baseD+40))});
+ const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys),W=Math.max(...xs)-x0,H=Math.max(...ys)-y0,fs=Math.max(W,H)/34;
+ const poly=a=>a.map(q=>q.join(',')).join(' ');
+ const rect=(g,s0,s1,d0,d1)=>poly([pt(g,s0,d0),pt(g,s1,d0),pt(g,s1,d1),pt(g,s0,d1)]);
+ G.forEach((g,k)=>{const len=p.walls[k].len,isl=p.shape==='P'&&k===1;
+  if(!isl)s+=`<polygon points="${rect(g,-(k===0||!isCornerShape(p)?0:10),len,-10,0)}" fill="${k===selWall?'var(--acc)':'var(--ink)'}"/>`;
+  const L=lay[k];
+  L.B.forEach(o=>{const t=TY[o.c.t];if(t.gap){s+=`<polygon points="${rect(g,o.x,o.x+o.w,0,d.baseD)}" class="e-gap"/>`;return}
+   s+=`<polygon points="${rect(g,o.x,o.x+o.w,0,t.f==='dw'?d.baseD:d.baseD)}" class="e-cab" style="fill:${t.row==='t'?'var(--wood)':''}"/>`;
+   const c=pt(g,o.x+o.w/2,d.baseD/2);s+=`<text x="${c[0]}" y="${c[1]+fs*.35}" text-anchor="middle" font-size="${fs*.8}" class="e-t">${o.lbl}</text>`;
+   if((t.corner==='L'||t.corner==='diag')&&G[k+1]){const g2=G[k+1];s+=`<polygon points="${rect(g2,d.baseD,o.w,0,d.baseD)}" class="e-cab"/>`}});
+  L.W.forEach(o=>{if(TY[o.c.t].gap)return;s+=`<polygon points="${rect(g,o.x,o.x+o.w,0,d.wallD)}" fill="none" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="1.2"/>`});
+  p.items.filter(i=>i.wall===k).forEach(i=>{
+   if(i.k==='window')s+=`<polygon points="${rect(g,i.x,i.x+i.w,-10,0)}" fill="#8cc3e8"/>`;
+   if(i.k==='door'){const a=pt(g,i.x,0),b=pt(g,i.x+i.w,0),c=pt(g,i.x,-i.w*0);s+=`<polygon points="${rect(g,i.x,i.x+i.w,-10,0)}" fill="var(--bg)"/><path d="M${a.join(',')} L${pt(g,i.x,i.w).join(',')} A${i.w},${i.w} 0 0 ${g.u[0]*g.n[1]-g.u[1]*g.n[0]>0?0:1} ${b.join(',')}" fill="none" stroke="var(--mute)" stroke-width="1.2"/>`}
+   if(i.k==='sink'){s+=`<polygon points="${rect(g,i.x+4,i.x+i.w-4,8,d.baseD-12)}" fill="#bcd3e2" stroke="var(--ink)" stroke-width="1"/>`}
+   if(i.k==='cooker'){[[.28,.3],[.72,.3],[.28,.7],[.72,.7]].forEach(([a,b])=>{const c=pt(g,i.x+i.w*a,d.baseD*b);s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${Math.min(i.w,d.baseD)*.16}" fill="none" stroke="var(--acc)" stroke-width="2"/>`})}
+   if(i.k==='fridge'){s+=`<polygon points="${rect(g,i.x+2,i.x+i.w-2,2,65)}" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="5 3"/>`}
+  });
+  const lc=pt(g,len/2,isl?d.baseD+22:-22);s+=`<text x="${lc[0]}" y="${lc[1]+fs*.35}" text-anchor="middle" font-size="${fs}" class="e-t">${LET[k]} · ${len}</text>`;
+ });
+ return `<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="رسم الكوزينة من الفوق">${s}</svg>`;
+}
+function iconSVG(tk){
+ const t=TY[tk],d={feet:10,baseH:72,baseD:56,wt:4,wallH:72,wallD:32,wallY:0,tallH:214,hoodH:36},c={t:tk,w:t.def,row:t.row==='w'?'wall':'base'};
+ const {bx,f}=facades(c,d),W=Math.max(c.w,30),H=bx.H,Y=y=>H-y+(bx.y0||0)*0;let s='';
+ const y0=t.row==='w'?bx.y0:bx.y0;const YY=y=>bx.y0+H-y;
+ if(t.gap)s+=`<rect x="0" y="0" width="${c.w}" height="${H}" class="e-gap"/>`;
+ else{s+=`<rect x="0" y="0" width="${c.w}" height="${H}" class="e-cab"/>`;f.forEach(q=>s+=frontLines(q.x,bx.y0+q.y,q.w,q.h,q,1.5,YY));if(t.open)for(let i=1;i<=t.shelves;i++)s+=`<line x1="2" x2="${c.w-2}" y1="${H*i/(t.shelves+1)}" y2="${H*i/(t.shelves+1)}" stroke="currentColor" stroke-width="2"/>`}
+ const m=Math.max(W,H);return `<svg viewBox="${-(m-c.w)/2-3} ${-(m-H)/2-3} ${m+6} ${m+6}" aria-hidden="true">${s}</svg>`;
+}
+function shapeIcon(k){const a={I:'M8 14H56',L:'M8 14H50V56',U:'M8 56V14H56V56',P:'M8 14H56M8 50H56'}[k];return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${a}" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>${k!=='P'?'':'<rect x="8" y="46" width="48" height="8" fill="var(--wood)"/>'}</svg>`}
+
+/* ================= UI HELPERS ================= */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+const num=(k,v,lb,unit,ex='')=>`<label class="fld"><span>${lb}${unit?` <small>(${unit})</small>`:''}</span><input type="number" inputmode="decimal" data-k="${k}" value="${esc(v)}" ${ex}></label>`;
+const txt=(k,v,lb,ex='')=>`<label class="fld"><span>${lb}</span><input data-k="${k}" value="${esc(v)}" ${ex}></label>`;
+function modal(html){$('#mod').innerHTML=`<button class="x" data-act="close" aria-label="سد">×</button>`+html;$('#ov').classList.add('on')}
+function closeModal(){$('#ov').classList.remove('on')}
+function getRoot(k){if(k.startsWith('S.'))return [DB.settings,k.slice(2)];if(k.startsWith('U.'))return [DB.user,k.slice(2)];return [P(),k]}
+function setK(k,v){const [o,path]=getRoot(k);const ps=path.split('.');let x=o;for(let i=0;i<ps.length-1;i++)x=x[ps[i]];x[ps.at(-1)]=v}
+const STEPS=['العبار','الصنادق','الديبيتاج','الإكسسوارات','الـ Devis','3D'];
+
+/* ================= STEP 1 ================= */
+function s1(){
+ const p=P(),lay=layout(p),d=p.dims;UI.ewall=Math.min(UI.ewall,p.walls.length-1);
+ return `<h1>1. العبار ديال الكوزينة</h1><p class="sub">اختار الشكل، عطي الطول ديال كل حيط، ومن بعد حط البلاصة ديال الشرجم والباب والماجل والبوتاغاز والثلاجة. العبار كلها بالسنتيمتر.</p>
+ <div class="grid2"><div>
+  <div class="fig" id="figPlan">${planSVG(p,lay,UI.ewall)}</div>
+  <div class="tabs" style="margin-top:10px">${p.walls.map((w,k)=>`<button class="tab ${k===UI.ewall?'on':''}" data-act="ewall:${k}">من القدام: الحيط ${LET[k]}</button>`).join('')}</div>
+  <div class="fig" id="figElev">${elevSVG(p,UI.ewall,lay,null)}</div>
+ </div><div>
+  <div class="card"><h3 style="margin-top:0">شكل الكوزينة</h3><div class="shapes">${Object.entries(SHAPES).map(([k,s])=>`<button class="shp ${p.shape===k?'on':''}" data-act="shape:${k}">${shapeIcon(k)}${s.ar}</button>`).join('')}</div>
+  <h3>الحيوط</h3><div class="row">${p.walls.map((w,k)=>num(`walls.${k}.len`,w.len,`الحيط ${LET[k]}${p.shape==='P'&&k===1?' (الجزيرة)':''}`,'سم','min="30" max="1200"')).join('')}
+  ${num('ceiling',p.ceiling,'العلو ديال السقف','سم')}${p.shape==='P'?num('aisle',p.aisle,'المسافة بين الجوج','سم'):''}</div>
+  <details style="margin-top:8px"><summary>العبار العادية ديال الصنادق (معمرين، تقدر تبدلهم)</summary><div class="row">
+  ${num('dims.baseH',d.baseH,'علو الصندوق التحتاني','سم')}${num('dims.baseD',d.baseD,'عمق التحتاني','سم')}${num('dims.feet',d.feet,'علو الرجلين / plinthe','سم')}
+  ${num('dims.wt',d.wt,'سماكة plan de travail','سم')}${num('dims.wallH',d.wallH,'علو الفوقاني','سم')}${num('dims.wallD',d.wallD,'عمق الفوقاني','سم')}
+  ${num('dims.wallY',d.wallY,'الفوقاني كيبدا من الأرض','سم')}${num('dims.tallH',d.tallH,'علو الـ colonne','سم')}${num('dims.hoodH',d.hoodH,'علو كاسية الشفاط','سم')}</div>
+  <p class="note">علو plan de travail دابا: <b>${d.feet+d.baseH+d.wt} سم</b> · الفراغ بين plan والفوقاني: <b>${d.wallY-(d.feet+d.baseH+d.wt)} سم</b>${d.wallY-(d.feet+d.baseH+d.wt)<50?' <span class="pill">قليل، العادي 55–65</span>':''}</p></details></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin-top:0">الشرجم، الباب، الماجل، البوتاغاز، الثلاجة</h3>
+  <div class="row">${Object.entries(ITEMS).map(([k,v])=>`<button class="btn s" data-act="addItem:${k}">+ ${v.ar}</button>`).join('')}</div>
+  ${p.items.length?p.items.map((i,ix)=>`<div class="it"><span class="tg">${ITEMS[i.k].ar}</span>
+   <label class="fld"><span>الحيط</span><select data-k="items.${ix}.wall" data-n="1">${p.walls.map((w,k)=>`<option value="${k}" ${i.wall===k?'selected':''}>${LET[k]}</option>`).join('')}</select></label>
+   ${num(`items.${ix}.x`,i.x,'البعد من القنت','سم')}${num(`items.${ix}.w`,i.w,'العرض','سم')}
+   ${i.k==='window'||i.k==='door'?num(`items.${ix}.y`,i.y,'العلو من الأرض','سم')+num(`items.${ix}.h`,i.h,'الطول','سم'):''}
+   <button class="btn s" data-act="delItem:${ix}" aria-label="مسح">✕</button></div>`).join(''):'<p class="note">ما زال ما زدتي والو. زيد الشرجم والماجل باش التطبيق ينبهك إلا شي صندوق جا فبلاصة غالطة.</p>'}
+  <p class="note">«البعد من القنت» كيتحسب من القنت اللي على اليسار ملي كتكون واقف قدام الحيط.</p></div>
+ </div></div>`;
+}
+
+/* ================= STEP 2 ================= */
+function s2(){
+ const p=P(),lay=layout(p);UI.wall=Math.min(UI.wall,p.walls.length-1);const L=lay[UI.wall],row=UI.row,list=row==='base'?L.B:L.W,free=row==='base'?L.freeB:L.freeW;
+ const pal=(row==='base'?PAL_B:PAL_W).filter(([n])=>n!=='القنت'||(isCornerShape(p)&&UI.wall<p.walls.length-1));
+ const W=warnings(p,lay);
+ return `<h1>2. اختار الصنادق</h1><p class="sub">ختار الحيط والصف، ومن بعد زيد الصنادق بالترتيب من اليسار لليمين. تقدر تبدل العرض ديال كل صندوق.</p>
+ <div class="grid2"><div>
+  <div class="tabs">${p.walls.map((w,k)=>`<button class="tab ${k===UI.wall?'on':''}" data-act="wall:${k}">الحيط ${LET[k]}</button>`).join('')}</div>
+  <div class="fig" id="figElev2">${elevSVG(p,UI.wall,lay,UI.sel)}</div>
+  <div class="fig" style="margin-top:10px;max-width:420px" id="figPlan2">${planSVG(p,lay,UI.wall)}</div>
+  ${W.length?`<h3>تنبيهات</h3>${W.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}`:'<p class="note" style="margin-top:10px">✓ ما كاين حتى تنبيه.</p>'}
+ </div><div>
+  <div class="tabs"><button class="tab ${row==='base'?'on':''}" data-act="row:base">الصنادق التحتانية</button><button class="tab ${row==='wall'?'on':''}" data-act="row:wall">الصنادق الفوقانية</button></div>
+  <div class="free ${free<0?'bad':free===0?'zero':'ok'}"><span>${free<0?`فايت الطول بـ ${-free} سم`:free===0?'الحيط عامر بالضبط ✓':`باقي ${free} سم فارغين`}</span>
+   ${free>0&&free<=15?`<button class="btn s" data-act="fill">عمّر بـ Fileur ${free} سم</button>`:''}${free>15?`<button class="btn s" data-act="fill">زيد «فراغ» ${free} سم</button>`:''}</div>
+  ${(row==='base'?L.offB:L.offW)?`<p class="note">أول ${row==='base'?L.offB:L.offW} سم مشغولين بالقنت ديال الحيط ${LET[UI.wall-1]}.</p>`:''}
+  <div id="clist">${list.length?list.map(o=>{const t=TY[o.c.t],pres=t.ws.includes(o.c.w)?t.ws:[...t.ws,o.c.w].sort((a,b)=>a-b);
+   return `<div class="cl ${UI.sel===o.c.id?'sel':''}" data-sel="${o.c.id}"><span class="lb">${o.lbl}</span><div class="nm">${t.ar}<small>${t.fr} · من ${o.x} حتى ${o.x+o.w}</small></div>
+   <select data-cw="${o.c.id}" aria-label="العرض">${pres.map(w=>`<option ${w===o.c.w?'selected':''}>${w}</option>`).join('')}</select>
+   <input type="number" inputmode="decimal" data-cwf="${o.c.id}" value="${o.c.w}" aria-label="عرض حر">
+   <div class="ac"><button data-act="mv:${o.c.id}:-1" aria-label="لليسار">→</button><button data-act="mv:${o.c.id}:1" aria-label="لليمين">←</button><button data-act="dup:${o.c.id}" aria-label="نسخ">⧉</button><button data-act="del:${o.c.id}" aria-label="مسح">✕</button></div></div>`}).join(''):'<p class="note">ما كاين حتى صندوق فهاد الصف. ختار من التحت.</p>'}</div>
+  ${pal.map(([n,ks])=>`<h3>${n}</h3><div class="pal">${ks.map(k=>`<button data-act="add:${k}">${iconSVG(k)}${TY[k].ar}</button>`).join('')}</div>`).join('')}
+ </div></div>`;
+}
+
+/* ================= STEP 3 ================= */
+function sheetSVG(s,sheet,S,parts){
+ const W=sheet.w,H=sheet.h,fs=Math.max(W,H)/48;let g=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--wood2)" stroke="var(--ink)" stroke-width="4"/>`;
+ s.chutes.forEach(z=>g+=`<rect x="${S.trim+z.x}" y="${S.trim+z.y}" width="${z.w-S.kerf}" height="${z.h-S.kerf}" fill="none" stroke="var(--mute)" stroke-dasharray="14 10" stroke-width="3"/><text x="${S.trim+z.x+z.w/2}" y="${S.trim+z.y+z.h/2}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">chute ${Math.round(z.w-S.kerf)}×${Math.round(z.h-S.kerf)}</text>`);
+ s.pl.forEach(z=>{const w=z.w-S.kerf,h=z.h-S.kerf,x=S.trim+z.x,y=S.trim+z.y,f=Math.min(fs,w/5,h/2.4);
+  g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${z.p.mat==='F'?'#fff':'light-dark(#fbf6ee,#3a332b)'}" stroke="var(--ink)" stroke-width="3"/>`;
+  if(f>6)g+=`<text x="${x+w/2}" y="${y+h/2+f*.35}" text-anchor="middle" font-size="${f}" class="e-t">#${z.p.no}${f>14&&w>f*7?` · ${z.p.L}×${z.p.W}`:''}</text>`});
+ return `<svg viewBox="-10 -10 ${W+20} ${H+20}" role="img" aria-label="رسم التقطيع">${g}</svg>`;
+}
+function s3(){
+ const p=P(),S=DB.settings,D=debit(p),r=D.res,tot=m=>r[m].sheets.length;
+ const sel=(k,v)=>`<select data-k="${k}" data-n="1">${[[2800,2070],[2440,1220],[2750,1830],[2800,1220]].map(([w,h])=>`<option value="${w}x${h}" ${v.w===w&&v.h===h?'selected':''}>${w} × ${h}</option>`).join('')}<option value="custom" ${[[2800,2070],[2440,1220],[2750,1830],[2800,1220]].some(([w,h])=>v.w===w&&v.h===h)?'':'selected'}>عبار آخر</option></select>`;
+ const shF=(m,lb)=>{const v=S['sheet'+m];return `<div class="fld"><span>${lb}</span>${sel('S.sheet'+m+'.sz',v)}<div class="row" style="margin-top:4px">${num('S.sheet'+m+'.w',v.w,'الطول','ملم')}${num('S.sheet'+m+'.h',v.h,'العرض','ملم')}</div></div>`};
+ const bad=[...r.C.bad,...r.F.bad,...r.B.bad];
+ const chBtn=(e,b,lb)=>`<button class="${e.ch&b?'on':''}" data-act="ch:${e.key}:${b}" aria-label="chant ${lb}" title="${lb}">${lb}</button>`;
+ return `<h1>3. الديبيتاج</h1><p class="sub">التطبيق حسب القطع ديال كل صندوق، وشحال من ورقة خاصك، ورسم التقطيع. العبار هنا بالملم. التعديلات تحت.</p>
+ <div class="kp"><div><span>أوراق الصندوق</span><b>${tot('C')}</b><span>${S.sheetC.w}×${S.sheetC.h}</span></div><div><span>أوراق الوجوه</span><b>${tot('F')}</b><span>${S.sheetF.w}×${S.sheetF.h}</span></div>
+ <div><span>أوراق الظهر HDF</span><b>${tot('B')}</b><span>${S.sheetB.w}×${S.sheetB.h}</span></div><div><span>Chant (صندوق / وجوه)</span><b>${D.ch.C} / ${D.ch.F} م</b><span>مع 10% زيادة</span></div>
+ <div><span>عدد القطع</span><b>${sum(D.parts.map(x=>x.q))}</b><span>${D.parts.length} عبار مختلفين</span></div></div>
+ ${bad.length?`<div class="warn">كاين ${bad.length} قطعة كبر من الورقة: ${bad.map(b=>'#'+b.no).join('، ')}. بدل العبار ديال الورقة.</div>`:''}
+ <details class="card" style="margin:10px 0"><summary>⚙️ التعديل: عبار الورقة والتقطيع والتركيب</summary>
+  <div class="row">${shF('C','ورقة الصندوق')}${shF('F','ورقة الوجوه')}${shF('B','ورقة الظهر')}</div>
+  <div class="row">${num('S.kerf',S.kerf,'المنشار (trait de scie)','ملم')}${num('S.trim',S.trim,'الحاشية ديال الورقة','ملم')}${num('S.gap',S.gap,'الفراغ بين البيبان (jeu)','ملم')}${num('S.railW',S.railW,'عرض الترابة','ملم')}
+  <label class="fld"><span>تركيب الصندوق</span><select data-k="S.assembly"><option value="between" ${S.assembly==='between'?'selected':''}>القاع بين الجوانب</option><option value="over" ${S.assembly==='over'?'selected':''}>الجوانب فوق القاع</option></select></label>
+  <label class="fld"><span>فوق الصندوق التحتاني</span><select data-k="S.top"><option value="rails" ${S.top==='rails'?'selected':''}>جوج ترابات</option><option value="full" ${S.top==='full'?'selected':''}>لوح كامل</option></select></label>
+  <label class="fld"><span>الظهر</span><select data-k="S.backT" data-n="1"><option value="3" ${S.backT==3?'selected':''}>HDF 3 ملم</option><option value="5" ${S.backT==5?'selected':''}>HDF 5 ملم</option></select></label>
+  <label class="fld"><span>عرق الخشب فالوجوه</span><select data-k="S.grain" data-b="1"><option value="0" ${!S.grain?'selected':''}>بلا عرق (يقدر يدور)</option><option value="1" ${S.grain?'selected':''}>فيه عرق (ما يدورش)</option></select></label></div>
+  <p class="note">التيروارات: إلا ختاريتي سلايس «إيكونومي» فالخطوة 4، التطبيق كيحسب صندوق التيروار بالخشب. فالمستويات الأخرى كيحسب غير الظهر والقاع (سيستيم ميتاليك). العبار ديال التيروار تقريبية، تأكد منها مع السيستيم اللي غادي تخدم بيه.</p>
+ </details>
+ <div class="row" style="margin:8px 0"><button class="btn k" data-act="copyCut">نسخ لائحة القطع</button><a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(cutText(p,D))}" target="_blank" rel="noopener">صيفط الديبيتاج فالواتساب</a></div>
+ ${['C','F','B'].map(m=>{const ps=D.parts.filter(x=>x.mat===m);if(!ps.length)return '';return `<h2>${MATA[m]} — ${r[m].sheets.length} ورقة</h2>
+  <div class="scroll"><table><thead><tr><th>#</th><th>القطعة</th><th class="n">الطول</th><th class="n">العرض</th><th class="n">العدد</th>${m==='B'?'':'<th>Chant L L W W</th>'}<th>الصنادق</th></tr></thead><tbody>
+  ${ps.map(e=>`<tr><td><b>${e.no}</b></td><td>${esc(e.nm)}</td><td class="n">${e.L}</td><td class="n">${e.W}</td><td class="n"><b>${e.q}</b></td>${m==='B'?'':`<td><span class="chs">${chBtn(e,1,'L')}${chBtn(e,2,'L')}${chBtn(e,4,'W')}${chBtn(e,8,'W')}</span></td>`}<td class="note">${e.cabs.join(' ')}</td></tr>`).join('')}</tbody></table></div>
+  ${r[m].sheets.map((s,i)=>`<div class="sheet"><div class="row" style="justify-content:space-between"><b>الورقة ${i+1} / ${r[m].sheets.length}</b><span class="note">الاستغلال ${Math.round(s.eff*100)}% · ${s.pl.length} قطعة</span></div>${sheetSVG(s,r[m].sheet,S,ps)}</div>`).join('')}`}).join('')}
+ ${D.parts.length?'':'<p class="note">زيد الصنادق فالخطوة 2 باش يبان الديبيتاج.</p>'}`;
+}
+function cutText(p,D){
+ let t=`DÉBITAGE — ${p.name}\n`;['C','F','B'].forEach(m=>{const ps=D.parts.filter(x=>x.mat===m);if(!ps.length)return;t+=`\n${MAT[m]} (${D.res[m].sheets.length} feuilles ${D.res[m].sheet.w}x${D.res[m].sheet.h})\n`;
+  ps.forEach(e=>{const ch=e.mat==='B'?'':` chant:${['L','L','W','W'].filter((_,i)=>e.ch&(1<<i)).join('')||'-'}`;t+=`#${e.no} ${e.nm}: ${e.L} x ${e.W} = ${e.q}${ch}\n`})});
+ t+=`\nChant caisson: ${D.ch.C} m · Chant façades: ${D.ch.F} m`;return t;
+}
+
+/* ================= STEP 4 ================= */
+function s4(){
+ const p=P(),lay=layout(p),q=accQty(p,lay),sel=accLines(p,q),tl=l=>sum(accLines(p,q,l).map(x=>x.tot));
+ return `<h1>4. الإكسسوارات</h1><p class="sub">ختار المستوى العام، ومن بعد تقدر تبدل المستوى ديال أي نوع بوحدو. الكميات كيحسبهم التطبيق من الصنادق.</p>
+ <div class="lv">${['eco','mid','high'].map(l=>`<button class="${p.lv===l?'on':''}" data-act="lv:${l}"><b>${LVA[l]}</b><strong>${fmt0(tl(l))}</strong><span>${LV[l]}</span></button>`).join('')}</div>
+ <div class="row" style="margin:12px 0;align-items:center"><div class="kp" style="flex:1 1 260px;margin:0"><div><span>المجموع ديال الاختيار ديالك ${Object.keys(p.lvo).length?'(مخلّط)':''}</span><b>${fmt(sum(sel.map(x=>x.tot)))}</b><span>بثمن BRICO AIT</span></div></div>
+ <label class="fld" style="flex:0 1 240px"><span>نوع الفتح</span><select data-k="open"><option value="handle" ${p.open!=='gola'?'selected':''}>بالمقابض</option><option value="gola" ${p.open==='gola'?'selected':''}>Profil Gola (بلا مقابض تحت)</option></select></label>
+ ${Object.keys(p.lvo).length?'<button class="btn s" data-act="lvreset">رجّع كلشي للمستوى العام</button>':''}</div>
+ <p class="note"><span class="pill">أثمنة تجريبية</span> الأسماء والأثمنة والتصاور كيتبدلو من «الكتالوج» (فوق).</p>
+ <div class="scroll"><table class="stack"><thead><tr><th></th><th>المنتوج</th><th>المستوى</th><th class="n">الكمية</th><th class="n">الثمن</th><th class="n">المجموع</th></tr></thead><tbody>
+ ${sel.map(x=>`<tr><td><div class="ph">${x.it.img?`<img src="${esc(x.it.img)}" alt="">`:esc((CATS[x.cat]||'').slice(0,4))}</div></td><td><b>${esc(x.it.name)}</b><br><span class="note">${CATS[x.cat]}</span></td>
+ <td><select data-lvo="${x.cat}" aria-label="المستوى"><option value="">عام (${LVA[p.lv]})</option>${['eco','mid','high'].map(l=>`<option value="${l}" ${p.lvo[x.cat]===l?'selected':''}>${LVA[l]}</option>`).join('')}</select></td>
+ <td class="n">${x.q} ${esc(x.it.unit)}</td><td class="n">${fmt(+x.it.price||0)}</td><td class="n"><b>${fmt(x.tot)}</b></td></tr>`).join('')||'<tr><td colspan="6">زيد الصنادق فالخطوة 2.</td></tr>'}
+ </tbody></table></div>`;
+}
+
+/* ================= STEP 5 ================= */
+function devisData(p){
+ const S=DB.settings,lay=layout(p),q=accQty(p,lay),m=1+(+p.margin||0)/100,D=p.panels?debit(p):null,lines=[];
+ if(D){[['C',S.pC,'Panneaux caisson mélaminé 18 mm'],['F',S.pF,'Panneaux façades 18 mm'],['B',S.pB,'Panneaux dos HDF']].forEach(([k,pr,n])=>{const c=D.res[k].sheets.length;if(c)lines.push({d:`${n} (${D.res[k].sheet.w}×${D.res[k].sheet.h})`,q:c,u:'feuille',p:+pr||0})});
+  const ch=D.ch.C+D.ch.F;if(ch)lines.push({d:'Chant (bande de chant)',q:ch,u:'m',p:+S.pCh||0})}
+ p.lines.forEach(l=>lines.push({d:l.d,q:+l.q||0,u:'',p:+l.p||0}));
+ const other=sum(lines.map(l=>l.q*l.p));
+ const accSel=accLines(p,q).map(x=>({...x,pu:(+x.it.price||0)*m,tt:x.tot*m}));
+ const acc={sel:sum(accSel.map(x=>x.tt))};['eco','mid','high'].forEach(l=>acc[l]=sum(accLines(p,q,l).map(x=>x.tot))*m);
+ const tva=p.tva?.2:0,ttc=v=>v*(1+tva);
+ return {lines,other,accSel,acc,tva,ttc,q,lay};
+}
+function s5(){
+ const p=P(),U=DB.user||{},v=devisData(p);
+ return `<h1>5. الـ Devis والكوماند</h1><p class="sub">عمّر المعلومات ديال الكليان، زيد المارج ديالك والخدمة، والـ Devis كيخرج بالفرنسية باسمك.</p>
+ <div class="grid2"><div class="card">
+  <h3 style="margin-top:0">الكليان</h3><div class="row">${txt('client.name',p.client.name,'اسم الكليان')}${txt('client.tel',p.client.tel,'التيليفون','inputmode="tel"')}${txt('client.addr',p.client.addr,'العنوان')}${txt('name',p.name,'سمية المشروع')}</div>
+  <h3>الحساب</h3><div class="row">${num('margin',p.margin,'المارج ديالك على الإكسسوارات','%','min="0" max="200"')}
+  <label class="fld"><span>اللوح فالـ Devis</span><select data-k="panels" data-b="1"><option value="1" ${p.panels?'selected':''}>زيد الأوراق و chant أوتوماتيكياً</option><option value="0" ${!p.panels?'selected':''}>لا</option></select></label>
+  <label class="fld"><span>العرض للكليان</span><select data-k="showDetail" data-b="1"><option value="1" ${p.showDetail?'selected':''}>الإكسسوارات بالتفصيل</option><option value="0" ${!p.showDetail?'selected':''}>المجموع غير</option></select></label>
+  <label class="fld"><span>TVA</span><select data-k="tva" data-b="1"><option value="0" ${!p.tva?'selected':''}>بلا TVA</option><option value="1" ${p.tva?'selected':''}>TVA 20%</option></select></label></div>
+  ${p.panels?`<p class="note">ثمن الورقة ديالك كيتبدل من «الإعدادات»: صندوق ${fmt0(DB.settings.pC)}، وجوه ${fmt0(DB.settings.pF)}، HDF ${fmt0(DB.settings.pB)}، chant ${fmt(DB.settings.pCh)}/م.</p>`:''}
+  <h3>سطور ديالك (اليد العاملة، plan de travail، النقل…)</h3>
+  ${p.lines.map((l,i)=>`<div class="it" style="grid-template-columns:minmax(0,2fr) 80px 110px auto">${txt(`lines.${i}.d`,l.d,'الوصف')}${num(`lines.${i}.q`,l.q,'العدد')}${num(`lines.${i}.p`,l.p,'الثمن','DH')}<button class="btn s" data-act="delLine:${i}" aria-label="مسح">✕</button></div>`).join('')}
+  <button class="btn s" data-act="addLine" style="margin-top:8px">+ زيد سطر</button>
+  <h3>صيفط</h3>
+  <div class="row"><button class="btn k" data-act="print">طبع / PDF</button><button class="btn" data-act="copyDevis">نسخ الـ Devis</button>
+  <a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${p.client.tel?'212'+String(p.client.tel).replace(/\D/g,'').replace(/^0/,''):''}?text=${encodeURIComponent(devisText(p,v))}">صيفط للكليان فالواتساب</a></div>
+  <div class="card" style="margin-top:12px;border-color:var(--acc);background:var(--acc2)"><h3 style="margin-top:0">كوماندي الإكسسوارات من BRICO AIT</h3>
+  <p class="note" style="color:var(--ink)">كتصيفط اللائحة لـ BRICO AIT بالثمن ديال الحانوت (بلا المارج ديالك): <b>${fmt(sum(accLines(p,v.q).map(x=>x.tot)))}</b></p>
+  <a class="btn p" style="display:inline-grid;place-items:center;text-decoration:none;width:100%" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.SHOP_WA}?text=${encodeURIComponent(orderText(p,v))}">كوماندي فالواتساب</a>
+  <p class="note">الرقم: ${CONFIG.SHOP_TEL}</p></div>
+  <p class="note" id="prnote"></p>
+ </div><div>${paperHTML(p,v,U)}</div></div>`;
+}
+function paperHTML(p,v,U){
+ const m=1+(+p.margin||0)/100,lvName=Object.keys(p.lvo).length?'Sélection personnalisée':LV[p.lv];
+ const rows=[...v.lines.map(l=>[l.d,l.q,l.u,l.p,l.q*l.p])];
+ if(p.showDetail)v.accSel.forEach(x=>rows.push([x.it.name,x.q,x.it.unit,x.pu,x.tt]));else rows.push([`Accessoires et quincaillerie — ${lvName}`,1,'forfait',v.acc.sel,v.acc.sel]);
+ const ht=v.other+v.acc.sel,tv=ht*v.tva;
+ return `<div class="paper" id="paper"><div class="top"><div><h2>${esc(U.shop||U.name||'Votre atelier')}</h2><div>${esc(U.name||'')}${U.tel?' · Tél. '+esc(U.tel):''}</div><div>${esc(U.city||'')}</div></div>
+ <div style="text-align:right"><h2>DEVIS</h2><div>N° ${esc(devisNo(p))}</div><div>Date : ${frDate(p.date||today())}</div></div></div>
+ <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>Client :</b> ${esc(p.client.name||'—')}<br>${p.client.tel?'Tél. '+esc(p.client.tel)+'<br>':''}${esc(p.client.addr||'')}</div>
+ <div><b>Objet :</b> Cuisine ${p.shape==='I'?'linéaire':p.shape==='P'?'avec îlot':'en '+p.shape} — ${p.walls.map((w,k)=>LET[k]+' '+w.len+' cm').join(', ')}</div></div>
+ ${p.img?`<img class="p3" src="${p.img}" alt="Vue 3D de la cuisine">`:''}
+ <table style="margin-top:12px"><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r1(r[1])} ${esc(r[2]||'')}</td><td class="n">${fmt(r[3])}</td><td class="n">${fmt(r[4])}</td></tr>`).join('')}</tbody></table>
+ <table class="tot"><tr><td>Total HT</td><td class="n"><b>${fmt(ht)}</b></td></tr>${v.tva?`<tr><td>TVA 20 %</td><td class="n">${fmt(tv)}</td></tr><tr><td><b>Total TTC</b></td><td class="n"><b>${fmt(ht+tv)}</b></td></tr>`:''}</table>
+ <div style="margin-top:14px"><b>Options d’accessoires</b> (total ${v.tva?'TTC':'HT'} de la cuisine selon la gamme)</div>
+ <div class="opt">${['eco','mid','high'].map(l=>`<div class="${!Object.keys(p.lvo).length&&p.lv===l?'on':''}"><span>${LV[l]}</span><b>${fmt0(v.ttc(v.other+v.acc[l]))}</b></div>`).join('')}</div>
+ <div style="font-size:11.5px;color:#555">Devis valable 30 jours. Acompte de 50 % à la commande.</div>
+ <div class="ft"><span class="badge"><i></i>BRICO AIT</span><span>Accessoires : ${CONFIG.SHOP} — ${CONFIG.SHOP_ADDR} — Tél. ${CONFIG.SHOP_TEL}</span></div></div>`;
+}
+const devisNo=p=>'D'+String(p.date||today()).replace(/-/g,'').slice(2)+'-'+(p.no||1);
+function devisText(p,v){const U=DB.user||{};let t=`DEVIS ${devisNo(p)} — ${U.shop||U.name||''}\nClient : ${p.client.name||''}\n\n`;
+ v.lines.forEach(l=>t+=`${l.d} : ${r1(l.q)} x ${fmt(l.p)} = ${fmt(l.q*l.p)}\n`);
+ if(p.showDetail)v.accSel.forEach(x=>t+=`${x.it.name} : ${x.q} ${x.it.unit} = ${fmt(x.tt)}\n`);else t+=`Accessoires : ${fmt(v.acc.sel)}\n`;
+ const ht=v.other+v.acc.sel;t+=`\nTOTAL ${v.tva?'TTC':'HT'} : ${fmt(v.ttc(ht))}\n\nOptions :\n`;['eco','mid','high'].forEach(l=>t+=`- ${LV[l]} : ${fmt0(v.ttc(v.other+v.acc[l]))}\n`);
+ return t+`\nAccessoires : ${CONFIG.SHOP} — ${CONFIG.SHOP_ADDR}`}
+function orderText(p,v){const U=DB.user||{};let t=`COMMANDE ${CONFIG.SHOP}\nArtisan : ${U.name||''}${U.shop?' ('+U.shop+')':''} — ${U.tel||''}\nDevis : ${devisNo(p)} — ${p.name}\n\n`;
+ const L=accLines(p,v.q);L.forEach(x=>t+=`• ${x.it.name}${x.it.ref?' ['+x.it.ref+']':''} : ${x.q} ${x.it.unit} x ${fmt(+x.it.price||0)} = ${fmt(x.tot)}\n`);
+ return t+`\nTOTAL : ${fmt(sum(L.map(x=>x.tot)))}`}
+
+/* ================= STEP 6 : 3D ================= */
+const COLS={f:['#f3f1ec','#3b3f44','#b98a5a','#6b4a32','#8a9a7b','#2a3a52','#d8c7ad','#9b2c2c'],c:['#f3f1ec','#cfcfcf','#b98a5a','#3b3f44'],w:['#e9e7e2','#222222','#a77b4f','#9a9690','#f5f5f5']};
+function s6(){
+ const p=P();
+ return `<h1>6. الكوزينة بالـ 3D</h1><p class="sub">دوّرها بالصبع، كبّر بجوج صوابع، بدل الألوان، وحل البيبان باش يبانو الإكسسوارات. التصويرة تقدر تزيدها فالـ Devis.</p>
+ <div id="v3d"><div class="msg">كيتحمّل الـ 3D…</div></div>
+ <div class="row" style="margin:10px 0"><button class="btn p" data-act="toggleOpen">حل / سد البيبان</button><button class="btn" data-act="resetCam">رجّع الكاميرا</button><button class="btn k" data-act="shot">خود تصويرة للـ Devis</button></div>
+ <div class="grid2"><div class="card">${[['f','لون الوجوه'],['c','لون الصندوق'],['w','لون plan de travail']].map(([k,lb])=>`<h3 style="margin-top:4px">${lb}</h3><div class="sw">${COLS[k].map(c=>`<button style="background:${c}" class="${p.col[k]===c?'on':''}" data-act="col:${k}:${c}" aria-label="${c}"></button>`).join('')}</div>`).join('')}</div>
+ <div class="card"><h3 style="margin-top:0">التصويرة اللي فالـ Devis</h3>${p.img?`<img src="${p.img}" alt="" style="width:100%;border-radius:10px"><p class="note">باش تحفظها فالتيليفون: ضغط عليها مدة.</p><button class="btn s" data-act="noimg">حيّد التصويرة</button>`:'<p class="note">ما زال ما خديتي حتى تصويرة.</p>'}</div></div>`;
+}
+let R3=null;
+function load3D(){const box=$('#v3d');if(!box)return;
+ if(window.THREE)return init3D();
+ if(!load3D.s){load3D.s=document.createElement('script');load3D.s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  load3D.s.onload=()=>init3D();load3D.s.onerror=()=>{const b=$('#v3d');if(b)b.innerHTML='<div class="msg">ما قدرش يتحمّل الـ 3D. شوف الأنترنيت وعاود.</div>';load3D.s=null};document.head.appendChild(load3D.s)}}
+function init3D(){
+ const box=$('#v3d');if(!box||!window.THREE)return;
+ if(!R3){const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0xe4e0d9);const cam=new THREE.PerspectiveCamera(45,1,1,8000);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x8a7f72,.75));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(-300,600,500);sc.add(dl);const dl2=new THREE.DirectionalLight(0xffffff,.25);dl2.position.set(400,300,-200);sc.add(dl2);
+  R3={r,sc,cam,root:null,orb:{th:.9,ph:1.1,dist:650,t:[0,100,0]},open:0,openT:0,anims:[],ro:null,raf:0};
+  const ptrs=new Map();let pd=0;const el=r.domElement;
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const [a,b]=[...ptrs.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+  el.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId);
+   if(ptrs.size===1){R3.orb.th-=(e.clientX-o[0])*.008;R3.orb.ph=Math.max(.25,Math.min(1.52,R3.orb.ph-(e.clientY-o[1])*.008))}
+   ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+   if(ptrs.size===2){const [a,b]=[...ptrs.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)R3.orb.dist=Math.max(150,Math.min(2500,R3.orb.dist*pd/nd));pd=nd}});
+  const up=e=>{ptrs.delete(e.pointerId);pd=0};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();R3.orb.dist=Math.max(150,Math.min(2500,R3.orb.dist*(1+e.deltaY*.001)))},{passive:false});
+  const loop=()=>{R3.raf=requestAnimationFrame(loop);if(!document.body.contains(R3.r.domElement))return;
+   const tgt=R3.open?1:0;R3.openT+=(tgt-R3.openT)*.12;if(Math.abs(tgt-R3.openT)<.001)R3.openT=tgt;
+   R3.anims.forEach(a=>{if(a.rot)a.o.rotation[a.rot]=a.to*R3.openT;else a.o.position.z=a.z0+a.dz*R3.openT});
+   const o=R3.orb,c=R3.cam;c.position.set(o.t[0]+o.dist*Math.sin(o.ph)*Math.cos(o.th),o.t[1]+o.dist*Math.cos(o.ph),o.t[2]+o.dist*Math.sin(o.ph)*Math.sin(o.th));c.lookAt(o.t[0],o.t[1],o.t[2]);R3.r.render(R3.sc,c)};loop()}
+ box.innerHTML='';box.appendChild(R3.r.domElement);
+ if(R3.ro)R3.ro.disconnect();R3.ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R3.r.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()});R3.ro.observe(box);
+ build3D(true);
+}
+function build3D(resetCam){
+ if(!R3)return;const p=P(),d=p.dims,lay=layout(p),G=wallGeo(p),S=DB.settings,T3=THREE;
+ if(R3.root)R3.sc.remove(R3.root);const root=new T3.Group();R3.root=root;R3.sc.add(root);R3.anims=[];
+ const M=c=>new T3.MeshLambertMaterial({color:c});
+ const mF=M(p.col.f),mC=M(p.col.c),mW=M(p.col.w),mWall=M(0xf0eee9),mPl=M(0x55595e),mDark=M(0x222326),mWin=new T3.MeshLambertMaterial({color:0xbfe0f5,transparent:true,opacity:.75}),mIn=M(0xb9bcc0),mHand=M(0x2b2d30);
+ const bx=(w,h,dd,mat,x,y,z,par)=>{const m=new T3.Mesh(new T3.BoxGeometry(Math.max(w,.1),Math.max(h,.1),Math.max(dd,.1)),mat);m.position.set(x,y,z);(par||root).add(m);return m};
+ const pts=[];G.forEach((g,k)=>{const len=p.walls[k].len;pts.push(pt(g,0,0),pt(g,len,0),pt(g,0,d.baseD),pt(g,len,d.baseD))});
+ const xs=pts.map(q=>q[0]),zs=pts.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs),200);
+ bx(span+300,1,span+300,M(0xd6cfc4),cx,-.5,cz);
+ const Hc=+p.ceiling||260;
+ G.forEach((g,k)=>{
+  const len=p.walls[k].len,grp=new T3.Group();grp.position.set(g.O[0],0,g.O[1]);grp.rotation.y=Math.atan2(-g.u[1],g.u[0]);root.add(grp);
+  const isl=p.shape==='P'&&k===1;
+  if(!isl)bx(len,Hc,4,mWall,len/2,Hc/2,-2,grp);
+  p.items.filter(i=>i.wall===k).forEach(i=>{if(i.k==='window'&&!isl)bx(i.w,i.h,1,mWin,i.x+i.w/2,i.y+i.h/2,.6,grp);if(i.k==='door'&&!isl)bx(i.w,i.h,1,M(0x8b6a4c),i.x+i.w/2,i.h/2,.6,grp);
+   if(i.k==='sink')bx(i.w-10,1,d.baseD-20,M(0x9fb2bf),i.x+i.w/2,d.feet+d.baseH+d.wt+.3,d.baseD/2,grp);
+   if(i.k==='cooker')bx(i.w-4,1,d.baseD-12,mDark,i.x+i.w/2,d.feet+d.baseH+d.wt+.3,d.baseD/2,grp);
+   if(i.k==='fridge'&&!lay[k].B.some(o=>TY[o.c.t].fridge&&o.x<i.x+i.w&&o.x+o.w>i.x))bx(i.w-2,185,62,M(0xd9dcdf),i.x+i.w/2,92.5,32,grp)});
+  const L=lay[k];
+  if(L.prevB){const pc=L.prevB,pb=cabBox(pc,d);bx(L.offB,d.wt,d.baseD+3,mW,L.offB/2,pb.y0+pb.H+d.wt/2,(d.baseD+3)/2,grp);bx(L.offB,d.feet-1,1.6,mPl,L.offB/2,d.feet/2,d.baseD-6,grp);bx(L.offB,pb.H,d.baseD,mC,L.offB/2,pb.y0+pb.H/2,d.baseD/2,grp);
+   if(TY[pc.t].f==='cL')door3(grp,{k:'door',x:d.baseD,w:pc.w-d.baseD,y:0,h:pb.H,hg:'R'},pb.y0,pb.D)}
+  if(L.prevW){const pc=L.prevW,pb=cabBox(pc,d);bx(L.offW,pb.H,pb.D,mC,L.offW/2,pb.y0+pb.H/2,pb.D/2,grp);if(TY[pc.t].f==='cL')door3(grp,{k:'door',x:pb.D,w:pc.w-pb.D,y:0,h:pb.H,hg:'R'},pb.y0,pb.D)}
+  [...L.B,...L.W].forEach(o=>{
+   const c=o.c,t=TY[c.t],{bx:b,f}=facades(c,d),x=o.x,w=o.w,T=1.8;if(t.gap)return;
+   const g2=new T3.Group();g2.position.set(x,0,0);grp.add(g2);
+   if(t.row!=='w')bx(w,d.feet-1,1.6,mPl,w/2,d.feet/2,b.D-6,g2);
+   if(t.row==='b')bx(w,d.wt,d.baseD+3,mW,w/2,d.feet+d.baseH+d.wt/2,(d.baseD+3)/2,g2);
+   if(!t.noCarc){const y0=b.y0,H=b.H,D=b.D;bx(T,H,D,mC,T/2,y0+H/2,D/2,g2);bx(T,H,D,mC,w-T/2,y0+H/2,D/2,g2);bx(w-2*T,T,D,mC,w/2,y0+T/2,D/2,g2);bx(w-2*T,T,D,mC,w/2,y0+H-T/2,D/2,g2);bx(w,H,.5,mC,w/2,y0+H/2,.25,g2);
+    for(let i=1;i<=(t.shelves||0);i++)bx(w-2*T-.4,T,D-4,mC,w/2,y0+H*i/((t.shelves||0)+1),D/2,g2)}
+   if(t.f==='dw')bx(w-1,b.H-1,b.D-2,M(0xc9ccd0),w/2,b.y0+b.H/2,b.D/2,g2);
+   f.forEach(q=>door3(g2,q,b.y0,b.D,t.row!=='w'&&p.open==='gola'));
+  });
+ });
+ function door3(par,q,y0,D,gola){
+  const T=1.8,gg=S.gap/10,fw=q.w-gg,fh=q.h-gg,cx=q.x+q.w/2,cy=y0+q.y+q.h/2,z=D+T/2;
+  if(q.k==='niche'){bx(fw,fh,1,mDark,cx,cy,D-.5,par);return}
+  const mat=q.k==='blind'||q.k==='panel'?mF:mF;
+  const handle=(grp,hx,hy,vert)=>{if(gola)return;bx(vert?1.2:Math.min(16,fw*.5),vert?Math.min(16,fh*.5):1.2,1.6,mHand,hx,hy,T/2+.8,grp)};
+  if(q.k==='door'){const pv=new T3.Group(),hx=q.hg==='L'?q.x+gg/2:q.x+q.w-gg/2;pv.position.set(hx,cy,z);par.add(pv);const s=q.hg==='L'?1:-1;
+   const dm=bx(fw,fh,T,mat,s*fw/2,0,0,pv);handle(pv,s*(fw-4),fh>80&&y0>50?-fh/2+10:fh>80?fh/2-10:0,true);R3.anims.push({o:pv,rot:'y',to:q.hg==='L'?-1.75:1.75});return}
+  if(q.k==='lift'){const pv=new T3.Group();pv.position.set(cx,y0+q.y+q.h-gg/2,z);par.add(pv);bx(fw,fh,T,mat,0,-fh/2,0,pv);handle(pv,0,-fh+4,false);R3.anims.push({o:pv,rot:'x',to:-1.9});return}
+  if(q.k==='drawer'||q.k==='pull'){const pv=new T3.Group();pv.position.set(cx,cy,z);par.add(pv);bx(fw,fh,T,mat,0,0,0,pv);
+   const bh=Math.min(fh-6,q.k==='pull'?fh-10:16),bd=D-8;bx(fw-8,bh,bd,mIn,0,-fh/2+bh/2+3,-bd/2-T/2,pv);handle(pv,0,fh/2-5,false);R3.anims.push({o:pv,z0:z,dz:q.k==='pull'?D*.75:D*.6});return}
+  bx(fw,fh,T,mat,cx,cy,z,par);if(q.k==='dw')handle(par,cx,cy+fh/2-5,false);
+ }
+ if(resetCam)R3.orb={th:Math.PI/2+.6,ph:1.12,dist:Math.max(450,span*1.55),t:[cx,95,cz]};
+}
+
+/* ================= RENDER ================= */
+function render(){
+ if(!DB.user){register();}
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<button class="${UI.step===i?'on':''}" data-act="step:${i}"><b>${i+1}</b>${s}</button>`).join('');
+ const f=[s1,s2,s3,s4,s5,s6][UI.step];$('#main').innerHTML=f();
+ $$('.foot .btn')[0].disabled=UI.step===0;const nx=$$('.foot .btn')[1];nx.disabled=UI.step===5;
+ if(UI.step===5)load3D();
+}
+function redrawFigs(){
+ const p=P(),lay=layout(p);
+ if(UI.step===0){const a=$('#figPlan'),b=$('#figElev');if(a)a.innerHTML=planSVG(p,lay,UI.ewall);if(b)b.innerHTML=elevSVG(p,UI.ewall,lay,null)}
+ if(UI.step===1){const b=$('#figElev2'),a=$('#figPlan2');if(b)b.innerHTML=elevSVG(p,UI.wall,lay,UI.sel);if(a)a.innerHTML=planSVG(p,lay,UI.wall)}
+}
+
+/* ================= REGISTRATION / MODALS ================= */
+function register(){
+ modal(`<h1>مرحبا بيك فـ BRICO AIT Devis</h1><p class="sub">تسجّل مرة وحدة باش تخدم بالتطبيق. المعلومات ديالك كتخرج فالـ Devis.</p>
+ <form id="reg" class="row">
+  <label class="fld" style="flex-basis:100%"><span>الاسم والنسب *</span><input name="name" required autocomplete="name"></label>
+  <label class="fld"><span>رقم الهاتف *</span><input name="tel" required inputmode="tel" pattern="0[5-7][0-9 ]{8,11}" placeholder="06XXXXXXXX" autocomplete="tel"></label>
+  <label class="fld"><span>المدينة *</span><input name="city" required value="Agadir"></label>
+  <label class="fld"><span>الحرفة *</span><select name="job" required><option value="menuisier">نجار (Menuisier)</option><option value="mdf">حانوت MDF</option><option value="client">كليان (بغيت نصاوب كوزينة)</option><option value="vendeur">بائع فـ BRICO AIT</option></select></label>
+  <label class="fld" style="flex-basis:100%"><span>اسم الورشة / المحل (اختياري، كيخرج فالـ Devis)</span><input name="shop"></label>
+  <button class="btn p" style="flex-basis:100%">تسجيل</button></form>`);
+ $('#mod .x').style.display='none';
+ $('#reg').addEventListener('submit',e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
+  if(!/^0[5-7]\d{8}$/.test(fd.tel.replace(/\s/g,''))){toast('رقم الهاتف خاصو 10 ديال الأرقام، كيبدا بـ 06 ولا 07 ولا 05');return}
+  DB.user={...fd,tel:fd.tel.replace(/\s/g,''),at:new Date().toISOString()};save();
+  if(CONFIG.SHEET_URL){try{fetch(CONFIG.SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(DB.user)}).catch(()=>{})}catch(err){}}
+  closeModal();toast('مرحبا '+fd.name+' 👋');render()});
+}
+function projectsModal(){
+ modal(`<h1>المشاريع ديالي</h1><div class="row" style="margin-bottom:10px"><button class="btn p" data-act="newProj">+ كوزينة جديدة</button><button class="btn" data-act="sampleProj">زيد المثال</button></div>
+ ${DB.projects.map((p,i)=>`<div class="cl ${i===DB.cur?'sel':''}" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">${esc(p.name)}<small>${frDate(p.date)} · ${SHAPES[p.shape].ar} · ${p.cabs.length} صندوق${p.client.name?' · '+esc(p.client.name):''}</small></div>
+ <div class="ac"><button data-act="openProj:${i}" aria-label="حل" style="width:auto;padding:0 10px">حل</button><button data-act="dupProj:${i}" aria-label="نسخ">⧉</button><button data-act="delProj:${i}" aria-label="مسح">✕</button></div></div>`).join('')}`);
+}
+function settingsModal(){
+ const S=DB.settings,U=DB.user||{};
+ modal(`<h1>الإعدادات</h1><h3>المعلومات ديالي (كيخرجو فالـ Devis)</h3><div class="row">${txt('U.name',U.name,'الاسم')}${txt('U.tel',U.tel,'الهاتف')}${txt('U.city',U.city,'المدينة')}${txt('U.shop',U.shop,'اسم الورشة')}</div>
+ <h3>الأثمنة ديالي ديال اللوح (للـ Devis ديال الكليان)</h3><div class="row">${num('S.pC',S.pC,'ورقة الصندوق','DH')}${num('S.pF',S.pF,'ورقة الوجوه','DH')}${num('S.pB',S.pB,'ورقة HDF','DH')}${num('S.pCh',S.pCh,'Chant للمتر','DH')}</div>
+ <h3>الداتا</h3><p class="note">كلشي محفوظ فهاد التيليفون. نسخ الداتا وحطها فالواتساب ديالك باش ما تضيعش.</p>
+ <div class="row"><button class="btn k" data-act="exportData">نسخ الداتا</button><button class="btn" data-act="importData">رجّع الداتا</button></div><textarea id="io" rows="4" style="margin-top:8px;display:none" aria-label="الداتا"></textarea>`);
+}
+function catalogModal(ok){
+ if(!ok){modal(`<h1>الكتالوج</h1><p class="sub">هاد الجزء غير لـ BRICO AIT. دخل الكود.</p><form id="pin" class="row"><label class="fld"><span>الكود</span><input name="pin" type="password" inputmode="numeric" autocomplete="off"></label><button class="btn p">دخول</button></form>`);
+  $('#pin').addEventListener('submit',e=>{e.preventDefault();if(new FormData(e.target).get('pin')===CONFIG.ADMIN_PIN){UI.admin=1;catalogModal(1)}else toast('الكود غالط')});return}
+ modal(`<h1>الكتالوج (BRICO AIT)</h1><p class="sub">بدّل الأسماء والأثمنة وزيد التصاور. المستويات: إيكونومي، موين گام، هوت گام. <span class="pill">من بعد غادي يتربط بـ Google Sheet</span></p>
+ <div class="row" style="margin-bottom:8px"><button class="btn k" data-act="exportCat">نسخ الكتالوج</button><button class="btn" data-act="importCat">رجّع كتالوج</button><button class="btn" data-act="resetCat">رجّع الأثمنة التجريبية</button></div><textarea id="io" rows="4" style="display:none" aria-label="الكتالوج"></textarea>
+ ${Object.entries(CATS).map(([cat,ar])=>`<h3>${ar}</h3>${DB.catalog.filter(i=>i.cat===cat).map(i=>`<div class="it" style="grid-template-columns:52px minmax(0,2fr) minmax(0,1fr) 90px 70px"><label class="ph" style="cursor:pointer" title="تصويرة">${i.img?`<img src="${esc(i.img)}" alt="">`:'+ تصويرة'}<input type="file" accept="image/*" data-img="${i.id}" hidden></label>
+ <label class="fld"><span>${LVA[i.lvl]}</span><input data-cat="${i.id}:name" value="${esc(i.name)}"></label><label class="fld"><span>Réf</span><input data-cat="${i.id}:ref" value="${esc(i.ref)}"></label>
+ <label class="fld"><span>الثمن DH</span><input type="number" inputmode="decimal" data-cat="${i.id}:price" value="${esc(i.price)}"></label><label class="fld"><span>الوحدة</span><input data-cat="${i.id}:unit" value="${esc(i.unit)}"></label></div>`).join('')}`).join('')}`);
+}
+
+/* ================= EVENTS ================= */
+function addCab(tk){const p=P(),t=TY[tk],row=t.row==='w'?'wall':'base',lay=layout(p),L=lay[UI.wall],free=row==='base'?L.freeB:L.freeW;
+ let w=t.def;if(t.fill||t.gap){if(free>0)w=free}
+ const c={id:Math.random().toString(36).slice(2,9),wall:UI.wall,row,t:tk,w};
+ const same=p.cabs.filter(x=>x.wall===UI.wall&&x.row===row),last=same.at(-1);
+ if(last&&TY[last.t].corner&&!t.corner){p.cabs.splice(p.cabs.indexOf(last),0,c)}else p.cabs.push(c);
+ UI.sel=c.id;save();render();if(free-w<0&&free>=0)toast(`ما بقاش البلاصة: فايت بـ ${w-free} سم`)}
+function act(a,el){
+ const [k,x,y]=a.split(':'),p=P();
+ switch(k){
+  case 'step':UI.step=+x;render();scrollTo(0,0);break;
+  case 'next':if(UI.step<5){UI.step++;render();scrollTo(0,0)}break;
+  case 'prev':if(UI.step>0){UI.step--;render();scrollTo(0,0)}break;
+  case 'shape':{p.shape=x;const n=SHAPES[x].n;while(p.walls.length<n)p.walls.push({len:x==='P'?240:300});p.walls.length=n;p.cabs=p.cabs.filter(c=>c.wall<n);p.items=p.items.filter(i=>i.wall<n);save();render();break}
+  case 'ewall':UI.ewall=+x;render();break;
+  case 'addItem':p.items.push({k:x,wall:UI.ewall,...ITEMS[x].def});save();render();break;
+  case 'delItem':p.items.splice(+x,1);save();render();break;
+  case 'wall':UI.wall=+x;UI.sel=null;render();break;
+  case 'row':UI.row=x;UI.sel=null;render();break;
+  case 'add':addCab(x);break;
+  case 'del':p.cabs=p.cabs.filter(c=>c.id!==x);save();render();break;
+  case 'dup':{const i=p.cabs.findIndex(c=>c.id===x);const c={...p.cabs[i],id:Math.random().toString(36).slice(2,9)};p.cabs.splice(i+1,0,c);UI.sel=c.id;save();render();break}
+  case 'mv':{const c=p.cabs.find(q=>q.id===x),same=p.cabs.filter(q=>q.wall===c.wall&&q.row===c.row),i=same.indexOf(c),j=i+(+y);if(j<0||j>=same.length)break;
+   const a1=p.cabs.indexOf(c),a2=p.cabs.indexOf(same[j]);[p.cabs[a1],p.cabs[a2]]=[p.cabs[a2],p.cabs[a1]];save();render();break}
+  case 'fill':{const L=layout(p)[UI.wall],free=UI.row==='base'?L.freeB:L.freeW;addCab(UI.row==='base'?(free<=15?'b_fill':'b_gap'):(free<=15?'w_fill':'w_gap'));break}
+  case 'ch':{const e=debit(p).parts.find(z=>z.key===x);if(!e)break;p.chOv=p.chOv||{};p.chOv[x]=e.ch^(+y);save();render();break}
+  case 'lv':p.lv=x;save();render();break;
+  case 'lvreset':p.lvo={};save();render();break;
+  case 'addLine':p.lines.push({d:'',q:1,p:0});save();render();break;
+  case 'delLine':p.lines.splice(+x,1);save();render();break;
+  case 'print':{const n=$('#prnote');try{window.print()}catch(e){}let fr=true;try{fr=window.top!==window.self}catch(e){}if(n&&fr)n.textContent='إلا ما خرجش PDF هنا: فالنسخة التجريبية الطباعة ممنوعة. فالنسخة اللي غادي تكون على الأنترنيت (GitHub) كتخرج PDF عادي. دابا استعمل «نسخ» ولا الواتساب.';break}
+  case 'copyDevis':copy(devisText(p,devisData(p)));break;
+  case 'copyCut':copy(cutText(p,debit(p)));break;
+  case 'toggleOpen':if(R3)R3.open=R3.open?0:1;break;
+  case 'resetCam':build3D(true);break;
+  case 'shot':if(R3){R3.r.render(R3.sc,R3.cam);try{p.img=R3.r.domElement.toDataURL('image/jpeg',.82);save();render();toast('التصويرة تزادت فالـ Devis ✓')}catch(e){toast('ما قدرش ياخد التصويرة')}}break;
+  case 'noimg':p.img='';save();render();break;
+  case 'col':p.col[x]=y;save();if(UI.step===5){$$(`[data-act^="col:${x}:"]`).forEach(b=>b.classList.toggle('on',b.dataset.act===a));build3D(false)}break;
+  case 'projects':projectsModal();break;
+  case 'settings':settingsModal();break;
+  case 'catalog':catalogModal(UI.admin);break;
+  case 'close':closeModal();render();break;
+  case 'newProj':{const np=blankProject();np.no=DB.projects.length+1;DB.projects.unshift(np);DB.cur=0;UI.step=0;UI.sel=null;save();closeModal();render();break}
+  case 'sampleProj':{const np=sampleProject();np.no=DB.projects.length+1;DB.projects.unshift(np);DB.cur=0;save();projectsModal();break}
+  case 'openProj':DB.cur=+x;UI.sel=null;UI.wall=0;UI.ewall=0;save();closeModal();render();break;
+  case 'dupProj':{const np=JSON.parse(JSON.stringify(DB.projects[+x]));np.id='p'+Date.now();np.name+=' (نسخة)';np.date=today();np.no=DB.projects.length+1;DB.projects.unshift(np);DB.cur=0;save();projectsModal();break}
+  case 'delProj':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='متأكد؟';el.style.width='auto';el.style.background='var(--bad)';el.style.color='#fff';break}
+   DB.projects.splice(+x,1);if(!DB.projects.length)DB.projects.push(blankProject());DB.cur=0;save();projectsModal();break}
+  case 'exportData':{const t=$('#io');t.style.display='block';t.value=JSON.stringify({projects:DB.projects,settings:DB.settings,user:DB.user});t.select();copy(t.value);break}
+  case 'importData':{const t=$('#io');if(t.style.display!=='block'||!t.value){t.style.display='block';t.value='';t.placeholder='لصق الداتا هنا ومن بعد ضغط «رجّع الداتا» مرة أخرى';t.focus();break}
+   try{const o=JSON.parse(t.value);if(!Array.isArray(o.projects))throw 0;DB.projects=o.projects;DB.settings=Object.assign(defSettings(),o.settings||{});if(o.user)DB.user=o.user;DB.cur=0;save();toast('الداتا رجعات ✓');closeModal();render()}catch(e){toast('الداتا ماشي صحيحة')}break}
+  case 'exportCat':{const t=$('#io');t.style.display='block';t.value=JSON.stringify(DB.catalog);copy(t.value);break}
+  case 'importCat':{const t=$('#io');if(t.style.display!=='block'||!t.value){t.style.display='block';t.value='';t.placeholder='لصق الكتالوج هنا ومن بعد ضغط «رجّع كتالوج» مرة أخرى';t.focus();break}
+   try{const o=JSON.parse(t.value);if(!Array.isArray(o))throw 0;DB.catalog=o;save();toast('الكتالوج رجع ✓');catalogModal(1)}catch(e){toast('الكتالوج ماشي صحيح')}break}
+  case 'resetCat':if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='متأكد؟ غادي تمسح الأثمنة ديالك';break}DB.catalog=defCatalog();save();catalogModal(1);break;
+ }
+}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('تنسخ ✓'),()=>fallback(t))}catch(e){fallback(t)}}
+function fallback(t){modal(`<h3>نسخ</h3><p class="note">حدد النص ونسخو.</p><textarea rows="12" style="width:100%">${esc(t)}</textarea>`);const ta=$('#mod textarea');ta.focus();ta.select()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(b){e.preventDefault();act(b.dataset.act,b);return}
+ const cab=e.target.closest('[data-cab]');if(cab&&UI.step===1){const id=cab.dataset.cab,c=P().cabs.find(q=>q.id===id);if(c){UI.sel=id;UI.row=c.row;render();const el=$(`[data-sel="${id}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
+ const sl=e.target.closest('[data-sel]');if(sl&&!e.target.closest('select,input,button')){UI.sel=sl.dataset.sel;redrawFigs();$$('.cl').forEach(z=>z.classList.toggle('sel',z.dataset.sel===UI.sel))}
+ if(e.target.id==='ov'&&DB.user){closeModal();render()}
+});
+function readVal(t){if(t.dataset.b)return t.value==='1';if(t.type==='number'||t.dataset.n){const v=parseFloat(t.value);return isNaN(v)?0:v}return t.value}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){const k=t.dataset.k;if(k.endsWith('.sz'))return;setK(k,readVal(t));save();redrawFigs();return}
+ if(t.dataset.cwf){const c=P().cabs.find(q=>q.id===t.dataset.cwf),v=parseFloat(t.value);if(c&&v>0){c.w=v;save();redrawFigs()}return}
+ if(t.dataset.cat){const [id,f]=t.dataset.cat.split(':'),it=DB.catalog.find(i=>i.id==id);if(it){it[f]=f==='price'?(parseFloat(t.value)||0):t.value;save()}}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k){const k=t.dataset.k;if(k.endsWith('.sz')){if(t.value!=='custom'){const [w,h]=t.value.split('x').map(Number);const base=k.slice(2,-3);DB.settings[base]={w,h}}save();settingsRerender();return}
+  setK(k,readVal(t));save();if($('#ov').classList.contains('on'))return;render();return}
+ if(t.dataset.cw){const c=P().cabs.find(q=>q.id===t.dataset.cw);c.w=+t.value;save();render();return}
+ if(t.dataset.cwf){render();return}
+ if(t.dataset.lvo!=null){const p=P();if(t.value)p.lvo[t.dataset.lvo]=t.value;else delete p.lvo[t.dataset.lvo];save();render();return}
+ if(t.dataset.img){const f=t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,200/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const it=DB.catalog.find(i=>i.id==t.dataset.img);it.img=c.toDataURL('image/jpeg',.8);save();catalogModal(1)};im.src=rd.result};rd.readAsDataURL(f);return}
+});
+function settingsRerender(){if($('#ov').classList.contains('on'))return;render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&DB.user){closeModal();render()}});
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script>
+</body>
+</html>
