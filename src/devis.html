@@ -219,7 +219,9 @@ const TY={
  w_d2:{row:'w',ar:'جوج بيبان',fr:'Haut 2 portes',ws:[60,70,80,90,100,120],def:80,f:'d2',shelves:1},
  w_lift:{row:'w',ar:'باب كيطلع للفوق',fr:'Haut relevant',ws:[45,60,80,90,100,120],def:60,f:'lift',shelves:1},
  w_hood:{row:'w',ar:'كاسية الشفاط',fr:'Haut hotte',ws:[60,90],def:60,f:'lift',hood:1,noBack:1},
- w_open:{row:'w',ar:'رفوف مفتوحة',fr:'Haut ouvert',ws:[20,30,40,60],def:30,f:'none',shelves:2,open:1},
+ w_open:{row:'w',ar:'نيش (مفتوح بلا بيبان)',fr:'Niche ouverte',ws:[20,30,40,60,80],def:30,f:'none',shelves:2,open:1},
+ w_g1:{row:'w',ar:'باب الزاج',fr:'Haut 1 porte vitrée',ws:[30,35,40,45,50,60],def:40,f:'d1',shelves:2,glass:1},
+ w_g2:{row:'w',ar:'جوج بيبان الزاج',fr:'Haut 2 portes vitrées',ws:[60,70,80,90,100,120],def:80,f:'d2',shelves:2,glass:1},
  w_cdead:{row:'w',ar:'قنت ميت',fr:'Haut angle aveugle',ws:[80,90,100],def:90,f:'dead',corner:'dead',shelves:1},
  w_cL:{row:'w',ar:'قنت L',fr:'Haut angle L',ws:[60,65,70],def:65,f:'cL',corner:'L',shelves:1},
  w_cdiag:{row:'w',ar:'قنت مايل',fr:'Haut angle pan coupé',ws:[60,65,70],def:65,f:'diag',corner:'diag',shelves:1},
@@ -229,11 +231,12 @@ const TY={
  c_d1:{row:'c',ar:'باب واحد',fr:'Casquette 1 porte',ws:[30,35,40,45,50,60],def:40,f:'d1'},
  c_d2:{row:'c',ar:'جوج بيبان',fr:'Casquette 2 portes',ws:[60,70,80,90,100],def:80,f:'d2'},
  c_panel:{row:'c',ar:'مسدود (بلا باب)',fr:'Casquette fixe',ws:[10,20,30,40,60,80],def:40,f:'panel',noCarc:1,cpanel:1},
+ c_open:{row:'c',ar:'نيش (مفتوح)',fr:'Casquette niche ouverte',ws:[30,40,60,80],def:40,f:'none',open:1,shelves:0},
  c_gap:{row:'c',ar:'فراغ',fr:'Espace libre',ws:[20,40,60,80,100],def:60,f:'none',noCarc:1,gap:1}
 };
 const PAL_B=[['الصنادق',['b_d1','b_d2','b_dr2','b_dr3','b_dr4','b_sink','b_oven','b_dw','b_bin','b_bottle']],['القنت',['b_cdead','b_cL','b_cdiag']],['Colonnes (من الأرض حتى الفوق)',['t_pantry','t_oven','t_fridge','t_pull']],['أخرى',['b_fill','b_gap']]];
-const PAL_C=[['صنادق الكاسكيطة',['c_lift','c_d1','c_d2','c_panel','c_gap']]];
-const PAL_W=[['الصنادق الفوقانية',['w_d1','w_d2','w_lift','w_hood','w_open']],['القنت',['w_cdead','w_cL','w_cdiag']],['أخرى',['w_fill','w_gap']]];
+const PAL_C=[['صنادق الكاسكيطة',['c_lift','c_d1','c_d2','c_open','c_panel','c_gap']]];
+const PAL_W=[['الصنادق الفوقانية',['w_d1','w_d2','w_lift','w_hood']],['الزاج والنيش',['w_g1','w_g2','w_open']],['القنت',['w_cdead','w_cL','w_cdiag']],['أخرى',['w_fill','w_gap']]];
 const SHAPES={I:{ar:'خط واحد',n:1},L:{ar:'شكل L',n:2},U:{ar:'شكل U',n:3},P:{ar:'جزيرة / جوج خطوط',n:2}};
 const ITEMS={window:{ar:'شرجم',fr:'Fenêtre',def:{x:100,w:100,y:105,h:110}},door:{ar:'باب',fr:'Porte',def:{x:20,w:80,y:0,h:210}},
  sink:{ar:'الماجل (الما)',fr:'Évier',def:{x:100,w:80}},cooker:{ar:'البوتاغاز / الفرن',fr:'Plaque',def:{x:200,w:60}},fridge:{ar:'الثلاجة',fr:'Frigo',def:{x:0,w:70}}};
@@ -243,7 +246,7 @@ const CATS={hinge:'مفاصل',hingeC:'مفاصل القنت',slide:'سلايس 
  foot:'رجلين',plinth:'Plinthe',clip:'Clips plinthe',hanger:'تعليق الصنادق',rail:'Rail التعليق',shelfPin:'Taquets الرفوف',confirmat:'Vis confirmat',
  screwBox:'براغي 4x16',plug:'شوفيات + براغي',cornerB:'سيستيم القنت الميت',carousel:'Carrousel القنت',sink:'حماية الماجل',bin:'الزبل',
  bottle:'Porte-bouteilles',pantry:'Colonne coulissante',fridgeKit:'Kit الثلاجة',dwKit:'Kit اللافيزيل',led:'LED تحت الصنادق',ledDrv:'Transfo LED',
- ledSw:'Interrupteur LED',joint:'Joint plan de travail',junction:'Jonction plan de travail',endcap:'Embouts plan',spot:'Spots الكاسكيطة',cqBracket:'زوايا تثبيت الكاسكيطة'};
+ ledSw:'Interrupteur LED',joint:'Joint plan de travail',junction:'Jonction plan de travail',endcap:'Embouts plan',spot:'Spots الكاسكيطة',cqBracket:'زوايا تثبيت الكاسكيطة',glassDoor:'بيبان الزاج (كادر ألومنيوم)',hingeAlu:'مفاصل بيبان الألومنيوم'};
 const LV={eco:'Économique',mid:'Moyen de gamme',high:'Haut de gamme'};
 const LVA={eco:'إيكونومي',mid:'موين گام',high:'هوت گام'};
 function defCatalog(){
@@ -278,7 +281,9 @@ function defCatalog(){
  ['junction','kit','Kit jonction plan de travail',25,'Kit jonction plan de travail',35,'Kit jonction + profil alu',60],
  ['endcap','pc','Embout plan de travail',10,'Embout plan de travail',15,'Embout aluminium',25],
  ['spot','pc','Spot LED encastrable 3 W',25,'Spot LED aluminium 5 W',45,'Spot LED orientable 7 W',90],
- ['cqBracket','pc','Équerre de fixation 40 mm',1.5,'Équerre renforcée 50 mm',2.5,'Équerre renforcée zinguée 60 mm',4]];
+ ['cqBracket','pc','Équerre de fixation 40 mm',1.5,'Équerre renforcée 50 mm',2.5,'Équerre renforcée zinguée 60 mm',4],
+ ['glassDoor','m²','Porte cadre alu 20 mm + verre clair 4 mm',650,'Porte cadre alu 45 mm + verre fumé ou sablé',900,'Porte cadre alu fin noir mat + verre extra-clair',1300],
+ ['hingeAlu','pc','Charnière pour profil aluminium',12,'Charnière profil alu avec frein',25,'Blum CLIP top pour cadre alu',60]];
  const out=[];let id=1;
  D.forEach(([cat,unit,n1,p1,n2,p2,n3,p3])=>[['eco',n1,p1],['mid',n2,p2],['high',n3,p3]].forEach(([lvl,name,price])=>out.push({id:id++,cat,lvl,name,ref:'',price,unit,img:''})));
  return out;
@@ -338,6 +343,7 @@ function facades(c,d){
   case 'tOven':f.push({k:'drawer',x:0,w:W,y:0,h:30},{k:'drawer',x:0,w:W,y:30,h:30},{k:'niche',x:0,w:W,y:60,h:60,lb:'Four'},{k:'niche',x:0,w:W,y:120,h:38,lb:'Micro-ondes'});door(0,W,158,H-158,'R');break;
   case 'tFridge':{const a=Math.round(H*.42);door(0,W,0,a,'R');door(0,W,a,H-a,'R');break}
  }
+ if(t.glass)f.forEach(q=>{if(q.k==='door')q.glass=1});
  return {bx,f};
 }
 const isCornerShape=p=>p.shape==='L'||p.shape==='U';
@@ -409,6 +415,25 @@ function casqRuns(p,lay){
  return out;
 }
 
+// الفوقانيين مقادين مع التحتانيين: نفس العروض ونفس الفواصل، فراغ فوق الشرجم، كاسية الشفاط فوق البوتاغاز
+function alignWall(p){
+ const lay=layout(p),d=p.dims,id=()=>Math.random().toString(36).slice(2,9),out=[];
+ lay.forEach(L=>{if(p.shape==='P'&&L.k===1)return;const k=L.k,yb=d.wallY,yt=d.wallY+d.wallH;
+  const its=p.items.filter(i=>i.wall===k),hit=(i,a,b)=>i.x<b-.5&&i.x+i.w>a+.5;
+  const pw=k>0&&isCornerShape(p)?out.filter(c=>c.wall===k-1).at(-1):null;let cur=pw?(TY[pw.t].corner&&TY[pw.t].corner!=='dead'?pw.w:d.wallD):L.offW;const push=(t,w)=>{w=r1(w);if(w<=0)return;const last=out[out.length-1];if(t==='w_gap'&&last&&last.wall===k&&last.t==='w_gap'){last.w=r1(last.w+w);return}out.push({id:id(),wall:k,row:'wall',t,w})};
+  L.B.forEach(o=>{const t=TY[o.c.t];if(t.row==='t'){return}
+   const a=Math.max(o.x,cur),b=o.x+o.w,w=b-a;if(w<=0)return;
+   let nt;
+   if(its.some(i=>i.k==='window'&&hit(i,a,b)&&i.y<yt&&i.y+i.h>yb))nt='w_gap';
+   else if(t.corner)nt=t.corner==='L'?'w_cL':t.corner==='diag'?'w_cdiag':'w_cdead';
+   else if(its.some(i=>i.k==='cooker'&&hit(i,a,b)))nt='w_hood';
+   else if(t.gap)nt='w_gap';else if(t.fill||w<15)nt='w_fill';else if(t.bottle)nt='w_open';
+   else nt=w<=60?'w_d1':'w_d2';
+   push(nt,w);cur=b});
+ });
+ p.cabs=p.cabs.filter(c=>c.row!=='wall').concat(out);
+ if(p.casq&&p.casq.on&&p.casq.type==='boxes')genCasq(p);
+}
 function genCasq(p){
  p.cabs=p.cabs.filter(c=>c.row!=='casq');p.casq.gen=true;const lay=layout(p),id=()=>Math.random().toString(36).slice(2,9);
  lay.forEach(L=>{if(p.shape==='P'&&L.k===1)return;
@@ -430,7 +455,8 @@ function accQty(p,lay){
    if(!t.noCarc){a('confirmat',row==='t'||t.corner?12:8);if(low)a('foot',c.w>=90||t.corner?6:4);if(t.shelves&&!t.open)a('shelfPin',4*t.shelves);if(t.open)a('shelfPin',4*t.shelves);if(row==='c')a('cqBracket',4);if(row==='w'){a('hanger',t.corner?3:2);a('plug',t.corner?3:2)}}
    const golaRow=gola&&low;
    f.forEach(x=>{
-    if(x.k==='door'){if(t.f==='diag')a('hingeC',2);else a('hinge',x.h<=90?2:x.h<=160?3:x.h<=200?4:5);if(!golaRow)a('handle',1)}
+    if(x.k==='door'&&x.glass){a('hingeAlu',x.h<=90?2:3);a('glassDoor',x.w*x.h/10000);a('handle',1)}
+    else if(x.k==='door'){if(t.f==='diag')a('hingeC',2);else a('hinge',x.h<=90?2:x.h<=160?3:x.h<=200?4:5);if(!golaRow)a('handle',1)}
     if(x.k==='lift'){a('hinge',2);a('lift',1);a('handle',1)}
     if(x.k==='drawer'){a('slide',1);if(!golaRow)a('handle',1)}
     if(x.k==='pull'&&!golaRow)a('handle',1);
@@ -451,8 +477,8 @@ function accQty(p,lay){
  if(wt){a('joint',r1(wt/100));if(corners)a('junction',corners);a('endcap',isCornerShape(p)?2:runs*2)}
  const CQ=casqRuns(p,lay),cqb=sum(lay.map(L=>sum(L.C.filter(o=>!TY[o.c.t].gap).map(o=>o.w))));if(CQ.length||cqb){const tl=sum(CQ.map(r=>r.len))+cqb;a('cqBracket',CQ.reduce((n,r)=>n+Math.max(4,Math.ceil(r.len/40)*2),0));
   if(p.casq.spots){a('spot',Math.max(2,Math.round(tl/60)));if(!q.ledDrv)a('ledDrv',1);if(!q.ledSw)a('ledSw',1)}}
- if(q.gola)q.gola=r1(q.gola);
- const scr=(q.hinge||0)*4+(q.hingeC||0)*4+(q.slide||0)*12+(q.handle||0)*2+(q.lift||0)*8;
+ if(q.gola)q.gola=r1(q.gola);if(q.glassDoor)q.glassDoor=Math.round(q.glassDoor*100)/100;
+ const scr=(q.hinge||0)*4+(q.hingeAlu||0)*4+(q.hingeC||0)*4+(q.slide||0)*12+(q.handle||0)*2+(q.lift||0)*8;
  if(scr)a('screwBox',Math.max(1,Math.ceil(scr/200)));
  return q;
 }
@@ -478,7 +504,7 @@ function cabParts(o,p,S){
  }
  const lv=lvlFor(p,'slide');
  facades(c,d).f.forEach(f=>{
-  if(f.k==='niche')return;
+  if(f.k==='niche'||f.glass)return;
   let fw=f.w*10;if(f.diag)fw=Math.round((c.w-bx.D)*10*1.414);
   add('F',t.cpanel?'Casquette — panneau fixe':FN[f.k],f.h*10-g,fw-g,1,15);
   if(f.k==='drawer'){const sl=Math.max(250,Math.min(500,Math.floor((D-40)/50)*50));
@@ -537,6 +563,7 @@ function frontLines(x,y,w,h,f,g,Y){
  const gi=g/2,X0=x+gi,Y0=Y(y+h)+gi,W=w-g,H=h-g;let s='';
  const cls=f.k==='blind'||f.k==='panel'?'e-bl':f.k==='niche'?'e-ni':'e-fa';
  s+=`<rect x="${X0}" y="${Y0}" width="${Math.max(0,W)}" height="${Math.max(0,H)}" class="${cls}"/>`;
+ if(f.glass&&W>8&&H>8)s+=`<rect x="${X0+2.5}" y="${Y0+2.5}" width="${W-5}" height="${H-5}" class="e-gl"/>`;
  if(f.k==='door'){const hx=f.hg==='L'?X0:X0+W,ox=f.hg==='L'?X0+W:X0;s+=`<polyline points="${ox},${Y0} ${hx},${Y0+H/2} ${ox},${Y0+H}" class="e-hl"/>`;if(f.diag)s+=`<line x1="${X0}" y1="${Y0}" x2="${X0+W}" y2="${Y0+H}" class="e-hl"/>`}
  if(f.k==='lift')s+=`<polyline points="${X0},${Y0+H} ${X0+W/2},${Y0} ${X0+W},${Y0+H}" class="e-hl"/>`;
  if(f.k==='drawer'||f.k==='pull'){const hw=Math.min(W*.4,16);s+=`<line x1="${X0+W/2-hw/2}" y1="${Y0+Math.min(5,H/4)}" x2="${X0+W/2+hw/2}" y2="${Y0+Math.min(5,H/4)}" stroke="currentColor" stroke-width="1.2"/>`}
@@ -684,6 +711,7 @@ function s2(){
   ${W.length?`<h3>تنبيهات</h3>${W.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}`:'<p class="note" style="margin-top:10px">✓ ما كاين حتى تنبيه.</p>'}
  </div><div>
   <div class="tabs"><button class="tab ${row==='base'?'on':''}" data-act="row:base">الصنادق التحتانية</button><button class="tab ${row==='wall'?'on':''}" data-act="row:wall">الصنادق الفوقانية</button>${p.casq.on&&p.casq.type==='boxes'?`<button class="tab ${row==='casq'?'on':''}" data-act="row:casq">الكاسكيطة</button>`:''}</div>
+  ${row==='wall'?`<div class="row" style="margin-bottom:6px"><button class="btn s" data-act="alignW">قاد الفوقانيين مع التحتانيين</button><span class="note">نفس العروض ديال التحت، فراغ فوق الشرجم، كاسية فوق البوتاغاز.</span></div>`:''}
   ${row==='casq'?`<div class="row" style="margin-bottom:6px"><button class="btn s" data-act="genCasq">عاود التقسيم الأوتوماتيك</button><span class="note">العلو: ${(+p.ceiling||260)-(p.dims.wallY+p.dims.wallH)} سم · العمق: ${p.casq.depth==='base'?p.dims.baseD:p.dims.wallD} سم</span></div>`:''}
   <div class="free ${free<0?'bad':free===0?'zero':'ok'}"><span>${free<0?`فايت الطول بـ ${-free} سم`:free===0?'الحيط عامر بالضبط ✓':`باقي ${free} سم فارغين`}</span>
    ${free>0&&free<=15?`<button class="btn s" data-act="fill">عمّر بـ Fileur ${free} سم</button>`:''}${free>15?`<button class="btn s" data-act="fill">زيد «فراغ» ${free} سم</button>`:''}</div>
@@ -908,7 +936,8 @@ function build3D(resetCam){
   const mat=q.k==='blind'||q.k==='panel'?mF:mF;
   const handle=(grp,hx,hy,vert)=>{if(gola)return;bx(vert?1.2:Math.min(16,fw*.5),vert?Math.min(16,fh*.5):1.2,1.6,mHand,hx,hy,T/2+.8,grp)};
   if(q.k==='door'){const pv=new T3.Group(),hx=q.hg==='L'?q.x+gg/2:q.x+q.w-gg/2;pv.position.set(hx,cy,z);par.add(pv);const s=q.hg==='L'?1:-1;
-   const dm=bx(fw,fh,T,mat,s*fw/2,0,0,pv);handle(pv,s*(fw-4),fh>80&&y0>50?-fh/2+10:fh>80?fh/2-10:0,true);R3.anims.push({o:pv,rot:'y',to:q.hg==='L'?-1.75:1.75});return}
+   if(q.glass){const fr=2.5,gx=s*fw/2;bx(fw,fr,T,mAlu,gx,fh/2-fr/2,0,pv);bx(fw,fr,T,mAlu,gx,-fh/2+fr/2,0,pv);bx(fr,fh,T,mAlu,s*fr/2,0,0,pv);bx(fr,fh,T,mAlu,s*(fw-fr/2),0,0,pv);bx(fw-2*fr,fh-2*fr,.5,mWin,gx,0,0,pv)}else
+   bx(fw,fh,T,mat,s*fw/2,0,0,pv);handle(pv,s*(fw-4),fh>80&&y0>50?-fh/2+10:fh>80?fh/2-10:0,true);R3.anims.push({o:pv,rot:'y',to:q.hg==='L'?-1.75:1.75});return}
   if(q.k==='lift'){const pv=new T3.Group();pv.position.set(cx,y0+q.y+q.h-gg/2,z);par.add(pv);bx(fw,fh,T,mat,0,-fh/2,0,pv);handle(pv,0,-fh+4,false);R3.anims.push({o:pv,rot:'x',to:-1.9});return}
   if(q.k==='drawer'||q.k==='pull'){const pv=new T3.Group();pv.position.set(cx,cy,z);par.add(pv);bx(fw,fh,T,mat,0,0,0,pv);
    const bh=Math.min(fh-6,q.k==='pull'?fh-10:16),bd=D-8;bx(fw-8,bh,bd,mIn,0,-fh/2+bh/2+3,-bd/2-T/2,pv);handle(pv,0,fh/2-5,false);R3.anims.push({o:pv,z0:z,dz:q.k==='pull'?D*.75:D*.6});return}
@@ -918,7 +947,7 @@ function build3D(resetCam){
 }
 
 /* ================= DOSSIER / SHOP ================= */
-const USE={hinge:'Portes des caissons',hingeC:'Portes d’angle',slide:'Tiroirs',handle:'Portes et tiroirs',gola:'Ouverture sans poignée',lift:'Portes relevantes',foot:'Pieds des meubles bas',plinth:'Habillage du bas',hanger:'Fixation des meubles hauts',cornerB:'Meuble d’angle',carousel:'Meuble d’angle',sink:'Meuble sous-évier',bin:'Tri des déchets',bottle:'Rangement bouteilles',pantry:'Colonne de rangement',fridgeKit:'Réfrigérateur intégré',dwKit:'Lave-vaisselle intégré',led:'Éclairage du plan de travail',ledDrv:'Alimentation LED',ledSw:'Commande de l’éclairage',junction:'Jonction du plan d’angle',joint:'Étanchéité du plan',endcap:'Finition du plan',spot:'Éclairage de la casquette'};
+const USE={hinge:'Portes des caissons',hingeC:'Portes d’angle',slide:'Tiroirs',handle:'Portes et tiroirs',gola:'Ouverture sans poignée',lift:'Portes relevantes',foot:'Pieds des meubles bas',plinth:'Habillage du bas',hanger:'Fixation des meubles hauts',cornerB:'Meuble d’angle',carousel:'Meuble d’angle',sink:'Meuble sous-évier',bin:'Tri des déchets',bottle:'Rangement bouteilles',pantry:'Colonne de rangement',fridgeKit:'Réfrigérateur intégré',dwKit:'Lave-vaisselle intégré',led:'Éclairage du plan de travail',ledDrv:'Alimentation LED',ledSw:'Commande de l’éclairage',junction:'Jonction du plan d’angle',joint:'Étanchéité du plan',endcap:'Finition du plan',spot:'Éclairage de la casquette',glassDoor:'Portes vitrées des meubles hauts',hingeAlu:'Portes vitrées'};
 const SMALL=['confirmat','screwBox','plug','clip','shelfPin','rail','cqBracket'];
 const mainShot=p=>(p.shots&&p.shots[0])||p.img||'';
 function doPrint(sel){const el=$(sel);if(!el)return;const a=$('#printArea');a.innerHTML=el.outerHTML;try{window.print()}catch(e){}setTimeout(()=>{a.innerHTML=''},1500)}
@@ -1068,6 +1097,7 @@ function act(a,el){
    const a1=p.cabs.indexOf(c),a2=p.cabs.indexOf(same[j]);[p.cabs[a1],p.cabs[a2]]=[p.cabs[a2],p.cabs[a1]];save();render();break}
   case 'fill':{const L=layout(p)[UI.wall],free=UI.row==='base'?L.freeB:UI.row==='casq'?L.freeC:L.freeW;addCab(UI.row==='base'?(free<=15?'b_fill':'b_gap'):UI.row==='casq'?(free<=15?'c_panel':'c_gap'):(free<=15?'w_fill':'w_gap'));break}
   case 'genCasq':genCasq(p);save();render();toast('الكاسكيطة تقسمات من جديد ✓');break;
+  case 'alignW':if(!p.cabs.some(c=>c.row==='wall')||confirm('غادي نمسحو الصنادق الفوقانية اللي كاينين ونعاودو نديروهم مقادين مع التحتانيين. نكملو؟')){alignWall(p);save();render();toast('الفوقانيين ولاو مقادين مع التحتانيين ✓')}break;
   case 'ch':{const e=debit(p).parts.find(z=>z.key===x);if(!e)break;p.chOv=p.chOv||{};p.chOv[x]=e.ch^(+y);save();render();break}
   case 'lv':p.lv=x;save();render();break;
   case 'lvreset':p.lvo={};save();render();break;
