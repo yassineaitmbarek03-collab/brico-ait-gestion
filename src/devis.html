@@ -127,6 +127,7 @@ td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 details>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
 .e-wall{fill:light-dark(#faf8f4,#202327);stroke:var(--mute);stroke-width:.6}
 .e-win{fill:var(--win);stroke:#5b8db0;stroke-width:.8}
+.e-alu{fill:#c9ced3;stroke:#6f777e;stroke-width:.5}.e-gl{fill:var(--win);stroke:#6f777e;stroke-width:.4}.e-sill{fill:#ddd6cb;stroke:#8f887e;stroke-width:.5}.e-refl{stroke:#fff;stroke-opacity:.7;stroke-width:1.4;fill:none}.e-arr{stroke:#3f6f92;stroke-width:.7;fill:none}
 .e-door{fill:light-dark(#e6ddd0,#3a332b);stroke:var(--mute);stroke-width:.8}
 .e-cab{fill:var(--wood2);stroke:var(--ink);stroke-width:.7}
 .e-fa{fill:light-dark(#fff,#2a2e33);stroke:var(--ink);stroke-width:.6}
@@ -555,11 +556,23 @@ function cabElev(o,d,g,Y,sel,fs){
  if(sel===c.id)s+=`<rect x="${x}" y="${Y(bx.y0+bx.H)}" width="${w}" height="${bx.H}" class="e-sel"/>`;
  return s+'</g>';
 }
+// شرجم كوليس (ألومنيوم): إطار، جوج ولا 3 دفات كيتراكبو، مقابض، أسهم الحركة، والقاعدة (appui)
+function winN(i){return i.w>220?3:2}
+function winSVG(i,Y){const f=4.5,ov=2.5,x0=i.x,yt=Y(i.y+i.h),n=winN(i),iw=i.w-2*f,ih=i.h-2*f,sw=iw/n;let s='';
+ s+=`<rect x="${x0-4}" y="${Y(i.y)}" width="${i.w+8}" height="3.5" class="e-sill"/>`;
+ s+=`<rect x="${x0}" y="${yt}" width="${i.w}" height="${i.h}" class="e-alu"/><rect x="${x0+f}" y="${yt+f}" width="${iw}" height="${ih}" fill="#8f979e"/>`;
+ const order=[...Array(n).keys()].sort((a,b)=>(a%2)-(b%2));
+ order.forEach(j=>{const a=Math.max(x0+f,x0+f+j*sw-(j?ov:0)),b=Math.min(x0+f+iw,x0+f+(j+1)*sw+(j<n-1?ov:0)),w=b-a,y=yt+f,h=ih,r=3.2;
+  s+=`<rect x="${a}" y="${y}" width="${w}" height="${h}" class="e-alu"/><rect x="${a+r}" y="${y+r}" width="${w-2*r}" height="${h-2*r}" class="e-gl"/>`;
+  s+=`<path d="M${a+r+w*.18} ${y+r+h*.12} L${a+r+w*.06} ${y+r+h*.32} M${a+r+w*.3} ${y+r+h*.12} L${a+r+w*.12} ${y+r+h*.42}" class="e-refl"/>`;
+  const hx=j%2?a+1:b-2.2;s+=`<rect x="${hx}" y="${y+h/2-6}" width="1.2" height="12" rx=".5" fill="#2b2d30"/>`;
+  const cx=a+w/2,cy=y+h*.78,L=Math.min(w*.18,10),d=j%2?-1:1;s+=`<path d="M${cx-L} ${cy} H${cx+L} M${cx+d*L-d*2.5} ${cy-2} L${cx+d*L} ${cy} L${cx+d*L-d*2.5} ${cy+2}" class="e-arr"/>`});
+ return s}
 function elevSVG(p,k,lay,sel){
  const L=lay[k],d=p.dims,Hc=+p.ceiling||260,len=L.len,g=DB.settings.gap/10,fs=Math.max(len,Hc)/42,Y=y=>Hc-y,pad=fs*1.2;let s='';
  s+=`<rect x="0" y="0" width="${len}" height="${Hc}" class="e-wall"/>`;
  p.items.filter(i=>i.wall===k).forEach(i=>{const I=ITEMS[i.k];
-  if(i.k==='window'){s+=`<rect x="${i.x}" y="${Y(i.y+i.h)}" width="${i.w}" height="${i.h}" class="e-win"/><line x1="${i.x+i.w/2}" x2="${i.x+i.w/2}" y1="${Y(i.y+i.h)}" y2="${Y(i.y)}" stroke="#5b8db0" stroke-width=".8"/><text x="${i.x+i.w/2}" y="${Y(i.y+i.h)-fs*.35}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
+  if(i.k==='window'){s+=winSVG(i,Y)+`<text x="${i.x+i.w/2}" y="${Y(i.y+i.h)-fs*.35}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
   else if(i.k==='door'){s+=`<rect x="${i.x}" y="${Y(i.h)}" width="${i.w}" height="${i.h}" class="e-door"/><text x="${i.x+i.w/2}" y="${Y(i.h/2)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
   else if(i.k==='fridge'){s+=`<rect x="${i.x}" y="${Y(185)}" width="${i.w}" height="185" fill="none" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width=".8"/><text x="${i.x+i.w/2}" y="${Y(195)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
  });
@@ -590,7 +603,7 @@ function planSVG(p,lay,selWall){
    if((t.corner==='L'||t.corner==='diag')&&G[k+1]){const g2=G[k+1];s+=`<polygon points="${rect(g2,d.baseD,o.w,0,d.baseD)}" class="e-cab"/>`}});
   L.W.forEach(o=>{if(TY[o.c.t].gap)return;s+=`<polygon points="${rect(g,o.x,o.x+o.w,0,d.wallD)}" fill="none" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="1.2"/>`});
   p.items.filter(i=>i.wall===k).forEach(i=>{
-   if(i.k==='window')s+=`<polygon points="${rect(g,i.x,i.x+i.w,-10,0)}" fill="#8cc3e8"/>`;
+   if(i.k==='window'){s+=`<polygon points="${rect(g,i.x,i.x+i.w,-10,0)}" fill="#c9ced3" stroke="#6f777e" stroke-width=".8"/>`;const n=winN(i),sw=i.w/n;for(let j=0;j<n;j++){const z=j%2?-6.5:-3.5;s+=`<polygon points="${rect(g,i.x+j*sw-(j?2:0),i.x+(j+1)*sw+(j<n-1?2:0),z-1.2,z)}" fill="#8cc3e8" stroke="#3f6f92" stroke-width=".6"/>`}s+=`<polygon points="${rect(g,i.x-4,i.x+i.w+4,0,4)}" fill="#ddd6cb" stroke="#8f887e" stroke-width=".6"/>`}
    if(i.k==='door'){const a=pt(g,i.x,0),b=pt(g,i.x+i.w,0),c=pt(g,i.x,-i.w*0);s+=`<polygon points="${rect(g,i.x,i.x+i.w,-10,0)}" fill="var(--bg)"/><path d="M${a.join(',')} L${pt(g,i.x,i.w).join(',')} A${i.w},${i.w} 0 0 ${g.u[0]*g.n[1]-g.u[1]*g.n[0]>0?0:1} ${b.join(',')}" fill="none" stroke="var(--mute)" stroke-width="1.2"/>`}
    if(i.k==='sink'){s+=`<polygon points="${rect(g,i.x+4,i.x+i.w-4,8,d.baseD-12)}" fill="#bcd3e2" stroke="var(--ink)" stroke-width="1"/>`}
    if(i.k==='cooker'){[[.28,.3],[.72,.3],[.28,.7],[.72,.7]].forEach(([a,b])=>{const c=pt(g,i.x+i.w*a,d.baseD*b);s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${Math.min(i.w,d.baseD)*.16}" fill="none" stroke="var(--acc)" stroke-width="2"/>`})}
@@ -845,8 +858,18 @@ function build3D(resetCam){
  if(!R3)return;const p=P(),d=p.dims,lay=layout(p),G=wallGeo(p),S=DB.settings,T3=THREE;
  if(R3.root)R3.sc.remove(R3.root);const root=new T3.Group();R3.root=root;R3.sc.add(root);R3.anims=[];
  const M=c=>new T3.MeshLambertMaterial({color:c});
- const mF=M(p.col.f),mC=M(p.col.c),mW=M(p.col.w),mWall=M(0xf0eee9),mPl=M(0x55595e),mDark=M(0x222326),mWin=new T3.MeshLambertMaterial({color:0xbfe0f5,transparent:true,opacity:.75}),mIn=M(0xb9bcc0),mHand=M(0x2b2d30);
+ const mF=M(p.col.f),mC=M(p.col.c),mW=M(p.col.w),mWall=M(0xf0eee9),mPl=M(0x55595e),mDark=M(0x222326),mWin=new T3.MeshLambertMaterial({color:0xe3f3fc,transparent:true,opacity:.38}),mIn=M(0xb9bcc0),mHand=M(0x2b2d30);
  const bx=(w,h,dd,mat,x,y,z,par)=>{const m=new T3.Mesh(new T3.BoxGeometry(Math.max(w,.1),Math.max(h,.1),Math.max(dd,.1)),mat);m.position.set(x,y,z);(par||root).add(m);return m};
+ const mAlu=M(0xc4c9ce),mSky=new T3.MeshBasicMaterial({color:0xcfe7f6}),mSill=M(0xe2dbd0);
+ const win3D=(i,grp)=>{const f=4.5,n=winN(i),iw=i.w-2*f,ih=i.h-2*f,sw=iw/n,cx=i.x+i.w/2,cy=i.y+i.h/2,r=3.2;
+  bx(iw,ih,.5,mSky,cx,cy,.3,grp);
+  bx(i.w,f,7,mAlu,cx,i.y+i.h-f/2,3.5,grp);bx(i.w,f,7,mAlu,cx,i.y+f/2,3.5,grp);bx(f,ih,7,mAlu,i.x+f/2,cy,3.5,grp);bx(f,ih,7,mAlu,i.x+i.w-f/2,cy,3.5,grp);
+  bx(iw,1,6,mAlu,cx,i.y+f+.5,3.5,grp);
+  for(let j=0;j<n;j++){const a=i.x+f+j*sw-(j?2.5:0),b=i.x+f+(j+1)*sw+(j<n-1?2.5:0),w=b-a,sx=(a+b)/2,z=j%2?5:2.6,g2=new T3.Group();g2.position.set(sx,cy,z);grp.add(g2);
+   bx(w,r,2,mAlu,0,ih/2-r/2,0,g2);bx(w,r,2,mAlu,0,-ih/2+r/2,0,g2);bx(r,ih,2,mAlu,-w/2+r/2,0,0,g2);bx(r,ih,2,mAlu,w/2-r/2,0,0,g2);
+   bx(w-2*r,ih-2*r,.4,mWin,0,0,0,g2);
+   const hx=j%2?-w/2+.8:w/2-.8;bx(1.2,12,2,mHand,hx,0,1.6,g2)}
+  bx(i.w+8,3.5,9,mSill,cx,i.y-1.75,4.5,grp)};
  const pts=[];G.forEach((g,k)=>{const len=p.walls[k].len;pts.push(pt(g,0,0),pt(g,len,0),pt(g,0,d.baseD),pt(g,len,d.baseD))});
  const xs=pts.map(q=>q[0]),zs=pts.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs),200);
  bx(span+300,1,span+300,M(0xd6cfc4),cx,-.5,cz);
@@ -855,7 +878,7 @@ function build3D(resetCam){
   const len=p.walls[k].len,grp=new T3.Group();grp.position.set(g.O[0],0,g.O[1]);grp.rotation.y=Math.atan2(-g.u[1],g.u[0]);root.add(grp);
   const isl=p.shape==='P'&&k===1;
   if(!isl)bx(len,Hc,4,mWall,len/2,Hc/2,-2,grp);
-  p.items.filter(i=>i.wall===k).forEach(i=>{if(i.k==='window'&&!isl)bx(i.w,i.h,1,mWin,i.x+i.w/2,i.y+i.h/2,.6,grp);if(i.k==='door'&&!isl)bx(i.w,i.h,1,M(0x8b6a4c),i.x+i.w/2,i.h/2,.6,grp);
+  p.items.filter(i=>i.wall===k).forEach(i=>{if(i.k==='window'&&!isl)win3D(i,grp);if(i.k==='door'&&!isl)bx(i.w,i.h,1,M(0x8b6a4c),i.x+i.w/2,i.h/2,.6,grp);
    if(i.k==='sink')bx(i.w-10,1,d.baseD-20,M(0x9fb2bf),i.x+i.w/2,d.feet+d.baseH+d.wt+.3,d.baseD/2,grp);
    if(i.k==='cooker')bx(i.w-4,1,d.baseD-12,mDark,i.x+i.w/2,d.feet+d.baseH+d.wt+.3,d.baseD/2,grp);
    if(i.k==='fridge'&&!lay[k].B.some(o=>TY[o.c.t].fridge&&o.x<i.x+i.w&&o.x+o.w>i.x))bx(i.w-2,185,62,M(0xd9dcdf),i.x+i.w/2,92.5,32,grp)});
