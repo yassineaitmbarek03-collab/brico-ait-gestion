@@ -434,12 +434,13 @@ function alignWall(p){
  p.cabs=p.cabs.filter(c=>c.row!=='wall').concat(out);
  if(p.casq&&p.casq.on&&p.casq.type==='boxes')genCasq(p);
 }
-function genCasq(p){
+function genCasq(p,by){
+ if(by)p.casq.by=by;by=p.casq.by||'wall';
  p.cabs=p.cabs.filter(c=>c.row!=='casq');p.casq.gen=true;const lay=layout(p),id=()=>Math.random().toString(36).slice(2,9);
  lay.forEach(L=>{if(p.shape==='P'&&L.k===1)return;
-  const segs=[...L.W.map(o=>({x:o.x,w:o.w,t:TY[o.c.t]})),...L.B.filter(o=>TY[o.c.t].row==='t').map(o=>({x:o.x,w:o.w,t:TY[o.c.t]}))].sort((a,b)=>a.x-b.x);
+  const segs=by==='base'?L.B.map(o=>{const t=TY[o.c.t];return {x:o.x,w:o.w,t:t.gap&&!t.fill?{}:t}}):[...L.W.map(o=>({x:o.x,w:o.w,t:TY[o.c.t]})),...L.B.filter(o=>TY[o.c.t].row==='t').map(o=>({x:o.x,w:o.w,t:TY[o.c.t]}))].sort((a,b)=>a.x-b.x);
   let cur=L.offC;
-  segs.forEach(g=>{const s0=Math.max(g.x,cur),w=r1(g.x+g.w-s0);if(w<=0)return;if(s0>cur+.5)p.cabs.push({id:id(),wall:L.k,row:'casq',t:'c_gap',w:r1(s0-cur)});
+  segs.forEach(g=>{const s0=Math.max(g.x,cur),w=r1(g.x+g.w-s0);if(w<=0)return;if(s0>cur+.5)p.cabs.push({id:id(),wall:L.k,row:'casq',t:by==='base'?'c_panel':'c_gap',w:r1(s0-cur)});
    const t=g.t.gap?'c_gap':g.t.corner?'c_panel':w<25?'c_panel':'c_lift';p.cabs.push({id:id(),wall:L.k,row:'casq',t,w});cur=s0+w})});
 }
 
@@ -712,7 +713,9 @@ function s2(){
  </div><div>
   <div class="tabs"><button class="tab ${row==='base'?'on':''}" data-act="row:base">الصنادق التحتانية</button><button class="tab ${row==='wall'?'on':''}" data-act="row:wall">الصنادق الفوقانية</button>${p.casq.on&&p.casq.type==='boxes'?`<button class="tab ${row==='casq'?'on':''}" data-act="row:casq">الكاسكيطة</button>`:''}</div>
   ${row==='wall'?`<div class="row" style="margin-bottom:6px"><button class="btn s" data-act="alignW">قاد الفوقانيين مع التحتانيين</button><span class="note">نفس العروض ديال التحت، فراغ فوق الشرجم، كاسية فوق البوتاغاز.</span></div>`:''}
-  ${row==='casq'?`<div class="row" style="margin-bottom:6px"><button class="btn s" data-act="genCasq">عاود التقسيم الأوتوماتيك</button><span class="note">العلو: ${(+p.ceiling||260)-(p.dims.wallY+p.dims.wallH)} سم · العمق: ${p.casq.depth==='base'?p.dims.baseD:p.dims.wallD} سم</span></div>`:''}
+  ${row==='casq'?`<div class="row" style="margin-bottom:6px"><button class="btn s ${p.casq.by!=='base'?'k':''}" data-act="genCasq:wall">قاد مع الفوقانيين</button><button class="btn s ${p.casq.by==='base'?'k':''}" data-act="genCasq:base">قاد مع التحتانيين</button>
+   <label class="dmf" style="flex:0 1 220px"><span>خارجة بحال</span><select data-k="casq.depth"><option value="wall" ${p.casq.depth!=='base'?'selected':''}>الفوقانيين (${p.dims.wallD} سم)</option><option value="base" ${p.casq.depth==='base'?'selected':''}>التحتانيين (${p.dims.baseD} سم)</option></select></label>
+   <span class="note">العلو: ${(+p.ceiling||260)-(p.dims.wallY+p.dims.wallH)} سم. من بعد تقدر تبدل العرض والعلو والعمق ديال كل صندوق.</span></div>`:''}
   <div class="free ${free<0?'bad':free===0?'zero':'ok'}"><span>${free<0?`فايت الطول بـ ${-free} سم`:free===0?'الحيط عامر بالضبط ✓':`باقي ${free} سم فارغين`}</span>
    ${free>0&&free<=15?`<button class="btn s" data-act="fill">عمّر بـ Fileur ${free} سم</button>`:''}${free>15?`<button class="btn s" data-act="fill">زيد «فراغ» ${free} سم</button>`:''}</div>
   ${(row==='base'?L.offB:row==='casq'?L.offC:L.offW)?`<p class="note">أول ${row==='base'?L.offB:row==='casq'?L.offC:L.offW} سم مشغولين بالقنت ديال الحيط ${LET[UI.wall-1]}.</p>`:''}
@@ -1096,7 +1099,7 @@ function act(a,el){
   case 'mv':{const c=p.cabs.find(q=>q.id===x),same=p.cabs.filter(q=>q.wall===c.wall&&q.row===c.row),i=same.indexOf(c),j=i+(+y);if(j<0||j>=same.length)break;
    const a1=p.cabs.indexOf(c),a2=p.cabs.indexOf(same[j]);[p.cabs[a1],p.cabs[a2]]=[p.cabs[a2],p.cabs[a1]];save();render();break}
   case 'fill':{const L=layout(p)[UI.wall],free=UI.row==='base'?L.freeB:UI.row==='casq'?L.freeC:L.freeW;addCab(UI.row==='base'?(free<=15?'b_fill':'b_gap'):UI.row==='casq'?(free<=15?'c_panel':'c_gap'):(free<=15?'w_fill':'w_gap'));break}
-  case 'genCasq':genCasq(p);save();render();toast('الكاسكيطة تقسمات من جديد ✓');break;
+  case 'genCasq':genCasq(p,x||undefined);save();render();toast(x==='base'?'الكاسكيطة ولات مقادة مع التحتانيين ✓':'الكاسكيطة مقادة مع الفوقانيين ✓');break;
   case 'alignW':if(!p.cabs.some(c=>c.row==='wall')||confirm('غادي نمسحو الصنادق الفوقانية اللي كاينين ونعاودو نديروهم مقادين مع التحتانيين. نكملو؟')){alignWall(p);save();render();toast('الفوقانيين ولاو مقادين مع التحتانيين ✓')}break;
   case 'ch':{const e=debit(p).parts.find(z=>z.key===x);if(!e)break;p.chOv=p.chOv||{};p.chOv[x]=e.ch^(+y);save();render();break}
   case 'lv':p.lv=x;save();render();break;
