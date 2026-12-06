@@ -239,10 +239,11 @@ const TY={
  c_d2:{row:'c',ar:'جوج بيبان',fr:'Casquette 2 portes',ws:[60,70,80,90,100],def:80,f:'d2'},
  c_panel:{row:'c',ar:'مسدود (بلا باب)',fr:'Casquette fixe',ws:[10,20,30,40,60,80],def:40,f:'panel',noCarc:1,cpanel:1},
  c_open:{row:'c',ar:'نيش (مفتوح)',fr:'Casquette niche ouverte',ws:[30,40,60,80],def:40,f:'none',open:1,shelves:0},
+ c_cdead:{row:'c',ar:'قنت ميت (كوان)',fr:'Casquette angle aveugle',ws:[90,100,105,110],def:105,f:'dead',corner:'dead'},
  c_gap:{row:'c',ar:'فراغ',fr:'Espace libre',ws:[20,40,60,80,100],def:60,f:'none',noCarc:1,gap:1}
 };
 const PAL_B=[['الصنادق',['b_d1','b_d2','b_dr2','b_dr3','b_dr4','b_sink','b_oven','b_dw','b_bin','b_bottle']],['القنت',['b_cdead','b_cL','b_cdiag']],['Colonnes (من الأرض حتى الفوق)',['t_pantry','t_oven','t_fridge','t_pull']],['أخرى',['b_fill','b_gap']]];
-const PAL_C=[['صنادق الكاسكيطة',['c_lift','c_d1','c_d2','c_open','c_panel','c_gap']]];
+const PAL_C=[['صنادق الكاسكيطة',['c_lift','c_d1','c_d2','c_open','c_cdead','c_panel','c_gap']]];
 const PAL_W=[['الصنادق الفوقانية',['w_d1','w_d2','w_lift','w_hood']],['الزاج والنيش',['w_g1','w_g2','w_open']],['القنت',['w_cdead','w_cL','w_cdiag']],['أخرى',['w_fill','w_gap']]];
 const SHAPES={I:{ar:'خط واحد',n:1},L:{ar:'شكل L',n:2},U:{ar:'شكل U',n:3},P:{ar:'جزيرة / جوج خطوط',n:2}};
 const ITEMS={window:{ar:'شرجم',fr:'Fenêtre',def:{x:100,w:100,y:105,h:110}},door:{ar:'باب',fr:'Porte',def:{x:20,w:80,y:0,h:210}},
@@ -307,7 +308,7 @@ function sampleProject(){
    c(0,'wall','w_d1',50),c(0,'wall','w_gap',110),c(0,'wall','w_d2',80),c(0,'wall','w_lift',60),c(0,'wall','w_cL',70),
    c(1,'base','b_dr2',60),c(1,'base','b_oven',60),c(1,'base','b_dr3',60),c(1,'base','b_bottle',20),
    c(1,'wall','w_d2',80),c(1,'wall','w_hood',60),c(1,'wall','w_d2',80)],
-  casq:{on:true,type:'boxes',depth:'base',mat:'F',spots:false,deco:true},
+  casq:{on:true,type:'boxes',depth:'base',mat:'F',spots:false,deco:true,by:'auto'},
   lv:'mid',lvo:{},open:'handle',margin:20,showDetail:true,panels:true,tva:false,
   client:{name:'',tel:'',addr:''},lines:[{d:'Main d’œuvre : fabrication et pose',q:1,p:4500},{d:'Plan de travail',q:4.3,p:450},{d:'Transport',q:1,p:300}],
   col:{f:'#f3f1ec',c:'#f3f1ec',w:'#e9e7e2'},img:'',chOv:{}};
@@ -376,7 +377,8 @@ function layout(p){
   const tall=B.filter(o=>TY[o.c.t].row==='t');
   x=offW;const Wc=ws.map(c=>{let mv=true;while(mv){mv=false;for(const t of tall){if(x<t.x+t.w&&x+c.w>t.x){x=t.x+t.w;mv=true}}}const o={c,x,w:c.w};x+=c.w;return o});
   const endW=x,cq=p.casq||{},Hc=+p.ceiling||260,Dq=cq.depth==='base'?d.baseD:d.wallD;
-  const offC=hadPW?Math.max(offW,Dq+2):0;let Cc=[];
+  const pC=corner&&k>0?p.cabs.filter(c=>c.wall===k-1&&c.row==='casq').at(-1):null;
+  const offC=pC&&TY[pC.t].corner==='dead'?(pC.d||Dq)+2:hadPW?Math.max(offW,Dq+2):0;let Cc=[];
   if(cq.on&&cq.type==='boxes'&&!(p.shape==='P'&&k===1)){x=offC;Cc=cs.map(c=>{const tl=tall.find(t=>x<t.x+t.w-.5&&x+c.w>t.x+.5);c.y0=(tl?d.feet+d.tallH:d.wallY+d.wallH)+decoT(p);c.H=Math.max(5,Math.min(c.h||999,Hc-c.y0-1));c.D=c.d||Dq;const o={c,x,w:c.w};x+=c.w;return o})}else x=offC;
   const L=LET[k];let ib=0,iw=0,ic=0;
   B.forEach(o=>o.lbl=L+(++ib));Wc.forEach(o=>o.lbl=L+'H'+(++iw));Cc.forEach(o=>o.lbl=L+'K'+(++ic));
@@ -449,10 +451,20 @@ function alignWall(p){
  if(p.casq&&p.casq.on&&p.casq.type==='boxes')genCasq(p);
 }
 function genCasq(p,by){
- if(by)p.casq.by=by;by=p.casq.by||'wall';
+ if(by)p.casq.by=by;by=p.casq.by||'auto';
  p.cabs=p.cabs.filter(c=>c.row!=='casq');p.casq.gen=true;const lay=layout(p),id=()=>Math.random().toString(36).slice(2,9);
  lay.forEach(L=>{if(p.shape==='P'&&L.k===1)return;
   const segs=by==='base'?L.B.map(o=>{const t=TY[o.c.t];return {x:o.x,w:o.w,t:t.gap&&!t.fill?{}:t}}):[...L.W.map(o=>({x:o.x,w:o.w,t:TY[o.c.t]})),...L.B.filter(o=>TY[o.c.t].row==='t').map(o=>({x:o.x,w:o.w,t:TY[o.c.t]}))].sort((a,b)=>a.x-b.x);
+  if(by==='auto'){
+   // تقسيم أوتوماتيك: كيعمّر الطول كامل بصنادق متساويين (حتى 60 سم)، وفالكوان صندوق قنت ميت
+   const Dq=p.casq.depth==='base'?p.dims.baseD:p.dims.wallD,push=(t,w)=>p.cabs.push({id:id(),wall:L.k,row:'casq',t,w:r1(w)});
+   const pc=L.k>0&&isCornerShape(p)?p.cabs.filter(c=>c.wall===L.k-1&&c.row==='casq').at(-1):null;
+   const a=pc&&TY[pc.t].corner==='dead'?Dq+2:L.offC;let e=L.len;
+   const cw=isCornerShape(p)&&L.k<p.walls.length-1?Math.min(e-a,Dq+47):0;e-=cw;
+   const bp=[a,e];L.B.filter(o=>TY[o.c.t].row==='t').forEach(o=>[o.x,o.x+o.w].forEach(x=>{if(x>a+.5&&x<e-.5)bp.push(x)}));bp.sort((x,y)=>x-y);
+   for(let i=0;i<bp.length-1;i++){const w=r1(bp[i+1]-bp[i]);if(w<=.5)continue;if(w<25){push('c_panel',w);continue}
+    const n=Math.ceil(w/60),u=Math.floor(w/n);for(let j=0;j<n;j++)push('c_lift',j<n-1?u:w-u*(n-1))}
+   if(cw>0)push('c_cdead',cw);return}
   let cur=L.offC;
   segs.forEach(g=>{const s0=Math.max(g.x,cur),w=r1(g.x+g.w-s0);if(w<=0)return;if(s0>cur+.5)p.cabs.push({id:id(),wall:L.k,row:'casq',t:by==='base'?'c_panel':'c_gap',w:r1(s0-cur)});
    const t=g.t.gap?'c_gap':g.t.corner?'c_panel':w<25?'c_panel':'c_lift';p.cabs.push({id:id(),wall:L.k,row:'casq',t,w});cur=s0+w})});
@@ -730,7 +742,7 @@ function s2(){
  </div><div>
   <div class="tabs"><button class="tab ${row==='base'?'on':''}" data-act="row:base">الصنادق التحتانية</button><button class="tab ${row==='wall'?'on':''}" data-act="row:wall">الصنادق الفوقانية</button>${p.casq.on&&p.casq.type==='boxes'?`<button class="tab ${row==='casq'?'on':''}" data-act="row:casq">الكاسكيطة</button>`:''}</div>
   ${row==='wall'?`<div class="row" style="margin-bottom:6px"><button class="btn s" data-act="alignW">قاد الفوقانيين مع التحتانيين</button><span class="note">نفس العروض ديال التحت، فراغ فوق الشرجم، كاسية فوق البوتاغاز.</span></div>`:''}
-  ${row==='casq'?`<div class="row" style="margin-bottom:6px"><button class="btn s ${p.casq.by!=='base'?'k':''}" data-act="genCasq:wall">قاد مع الفوقانيين</button><button class="btn s ${p.casq.by==='base'?'k':''}" data-act="genCasq:base">قاد مع التحتانيين</button>
+  ${row==='casq'?`<div class="row" style="margin-bottom:6px"><button class="btn s ${(p.casq.by||'auto')==='auto'?'k':''}" data-act="genCasq:auto">أوتوماتيك (كتعمّر كلشي)</button><button class="btn s ${p.casq.by==='wall'?'k':''}" data-act="genCasq:wall">قاد مع الفوقانيين</button><button class="btn s ${p.casq.by==='base'?'k':''}" data-act="genCasq:base">قاد مع التحتانيين</button>
    <label class="dmf" style="flex:0 1 220px"><span>خارجة بحال</span><select data-k="casq.depth"><option value="wall" ${p.casq.depth!=='base'?'selected':''}>الفوقانيين (${p.dims.wallD} سم)</option><option value="base" ${p.casq.depth==='base'?'selected':''}>التحتانيين (${p.dims.baseD} سم)</option></select></label>
    <span class="note">العلو: ${(+p.ceiling||260)-(p.dims.wallY+p.dims.wallH)} سم. من بعد تقدر تبدل العرض والعلو والعمق ديال كل صندوق.</span></div>`:''}
   <div class="free ${free<0?'bad':free===0?'zero':'ok'}"><span>${free<0?`فايت الطول بـ ${-free} سم`:free===0?'الحيط عامر بالضبط ✓':`باقي ${free} سم فارغين`}</span>
@@ -1117,7 +1129,7 @@ function act(a,el){
   case 'mv':{const c=p.cabs.find(q=>q.id===x),same=p.cabs.filter(q=>q.wall===c.wall&&q.row===c.row),i=same.indexOf(c),j=i+(+y);if(j<0||j>=same.length)break;
    const a1=p.cabs.indexOf(c),a2=p.cabs.indexOf(same[j]);[p.cabs[a1],p.cabs[a2]]=[p.cabs[a2],p.cabs[a1]];save();render();break}
   case 'fill':{const L=layout(p)[UI.wall],free=UI.row==='base'?L.freeB:UI.row==='casq'?L.freeC:L.freeW;addCab(UI.row==='base'?(free<=15?'b_fill':'b_gap'):UI.row==='casq'?(free<=15?'c_panel':'c_gap'):(free<=15?'w_fill':'w_gap'));break}
-  case 'genCasq':genCasq(p,x||undefined);save();render();toast(x==='base'?'الكاسكيطة ولات مقادة مع التحتانيين ✓':'الكاسكيطة مقادة مع الفوقانيين ✓');break;
+  case 'genCasq':genCasq(p,x||undefined);save();render();toast(x==='base'?'الكاسكيطة ولات مقادة مع التحتانيين ✓':x==='wall'?'الكاسكيطة مقادة مع الفوقانيين ✓':'الكاسكيطة تقسمات أوتوماتيك ✓');break;
   case 'alignW':if(!p.cabs.some(c=>c.row==='wall')||confirm('غادي نمسحو الصنادق الفوقانية اللي كاينين ونعاودو نديروهم مقادين مع التحتانيين. نكملو؟')){alignWall(p);save();render();toast('الفوقانيين ولاو مقادين مع التحتانيين ✓')}break;
   case 'ch':{const e=debit(p).parts.find(z=>z.key===x);if(!e)break;p.chOv=p.chOv||{};p.chOv[x]=e.ch^(+y);save();render();break}
   case 'lv':p.lv=x;save();render();break;
