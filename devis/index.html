@@ -218,7 +218,8 @@ const TY={
  b_cdiag:{row:'b',ar:'قنت مايل',fr:'Bas angle pan coupé',ws:[90,100],def:90,f:'diag',corner:'diag',shelves:1},
  t_pantry:{row:'t',ar:'Colonne رفوف',fr:'Colonne garde-manger',ws:[40,45,50,60],def:60,f:'pantry',shelves:4},
  t_oven:{row:'t',ar:'Colonne الفرن',fr:'Colonne four + micro-ondes',ws:[60],def:60,f:'tOven',shelves:1},
- t_fridge:{row:'t',ar:'Colonne الثلاجة',fr:'Colonne frigo intégré',ws:[60],def:60,f:'tFridge',fridge:1,shelves:1},
+ t_fridge:{row:'t',ar:'Colonne الثلاجة (مدمجة)',fr:'Colonne frigo intégré',ws:[60,70,80,90,100,120],def:60,f:'tFridge',fridge:1,shelves:1},
+ t_fridgeN:{row:'t',ar:'نيش الثلاجة (ثلاجة عادية)',fr:'Niche frigo pose libre',ws:[60,65,70,75,80,90,100,110,120],def:70,f:'tFridgeN',fridgeN:1,noBack:1,shelves:0},
  t_pull:{row:'t',ar:'Colonne coulissante',fr:'Colonne coulissante',ws:[20,30,40,45],def:30,f:'pull',pantry:1},
  b_fill:{row:'b',ar:'Fileur',fr:'Fileur',ws:[3,5,8,10,15],def:5,f:'panel',noCarc:1,fill:1},
  b_gap:{row:'b',ar:'فراغ',fr:'Espace libre',ws:[45,60,70,90],def:60,f:'none',noCarc:1,gap:1},
@@ -242,12 +243,12 @@ const TY={
  c_cdead:{row:'c',ar:'قنت ميت (كوان)',fr:'Casquette angle aveugle',ws:[90,100,105,110],def:105,f:'dead',corner:'dead'},
  c_gap:{row:'c',ar:'فراغ',fr:'Espace libre',ws:[20,40,60,80,100],def:60,f:'none',noCarc:1,gap:1}
 };
-const PAL_B=[['الصنادق',['b_d1','b_d2','b_dr2','b_dr3','b_dr4','b_sink','b_oven','b_dw','b_bin','b_bottle']],['القنت',['b_cdead','b_cL','b_cdiag']],['Colonnes (من الأرض حتى الفوق)',['t_pantry','t_oven','t_fridge','t_pull']],['أخرى',['b_fill','b_gap']]];
+const PAL_B=[['الصنادق',['b_d1','b_d2','b_dr2','b_dr3','b_dr4','b_sink','b_oven','b_dw','b_bin','b_bottle']],['القنت',['b_cdead','b_cL','b_cdiag']],['Colonnes (من الأرض حتى الفوق)',['t_pantry','t_oven','t_fridge','t_fridgeN','t_pull']],['أخرى',['b_fill','b_gap']]];
 const PAL_C=[['صنادق الكاسكيطة',['c_lift','c_d1','c_d2','c_open','c_cdead','c_panel','c_gap']]];
 const PAL_W=[['الصنادق الفوقانية',['w_d1','w_d2','w_lift','w_hood']],['الزاج والنيش',['w_g1','w_g2','w_open']],['القنت',['w_cdead','w_cL','w_cdiag']],['أخرى',['w_fill','w_gap']]];
 const SHAPES={I:{ar:'خط واحد',n:1},L:{ar:'شكل L',n:2},U:{ar:'شكل U',n:3},P:{ar:'جزيرة / جوج خطوط',n:2}};
 const ITEMS={window:{ar:'شرجم',fr:'Fenêtre',def:{x:100,w:100,y:105,h:110}},door:{ar:'باب',fr:'Porte',def:{x:20,w:80,y:0,h:210}},
- sink:{ar:'الماجل (الما)',fr:'Évier',def:{x:100,w:80}},cooker:{ar:'البوتاغاز / الفرن',fr:'Plaque',def:{x:200,w:60}},fridge:{ar:'الثلاجة',fr:'Frigo',def:{x:0,w:70}}};
+ sink:{ar:'الماجل (الما)',fr:'Évier',def:{x:100,w:80}},cooker:{ar:'البوتاغاز / الفرن',fr:'Plaque',def:{x:200,w:60}},fridge:{ar:'الثلاجة',fr:'Frigo',def:{x:0,w:70,h:185}}};
 
 /* ================= CATALOGUE (أثمنة تجريبية) ================= */
 const CATS={hinge:'مفاصل',hingeC:'مفاصل القنت',slide:'سلايس التيروارات',handle:'مقابض',gola:'Profil Gola',lift:'سيستيم الباب اللي كيطلع',
@@ -303,7 +304,7 @@ function sampleProject(){
  return {id:'p'+Date.now(),name:'Cuisine L — exemple',date:today(),no:1,shape:'L',ceiling:260,aisle:120,
   walls:[{len:430},{len:290}],
   dims:{feet:10,baseH:72,baseD:58,wt:4,wallH:72,wallD:35,wallY:145,tallH:214,hoodH:36},
-  items:[{k:'window',wall:0,x:115,w:100,y:105,h:110},{k:'sink',wall:0,x:125,w:70},{k:'cooker',wall:1,x:150,w:60},{k:'fridge',wall:0,x:0,w:60}],
+  items:[{k:'window',wall:0,x:115,w:100,y:105,h:110},{k:'sink',wall:0,x:125,w:70},{k:'cooker',wall:1,x:150,w:60},{k:'fridge',wall:0,x:0,w:60,h:185}],
   cabs:[c(0,'base','t_fridge',60),c(0,'base','b_dr3',60),c(0,'base','b_sink',80),c(0,'base','b_dw',60),c(0,'base','b_d2',80),c(0,'base','b_cL',90),
    c(0,'wall','w_d1',50),c(0,'wall','w_gap',110),c(0,'wall','w_d2',80),c(0,'wall','w_lift',60),c(0,'wall','w_cL',70),
    c(1,'base','b_dr2',60),c(1,'base','b_oven',60),c(1,'base','b_dr3',60),c(1,'base','b_bottle',20),
@@ -349,7 +350,8 @@ function facades(c,d){
   case 'diag':f.push({k:'door',x:0,w:W-bx.D,y:0,h:H,hg:'L',diag:1});break;
   case 'pantry':door(0,W,0,d.baseH,'R');door(0,W,d.baseH,H-d.baseH,'R');break;
   case 'tOven':f.push({k:'drawer',x:0,w:W,y:0,h:30},{k:'drawer',x:0,w:W,y:30,h:30},{k:'niche',x:0,w:W,y:60,h:60,lb:'Four'},{k:'niche',x:0,w:W,y:120,h:38,lb:'Micro-ondes'});door(0,W,158,H-158,'R');break;
-  case 'tFridge':{const a=Math.round(H*.42);door(0,W,0,a,'R');door(0,W,a,H-a,'R');break}
+  case 'tFridge':{const a=Math.round(H*.42);if(W>75){door(0,W/2,0,a,'L');door(W/2,W/2,0,a,'R');door(0,W/2,a,H-a,'L');door(W/2,W/2,a,H-a,'R')}else{door(0,W,0,a,'R');door(0,W,a,H-a,'R')}break}
+  case 'tFridgeN':{const fh=Math.min(H-20,c.fh||190);f.push({k:'niche',x:0,w:W,y:0,h:fh,lb:'Frigo'});f.push({k:'lift',x:0,w:W,y:fh,h:H-fh});break}
  }
  if(t.glass)f.forEach(q=>{if(q.k==='door')q.glass=1});
  return {bx,f};
@@ -373,7 +375,7 @@ function layout(p){
    offB=prevB&&TY[prevB.t].corner&&TY[prevB.t].corner!=='dead'?prevB.w:(prevB?d.baseD:0);
    offW=prevW&&TY[prevW.t].corner&&TY[prevW.t].corner!=='dead'?prevW.w:(prevW?d.wallD:0);
    hadPW=!!prevW;if(prevB&&!TY[prevB.t].corner)prevB=null;if(prevW&&!TY[prevW.t].corner)prevW=null}
-  let x=offB;const B=bs.map(c=>{const o={c,x,w:c.w};x+=c.w;return o});const endB=x;
+  let x=offB;const B=bs.map(c=>{const o={c,x,w:c.w};if(TY[c.t].fridgeN){const it=p.items.find(i=>i.k==='fridge'&&i.wall===k&&i.x<x+c.w&&i.x+i.w>x);c.fh=((it&&it.h)||185)+5}x+=c.w;return o});const endB=x;
   const tall=B.filter(o=>TY[o.c.t].row==='t');
   x=offW;const Wc=ws.map(c=>{let mv=true;while(mv){mv=false;for(const t of tall){if(x<t.x+t.w&&x+c.w>t.x){x=t.x+t.w;mv=true}}}const o={c,x,w:c.w};x+=c.w;return o});
   const endW=x,cq=p.casq||{},Hc=+p.ceiling||260,Dq=cq.depth==='base'?d.baseD:d.wallD;
@@ -631,7 +633,7 @@ function elevSVG(p,k,lay,sel){
  p.items.filter(i=>i.wall===k).forEach(i=>{const I=ITEMS[i.k];
   if(i.k==='window'){s+=winSVG(i,Y)+`<text x="${i.x+i.w/2}" y="${Y(i.y+i.h)-fs*.35}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
   else if(i.k==='door'){s+=`<rect x="${i.x}" y="${Y(i.h)}" width="${i.w}" height="${i.h}" class="e-door"/><text x="${i.x+i.w/2}" y="${Y(i.h/2)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
-  else if(i.k==='fridge'){s+=`<rect x="${i.x}" y="${Y(185)}" width="${i.w}" height="185" fill="none" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width=".8"/><text x="${i.x+i.w/2}" y="${Y(195)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
+  else if(i.k==='fridge'){const fh=i.h||185;s+=`<rect x="${i.x}" y="${Y(fh)}" width="${i.w}" height="${fh}" fill="none" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width=".8"/><text x="${i.x+i.w/2}" y="${Y((i.h||185)+10)}" text-anchor="middle" font-size="${fs*.8}" class="e-tm">${I.ar}</text>`}
  });
  if(L.prevB&&TY[L.prevB.t].f==='cL'){const cw=L.prevB.w,bx=cabBox(L.prevB,d);s+=`<rect x="0" y="${Y(d.feet)}" width="${cw}" height="${d.feet}" class="e-pl"/><rect x="0" y="${Y(bx.y0+bx.H+d.wt)}" width="${cw}" height="${d.wt}" class="e-wt"/><rect x="0" y="${Y(bx.y0+bx.H)}" width="${cw}" height="${bx.H}" class="e-cab"/>`+frontLines(bx.D,bx.y0,cw-bx.D,bx.H,{k:'door',hg:'R'},g,Y)}
  else if(L.prevB&&L.offB){const bx=cabBox(L.prevB,d);s+=`<rect x="0" y="${Y(bx.y0+bx.H)}" width="${L.offB}" height="${bx.H}" class="e-bl"/>`}
@@ -721,7 +723,7 @@ function s1(){
   ${p.items.length?p.items.map((i,ix)=>`<div class="it"><span class="tg">${ITEMS[i.k].ar}</span>
    <label class="fld"><span>الحيط</span><select data-k="items.${ix}.wall" data-n="1">${p.walls.map((w,k)=>`<option value="${k}" ${i.wall===k?'selected':''}>${LET[k]}</option>`).join('')}</select></label>
    ${num(`items.${ix}.x`,i.x,'البعد من القنت','سم')}${num(`items.${ix}.w`,i.w,'العرض','سم')}
-   ${i.k==='window'||i.k==='door'?num(`items.${ix}.y`,i.y,'العلو من الأرض','سم')+num(`items.${ix}.h`,i.h,'الطول','سم'):''}
+   ${i.k==='window'||i.k==='door'?num(`items.${ix}.y`,i.y,'العلو من الأرض','سم')+num(`items.${ix}.h`,i.h,'الطول','سم'):''}${i.k==='fridge'?num(`items.${ix}.h`,i.h||185,'العلو','سم'):''}
    <button class="btn s" data-act="delItem:${ix}" aria-label="مسح">✕</button></div>`).join(''):'<p class="note">ما زال ما زدتي والو. زيد الشرجم والماجل باش التطبيق ينبهك إلا شي صندوق جا فبلاصة غالطة.</p>'}
   <p class="note">«البعد من القنت» كيتحسب من القنت اللي على اليسار ملي كتكون واقف قدام الحيط.</p></div>
  </div></div>`;
@@ -945,7 +947,7 @@ function build3D(resetCam){
   p.items.filter(i=>i.wall===k).forEach(i=>{if(i.k==='window'&&!isl)win3D(i,grp);if(i.k==='door'&&!isl)bx(i.w,i.h,1,M(0x8b6a4c),i.x+i.w/2,i.h/2,.6,grp);
    if(i.k==='sink')bx(i.w-10,1,d.baseD-20,M(0x9fb2bf),i.x+i.w/2,d.feet+d.baseH+d.wt+.3,d.baseD/2,grp);
    if(i.k==='cooker')bx(i.w-4,1,d.baseD-12,mDark,i.x+i.w/2,d.feet+d.baseH+d.wt+.3,d.baseD/2,grp);
-   if(i.k==='fridge'&&!lay[k].B.some(o=>TY[o.c.t].fridge&&o.x<i.x+i.w&&o.x+o.w>i.x))bx(i.w-2,185,62,M(0xd9dcdf),i.x+i.w/2,92.5,32,grp)});
+   if(i.k==='fridge'&&!lay[k].B.some(o=>TY[o.c.t].fridge&&o.x<i.x+i.w&&o.x+o.w>i.x)){const fh=i.h||185,fr=M(0xd9dcdf);bx(i.w-2,fh,62,fr,i.x+i.w/2,fh/2,32,grp);if(i.w>75){bx(.6,fh-4,1,mHand,i.x+i.w/2,fh/2,63.2,grp);bx(1.2,40,2,mHand,i.x+i.w/2-3,fh*.6,64,grp);bx(1.2,40,2,mHand,i.x+i.w/2+3,fh*.6,64,grp)}else{bx(i.w-4,.6,1,mHand,i.x+i.w/2,fh*.62,63.2,grp);bx(1.2,30,2,mHand,i.x+i.w-8,fh*.75,64,grp)}}});
   const L=lay[k];
   if(L.prevB){const pc=L.prevB,pb=cabBox(pc,d);bx(L.offB,d.wt,d.baseD+3,mW,L.offB/2,pb.y0+pb.H+d.wt/2,(d.baseD+3)/2,grp);bx(L.offB,d.feet-1,1.6,mPl,L.offB/2,d.feet/2,d.baseD-6,grp);bx(L.offB,pb.H,d.baseD,mC,L.offB/2,pb.y0+pb.H/2,d.baseD/2,grp);
    if(TY[pc.t].f==='cL')door3(grp,{k:'door',x:d.baseD,w:pc.w-d.baseD,y:0,h:pb.H,hg:'R'},pb.y0,pb.D)}
@@ -965,7 +967,7 @@ function build3D(resetCam){
  });
  function door3(par,q,y0,D,gola){
   const T=1.8,gg=S.gap/10,fw=q.w-gg,fh=q.h-gg,cx=q.x+q.w/2,cy=y0+q.y+q.h/2,z=D+T/2;
-  if(q.k==='niche'){bx(fw,fh,1,mDark,cx,cy,D-.5,par);return}
+  if(q.k==='niche'){bx(fw,fh,1,q.lb==='Frigo'?mC:mDark,cx,cy,D-.5,par);return}
   const mat=q.k==='blind'||q.k==='panel'?mF:mF;
   const handle=(grp,hx,hy,vert)=>{if(gola)return;bx(vert?1.2:Math.min(16,fw*.5),vert?Math.min(16,fh*.5):1.2,1.6,mHand,hx,hy,T/2+.8,grp)};
   if(q.k==='door'){const pv=new T3.Group(),hx=q.hg==='L'?q.x+gg/2:q.x+q.w-gg/2;pv.position.set(hx,cy,z);par.add(pv);const s=q.hg==='L'?1:-1;
