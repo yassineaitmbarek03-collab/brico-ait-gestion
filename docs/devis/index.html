@@ -147,7 +147,22 @@ details>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 .e-t{fill:var(--ink);font-family:Cairo,sans-serif;font-weight:700}
 .e-tm{fill:var(--mute);font-family:Cairo,sans-serif;font-weight:600}
 .e-dim{stroke:var(--acc);stroke-width:.6}
-@media print{body *{visibility:hidden}#paper,#paper *{visibility:visible}#paper{position:absolute;left:0;top:0;box-shadow:none;max-width:none;width:100%}}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .paper{box-shadow:none;max-width:none;width:100%;padding:0;border-radius:0}.dossier .pg{border:0!important;margin:0!important;padding:0!important;break-after:page}.dossier .pg:last-child{break-after:auto}@page{margin:12mm}}
+.dossier .pg{padding-bottom:22px;margin-bottom:22px;border-bottom:2px dashed #ddd}
+.dossier .cover{text-align:center}.dossier .cover h1{font-size:30px;margin:6px 0;color:#16191c}
+.dossier .hero{width:100%;border-radius:8px;margin:12px 0;border:1px solid #eee}
+.dossier .vw{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.dossier .vw img{width:100%;border-radius:6px;border:1px solid #eee}
+.dossier h3{color:#16191c;font-size:17px;margin:4px 0 10px;border-bottom:2px solid #e8590c;padding-bottom:4px}
+.acc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.acc>div{border:1px solid #e5e5e5;border-radius:8px;padding:8px;break-inside:avoid;font-size:12px}
+.acc b{display:block;font-size:12.5px;margin-top:6px}
+.ph2{width:100%;aspect-ratio:1;background:#f4f2ee;border-radius:6px;display:grid;place-items:center;color:#999;font-weight:700;font-size:12px;overflow:hidden;text-align:center;padding:6px}
+.ph2 img{width:100%;height:100%;object-fit:contain}
+.cmp td{vertical-align:top;width:31%}.cmp td:first-child{width:7%;font-weight:700}.cmp .ph2{width:64px;height:64px;aspect-ratio:auto;margin-bottom:4px}.cmp td.on{background:#fff4ec}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.shots div{position:relative}.shots img{width:100%;border-radius:8px;display:block}
+.shots button{position:absolute;top:4px;inset-inline-end:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff}
+@media(max-width:600px){.acc{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -157,13 +172,14 @@ details>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
  <div class="sp"></div>
  <button class="hb" data-act="projects">المشاريع</button>
  <button class="hb" data-act="settings">الإعدادات</button>
- <button class="hb" data-act="catalog">الكتالوج</button>
+ <button class="hb" data-act="shop" id="shopBtn">BRICO AIT</button>
 </header>
 <nav class="steps" id="steps"></nav>
 <main id="main"><p class="sub">كيتحمّل التطبيق…</p></main>
 <div class="foot"><button class="btn" data-act="prev">→ اللي قبل</button><button class="btn p" data-act="next">اللي من بعد ←</button></div>
 <div class="ov" id="ov"><div class="mod" id="mod"></div></div>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 <script>
 {
 /* ================= CONFIG ================= */
@@ -262,7 +278,7 @@ function defCatalog(){
  return out;
 }
 function defSettings(){return {kerf:4,trim:10,sheetC:{w:2800,h:2070},sheetF:{w:2800,h:2070},sheetB:{w:2440,h:1220},assembly:'between',top:'rails',railW:100,gap:3,backT:3,grain:false,
- pC:480,pF:650,pB:110,pCh:4,shopTel:''}}
+ pC:480,pF:650,pB:110,pCh:4,shopTel:'',fee3d:300}}
 function sampleProject(){
  const c=(wall,row,t,w)=>({id:Math.random().toString(36).slice(2,9),wall,row,t,w});
  return {id:'p'+Date.now(),name:'Cuisine L — exemple',date:today(),no:1,shape:'L',ceiling:260,aisle:120,
@@ -556,7 +572,7 @@ function modal(html){$('#mod').innerHTML=`<button class="x" data-act="close" ari
 function closeModal(){$('#ov').classList.remove('on')}
 function getRoot(k){if(k.startsWith('S.'))return [DB.settings,k.slice(2)];if(k.startsWith('U.'))return [DB.user,k.slice(2)];return [P(),k]}
 function setK(k,v){const [o,path]=getRoot(k);const ps=path.split('.');let x=o;for(let i=0;i<ps.length-1;i++)x=x[ps[i]];x[ps.at(-1)]=v}
-const STEPS=['العبار','الصنادق','الديبيتاج','الإكسسوارات','الـ Devis','3D'];
+const STEPS=()=>DB.shop?['العبار','الصنادق','الديبيتاج','الإكسسوارات','الـ Devis','3D','الدوسي']:['العبار','الصنادق','الديبيتاج','الإكسسوارات','الـ Devis','دوسي 3D'];
 
 /* ================= STEP 1 ================= */
 function s1(){
@@ -699,10 +715,11 @@ function s5(){
   <a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${p.client.tel?'212'+String(p.client.tel).replace(/\D/g,'').replace(/^0/,''):''}?text=${encodeURIComponent(devisText(p,v))}">صيفط للكليان فالواتساب</a></div>
   <div class="card" style="margin-top:12px;border-color:var(--acc);background:var(--acc2)"><h3 style="margin-top:0">كوماندي الإكسسوارات من BRICO AIT</h3>
   <p class="note" style="color:var(--ink)">كتصيفط اللائحة لـ BRICO AIT بالثمن ديال الحانوت (بلا المارج ديالك): <b>${fmt(sum(accLines(p,v.q).map(x=>x.tot)))}</b></p>
+  <label class="fld" style="margin-bottom:8px"><span>الدوسي 3D ديال هاد الكوزينة</span><select data-k="paid3d" data-b="1"><option value="0" ${!p.paid3d?'selected':''}>ما خديتوش</option><option value="1" ${p.paid3d?'selected':''}>خلصتو (${fmt0(DB.settings.fee3d)} كيتنقصو من الكوماند)</option></select></label>
   <a class="btn p" style="display:inline-grid;place-items:center;text-decoration:none;width:100%" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.SHOP_WA}?text=${encodeURIComponent(orderText(p,v))}">كوماندي فالواتساب</a>
   <p class="note">الرقم: ${CONFIG.SHOP_TEL}</p></div>
   <p class="note" id="prnote"></p>
- </div><div>${paperHTML(p,v,U)}</div></div>`;
+ </div><div>${paperHTML(p,v,p.artisan||U)}</div></div>`;
 }
 function paperHTML(p,v,U){
  const m=1+(+p.margin||0)/100,lvName=Object.keys(p.lvo).length?'Sélection personnalisée':LV[p.lv];
@@ -713,7 +730,7 @@ function paperHTML(p,v,U){
  <div style="text-align:right"><h2>DEVIS</h2><div>N° ${esc(devisNo(p))}</div><div>Date : ${frDate(p.date||today())}</div></div></div>
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>Client :</b> ${esc(p.client.name||'—')}<br>${p.client.tel?'Tél. '+esc(p.client.tel)+'<br>':''}${esc(p.client.addr||'')}</div>
  <div><b>Objet :</b> Cuisine ${p.shape==='I'?'linéaire':p.shape==='P'?'avec îlot':'en '+p.shape} — ${p.walls.map((w,k)=>LET[k]+' '+w.len+' cm').join(', ')}</div></div>
- ${p.img?`<img class="p3" src="${p.img}" alt="Vue 3D de la cuisine">`:''}
+ ${mainShot(p)?`<img class="p3" src="${mainShot(p)}" alt="Vue 3D de la cuisine">`:''}
  <table style="margin-top:12px"><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r1(r[1])} ${esc(r[2]||'')}</td><td class="n">${fmt(r[3])}</td><td class="n">${fmt(r[4])}</td></tr>`).join('')}</tbody></table>
  <table class="tot"><tr><td>Total HT</td><td class="n"><b>${fmt(ht)}</b></td></tr>${v.tva?`<tr><td>TVA 20 %</td><td class="n">${fmt(tv)}</td></tr><tr><td><b>Total TTC</b></td><td class="n"><b>${fmt(ht+tv)}</b></td></tr>`:''}</table>
@@ -728,9 +745,10 @@ function devisText(p,v){const U=DB.user||{};let t=`DEVIS ${devisNo(p)} — ${U.s
  if(p.showDetail)v.accSel.forEach(x=>t+=`${x.it.name} : ${x.q} ${x.it.unit} = ${fmt(x.tt)}\n`);else t+=`Accessoires : ${fmt(v.acc.sel)}\n`;
  const ht=v.other+v.acc.sel;t+=`\nTOTAL ${v.tva?'TTC':'HT'} : ${fmt(v.ttc(ht))}\n\nOptions :\n`;['eco','mid','high'].forEach(l=>t+=`- ${LV[l]} : ${fmt0(v.ttc(v.other+v.acc[l]))}\n`);
  return t+`\nAccessoires : ${CONFIG.SHOP} — ${CONFIG.SHOP_ADDR}`}
-function orderText(p,v){const U=DB.user||{};let t=`COMMANDE ${CONFIG.SHOP}\nArtisan : ${U.name||''}${U.shop?' ('+U.shop+')':''} — ${U.tel||''}\nDevis : ${devisNo(p)} — ${p.name}\n\n`;
+function orderText(p,v){const U=p.artisan||DB.user||{};let t=`COMMANDE ${CONFIG.SHOP}\nArtisan : ${U.name||''}${U.shop?' ('+U.shop+')':''} — ${U.tel||''}\nDevis : ${devisNo(p)} — ${p.name}\n\n`;
  const L=accLines(p,v.q);L.forEach(x=>t+=`• ${x.it.name}${x.it.ref?' ['+x.it.ref+']':''} : ${x.q} ${x.it.unit} x ${fmt(+x.it.price||0)} = ${fmt(x.tot)}\n`);
- return t+`\nTOTAL : ${fmt(sum(L.map(x=>x.tot)))}`}
+ const tt=sum(L.map(x=>x.tot)),fee=p.paid3d?(+DB.settings.fee3d||0):0;t+=`\nTOTAL : ${fmt(tt)}`;
+ if(fee)t+=`\nDossier 3D payé : -${fmt(fee)} à déduire\nNET À PAYER : ${fmt(Math.max(0,tt-fee))}`;return t}
 
 /* ================= STEP 6 : 3D ================= */
 const COLS={f:['#f3f1ec','#3b3f44','#b98a5a','#6b4a32','#8a9a7b','#2a3a52','#d8c7ad','#9b2c2c'],c:['#f3f1ec','#cfcfcf','#b98a5a','#3b3f44'],w:['#e9e7e2','#222222','#a77b4f','#9a9690','#f5f5f5']};
@@ -738,9 +756,9 @@ function s6(){
  const p=P();
  return `<h1>6. الكوزينة بالـ 3D</h1><p class="sub">دوّرها بالصبع، كبّر بجوج صوابع، بدل الألوان، وحل البيبان باش يبانو الإكسسوارات. التصويرة تقدر تزيدها فالـ Devis.</p>
  <div id="v3d"><div class="msg">كيتحمّل الـ 3D…</div></div>
- <div class="row" style="margin:10px 0"><button class="btn p" data-act="toggleOpen">حل / سد البيبان</button><button class="btn" data-act="resetCam">رجّع الكاميرا</button><button class="btn k" data-act="shot">خود تصويرة للـ Devis</button></div>
+ <div class="row" style="margin:10px 0"><button class="btn p" data-act="toggleOpen">حل / سد البيبان</button><button class="btn" data-act="resetCam">رجّع الكاميرا</button><button class="btn k" data-act="shot">خود تصويرة</button><button class="btn g" data-act="autoShots">4 تصاور أوتوماتيك</button></div>
  <div class="grid2"><div class="card">${[['f','لون الوجوه'],['c','لون الصندوق'],['w','لون plan de travail']].map(([k,lb])=>`<h3 style="margin-top:4px">${lb}</h3><div class="sw">${COLS[k].map(c=>`<button style="background:${c}" class="${p.col[k]===c?'on':''}" data-act="col:${k}:${c}" aria-label="${c}"></button>`).join('')}</div>`).join('')}</div>
- <div class="card"><h3 style="margin-top:0">التصويرة اللي فالـ Devis</h3>${p.img?`<img src="${p.img}" alt="" style="width:100%;border-radius:10px"><p class="note">باش تحفظها فالتيليفون: ضغط عليها مدة.</p><button class="btn s" data-act="noimg">حيّد التصويرة</button>`:'<p class="note">ما زال ما خديتي حتى تصويرة.</p>'}</div></div>`;
+ <div class="card"><h3 style="margin-top:0">التصاور ديال الدوسي (${(p.shots||[]).length}/6)</h3>${(p.shots||[]).length?`<div class="shots">${p.shots.map((s,i)=>`<div><img src="${s}" alt="زاوية ${i+1}"><button data-act="delShot:${i}" aria-label="مسح">✕</button></div>`).join('')}</div><p class="note">التصويرة الأولى كتخرج فالغلاف ديال الدوسي وفالـ Devis.</p>`:'<p class="note">ما زال ما خديتي حتى تصويرة. ضغط «4 تصاور أوتوماتيك».</p>'}</div></div>`;
 }
 let R3=null;
 function load3D(){const box=$('#v3d');if(!box)return;
@@ -817,13 +835,84 @@ function build3D(resetCam){
  if(resetCam)R3.orb={th:Math.PI/2+.6,ph:1.12,dist:Math.max(450,span*1.55),t:[cx,95,cz]};
 }
 
+/* ================= DOSSIER / SHOP ================= */
+const USE={hinge:'Portes des caissons',hingeC:'Portes d’angle',slide:'Tiroirs',handle:'Portes et tiroirs',gola:'Ouverture sans poignée',lift:'Portes relevantes',foot:'Pieds des meubles bas',plinth:'Habillage du bas',hanger:'Fixation des meubles hauts',cornerB:'Meuble d’angle',carousel:'Meuble d’angle',sink:'Meuble sous-évier',bin:'Tri des déchets',bottle:'Rangement bouteilles',pantry:'Colonne de rangement',fridgeKit:'Réfrigérateur intégré',dwKit:'Lave-vaisselle intégré',led:'Éclairage du plan de travail',ledDrv:'Alimentation LED',ledSw:'Commande de l’éclairage',junction:'Jonction du plan d’angle',joint:'Étanchéité du plan',endcap:'Finition du plan'};
+const SMALL=['confirmat','screwBox','plug','clip','shelfPin','rail'];
+const mainShot=p=>(p.shots&&p.shots[0])||p.img||'';
+function doPrint(sel){const el=$(sel);if(!el)return;const a=$('#printArea');a.innerHTML=el.outerHTML;try{window.print()}catch(e){}setTimeout(()=>{a.innerHTML=''},1500)}
+function grab(){R3.r.render(R3.sc,R3.cam);return R3.r.domElement.toDataURL('image/jpeg',.82)}
+function applyOpen(t){R3.openT=t;R3.open=t;R3.anims.forEach(a=>{if(a.rot)a.o.rotation[a.rot]=a.to*t;else a.o.position.z=a.z0+a.dz*t})}
+function autoShots(p){const o={...R3.orb,t:[...R3.orb.t]},op=R3.open;p.shots=p.shots||[];
+ const setCam=(th,ph,k)=>{R3.orb.th=o.th+th;R3.orb.ph=ph;R3.orb.dist=o.dist*k;const c=R3.cam,q=R3.orb;c.position.set(q.t[0]+q.dist*Math.sin(q.ph)*Math.cos(q.th),q.t[1]+q.dist*Math.cos(q.ph),q.t[2]+q.dist*Math.sin(q.ph)*Math.sin(q.th));c.lookAt(...q.t)};
+ [[0,1.12,1,0],[.75,1.2,.95,0],[-.75,1.2,.95,0],[0,1.05,.85,1]].forEach(([th,ph,k,op1])=>{if(p.shots.length>=6)return;applyOpen(op1);setCam(th,ph,k);p.shots.push(grab())});
+ R3.orb=o;applyOpen(op)}
+function shopPin(){modal(`<h1>وضعية BRICO AIT</h1><p class="sub">هاد الجزء غير للحانوت: الكتالوج، والـ 3D، والدوسي ديال الكليان.</p><form id="pin" class="row"><label class="fld"><span>الكود</span><input name="pin" type="password" inputmode="numeric" autocomplete="off"></label><button class="btn p">دخول</button></form>`);
+ $('#pin').addEventListener('submit',e=>{e.preventDefault();if(new FormData(e.target).get('pin')===CONFIG.ADMIN_PIN){DB.shop=true;save();shopModal();render()}else toast('الكود غالط')})}
+function shopModal(){modal(`<h1>BRICO AIT — الحانوت</h1><p class="sub">حل البلان اللي صيفط ليك الحرفي، صاوب الـ 3D فالخطوة 6، ومن بعد الدوسي فالخطوة 7.</p>
+ <div class="row"><label class="btn p" style="display:inline-grid;place-items:center">حل بلان ديال حرفي<input type="file" accept=".txt,.json,text/plain,application/json" data-import="1" hidden></label><button class="btn k" data-act="catalog">الكتالوج</button></div>
+ <div class="row" style="margin-top:10px">${num('S.fee3d',DB.settings.fee3d,'ثمن الدوسي 3D','DH')}</div>
+ <p class="note">الكود دابا 1234. بدلو قبل ما تعطي التطبيق للحرفيين.</p>
+ <button class="btn" data-act="shopOff" style="margin-top:8px">خروج من وضعية الحانوت</button>`)}
+function planFile(p){const q=JSON.parse(JSON.stringify(p));delete q.img;delete q.shots;
+ return JSON.stringify({type:'brico-plan',v:1,sentAt:new Date().toISOString(),artisan:DB.user,project:q})}
+async function sendPlan(p){
+ const U=DB.user||{},name=('plan-'+(U.name||'artisan')+'-'+(p.date||today())).replace(/[^\w\u0600-\u06FF-]+/g,'_')+'.brico.txt',
+  body=planFile(p),msg=`سلام BRICO AIT، صيفطت ليكم البلان ديال الكوزينة «${p.name}» باش تصاوبو ليا الدوسي 3D. ${U.name||''} ${U.tel||''}`;
+ try{const f=new File([body],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});toast('اختار الواتساب ديال BRICO AIT ✓');return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ modal(`<h1>صيفط البلان</h1><p class="sub">الملف «${esc(name)}» تحفظ فالتيليفون (Téléchargements). دابا حل الواتساب ديال BRICO AIT وزيد الملف بالمشبك 📎.</p>
+ <a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none;width:100%" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.SHOP_WA}?text=${encodeURIComponent(msg)}">حل الواتساب</a><p class="note">الرقم: ${CONFIG.SHOP_TEL}</p>`)}
+function importPlan(file){const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o.type!=='brico-plan'||!o.project||!Array.isArray(o.project.cabs))throw 0;
+ const np=Object.assign(sampleProject(),o.project);np.id='p'+Date.now();np.artisan=o.artisan||null;np.shots=[];np.no=DB.projects.length+1;DB.projects.unshift(np);DB.cur=0;UI.step=0;save();closeModal();render();
+ toast('البلان تحل: '+(o.artisan&&o.artisan.name||''))}catch(e){toast('هاد الملف ماشي بلان ديال BRICO AIT')}};rd.readAsText(file)}
+function s6a(){
+ const p=P(),fee=DB.settings.fee3d;
+ return `<h1>6. دوسي 3D للكليان</h1><p class="sub">BRICO AIT كيصاوب ليك دوسي فيه الكوزينة ديالك بالـ 3D والتصاور ديال جميع الإكسسوارات اللي ختاريتي، باش توريه للكليان قبل ما يقرر.</p>
+ <div class="grid2"><div class="card"><h3 style="margin-top:0">شنو كاين فالدوسي</h3>
+ <ul style="margin:0;padding-inline-start:20px;line-height:1.9"><li>الكوزينة بالـ 3D من 4 ديال الزوايا، ووحدة بالبيبان محلولين</li><li>التصويرة ديال كل إكسسوار، بالكمية وفين كيتركب</li><li>مقارنة إيكونومي / موين گام / هوت گام بالتصاور</li><li>باسمك نتا، وبلا الأثمنة ديال الحانوت</li></ul>
+ <h3>كيفاش</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>ضغط «صيفط البلان لـ BRICO AIT»</li><li>خلص ${fmt0(fee)}</li><li>كيوصلك الدوسي PDF فالواتساب</li></ol></div>
+ <div class="card" style="border-color:var(--acc);background:var(--acc2)"><div class="kp" style="margin-top:0"><div><span>ثمن الدوسي</span><b>${fmt0(fee)}</b><span>كيترجعو ليك</span></div></div>
+ <p style="margin:6px 0 12px;font-weight:700">إلا كوماندتي الإكسسوارات ديال هاد الكوزينة من BRICO AIT، كيتنقصو ليك ${fmt0(fee)} من الفاكتورة.</p>
+ <button class="btn p" style="width:100%" data-act="sendPlan">صيفط البلان لـ BRICO AIT</button>
+ <p class="note">المشروع: «${esc(p.name)}» · ${p.cabs.length} صندوق · ${LVA[p.lv]}</p></div></div>`;
+}
+function phImg(it,cat){return `<div class="ph2">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.name||CATS[cat])}</div>`}
+function s7(){
+ const p=P(),lay=layout(p),q=accQty(p,lay),L=accLines(p,q),A=p.artisan||DB.user||{},shots=p.shots||[];
+ const show=L.filter(x=>!SMALL.includes(x.cat)),small=L.filter(x=>SMALL.includes(x.cat));
+ const lvName=Object.keys(p.lvo).length?'Sélection personnalisée':LV[p.lv];
+ const ft=`<div class="ft"><span class="badge"><i></i>BRICO AIT</span><span>Accessoires : ${CONFIG.SHOP} — ${CONFIG.SHOP_ADDR} — Tél. ${CONFIG.SHOP_TEL}</span></div>`;
+ const pages=[];
+ pages.push(`<section class="pg cover"><div style="text-align:right;font-size:11.5px;color:#777">${frDate(today())}</div><div style="color:#e8590c;font-weight:800;letter-spacing:.04em">PROJET CUISINE</div><h1>${esc(p.client.name?'Cuisine de '+p.client.name:p.name)}</h1>
+ <div>Proposée par <b>${esc(A.shop||A.name||'')}</b>${A.tel?' · Tél. '+esc(A.tel):''}${A.city?' · '+esc(A.city):''}</div>
+ ${shots[0]?`<img class="hero" src="${shots[0]}" alt="Vue 3D">`:'<div class="ph2" style="aspect-ratio:16/9;margin:12px 0">Vue 3D : prenez les photos à l’étape 6</div>'}
+ <div>Cuisine ${p.shape==='I'?'linéaire':p.shape==='P'?'avec îlot':'en '+p.shape} — ${p.walls.map((w,k)=>LET[k]+' '+w.len+' cm').join(' · ')} — ${p.cabs.filter(c=>!TY[c.t].gap).length} éléments — Accessoires ${lvName}</div>${ft}</section>`);
+ if(shots.length>1)pages.push(`<section class="pg"><h3>Vues 3D</h3><div class="vw">${shots.slice(1).map(s=>`<img src="${s}" alt="Vue 3D">`).join('')}</div><p style="font-size:11.5px;color:#777">Vues indicatives. Les couleurs réelles peuvent varier.</p>${ft}</section>`);
+ pages.push(`<section class="pg"><h3>Les accessoires de votre cuisine — ${lvName}</h3><div class="acc">${show.map(x=>`<div>${phImg(x.it,x.cat)}<b>${esc(x.it.name)}</b><span style="color:#e8590c;font-weight:700">${LV[x.lvl]}</span><br>Quantité : ${x.q} ${esc(x.it.unit)}<br><span style="color:#777">${USE[x.cat]||''}</span></div>`).join('')}</div>
+ ${small.length?`<p style="font-size:12px;color:#555;margin-top:10px"><b>Quincaillerie de montage incluse :</b> ${small.map(x=>esc(x.it.name)+' ('+x.q+')').join(' · ')}</p>`:''}${ft}</section>`);
+ if(p.dCompare!==false)pages.push(`<section class="pg"><h3>Comparer les gammes</h3><table class="cmp"><thead><tr><th></th>${['eco','mid','high'].map(l=>`<th>${LV[l]}</th>`).join('')}</tr></thead><tbody>
+ ${show.map(x=>`<tr><td>${esc(USE[x.cat]||'')}</td>${['eco','mid','high'].map(l=>{const it=priceOf(x.cat,l);return `<td class="${x.lvl===l?'on':''}">${phImg(it,x.cat)}${esc(it.name)}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+ <p style="font-size:11.5px;color:#777">La case colorée indique le choix proposé. Demandez à votre artisan le prix de chaque gamme.</p>${ft}</section>`);
+ const noImg=show.filter(x=>!x.it.img).length;
+ return `<h1>7. الدوسي ديال الكليان</h1><p class="sub">الدوسي كيتصاوب بوحدو من الصنادق والإكسسوارات والتصاور ديال الـ 3D. بلا أثمنة. خرجو PDF وصيفطو للحرفي.</p>
+ <div class="row" style="margin-bottom:10px"><button class="btn p" data-act="printDossier">طبع / PDF</button>
+ <label class="fld" style="flex:0 1 220px"><span>صفحة المقارنة</span><select data-k="dCompare" data-b="1"><option value="1" ${p.dCompare!==false?'selected':''}>معاها</option><option value="0" ${p.dCompare===false?'selected':''}>بلاها</option></select></label>
+ ${A.tel?`<a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/212${String(A.tel).replace(/\D/g,'').replace(/^0/,'')}?text=${encodeURIComponent('سلام '+(A.name||'')+'، الدوسي 3D ديال الكوزينة «'+p.name+'» واجد. غادي نصيفطو ليك PDF دابا.')}">حل الواتساب ديال الحرفي</a>`:''}</div>
+ ${!shots.length?'<div class="warn">ما زال ما كاينة حتى تصويرة 3D. سير للخطوة 6 وضغط «4 تصاور أوتوماتيك».</div>':''}
+ ${noImg?`<div class="warn">${noImg} ديال الإكسسوارات بلا تصويرة فالكتالوج. زيدهم من «الكتالوج» باش يبانو فالدوسي.</div>`:''}
+ <p class="note">${p.artisan?'البلان جا من الحرفي: '+esc(p.artisan.name||'')+' — '+esc(p.artisan.tel||''):'هاد المشروع ديالك نتا (ماشي من عند شي حرفي).'}</p>
+ <div class="paper dossier" id="dossier">${pages.join('')}</div>`;
+}
+
 /* ================= RENDER ================= */
 function render(){
  if(!DB.user){register();}
- $('#steps').innerHTML=STEPS.map((s,i)=>`<button class="${UI.step===i?'on':''}" data-act="step:${i}"><b>${i+1}</b>${s}</button>`).join('');
- const f=[s1,s2,s3,s4,s5,s6][UI.step];$('#main').innerHTML=f();
- $$('.foot .btn')[0].disabled=UI.step===0;const nx=$$('.foot .btn')[1];nx.disabled=UI.step===5;
- if(UI.step===5)load3D();
+ const ST=STEPS(),F=DB.shop?[s1,s2,s3,s4,s5,s6,s7]:[s1,s2,s3,s4,s5,s6a];if(UI.step>=ST.length)UI.step=ST.length-1;
+ $('#steps').innerHTML=ST.map((s,i)=>`<button class="${UI.step===i?'on':''}" data-act="step:${i}"><b>${i+1}</b>${s}</button>`).join('');
+ $('#main').innerHTML=F[UI.step]();
+ $('#shopBtn').textContent=DB.shop?'BRICO AIT ✓':'BRICO AIT';
+ $$('.foot .btn')[0].disabled=UI.step===0;$$('.foot .btn')[1].disabled=UI.step===ST.length-1;
+ if(DB.shop&&UI.step===5)load3D();
 }
 function redrawFigs(){
  const p=P(),lay=layout(p);
@@ -881,7 +970,7 @@ function act(a,el){
  const [k,x,y]=a.split(':'),p=P();
  switch(k){
   case 'step':UI.step=+x;render();scrollTo(0,0);break;
-  case 'next':if(UI.step<5){UI.step++;render();scrollTo(0,0)}break;
+  case 'next':if(UI.step<STEPS().length-1){UI.step++;render();scrollTo(0,0)}break;
   case 'prev':if(UI.step>0){UI.step--;render();scrollTo(0,0)}break;
   case 'shape':{p.shape=x;const n=SHAPES[x].n;while(p.walls.length<n)p.walls.push({len:x==='P'?240:300});p.walls.length=n;p.cabs=p.cabs.filter(c=>c.wall<n);p.items=p.items.filter(i=>i.wall<n);save();render();break}
   case 'ewall':UI.ewall=+x;render();break;
@@ -900,17 +989,23 @@ function act(a,el){
   case 'lvreset':p.lvo={};save();render();break;
   case 'addLine':p.lines.push({d:'',q:1,p:0});save();render();break;
   case 'delLine':p.lines.splice(+x,1);save();render();break;
-  case 'print':{const n=$('#prnote');try{window.print()}catch(e){}let fr=true;try{fr=window.top!==window.self}catch(e){}if(n&&fr)n.textContent='إلا ما خرجش PDF هنا: فالنسخة التجريبية الطباعة ممنوعة. فالنسخة اللي غادي تكون على الأنترنيت (GitHub) كتخرج PDF عادي. دابا استعمل «نسخ» ولا الواتساب.';break}
+  case 'print':{const n=$('#prnote');doPrint('#paper');let fr=true;try{fr=window.top!==window.self}catch(e){}if(n&&fr)n.textContent='إلا ما خرجش PDF هنا: فالنسخة التجريبية الطباعة ممنوعة. فالنسخة اللي غادي تكون على الأنترنيت (GitHub) كتخرج PDF عادي. دابا استعمل «نسخ» ولا الواتساب.';break}
   case 'copyDevis':copy(devisText(p,devisData(p)));break;
   case 'copyCut':copy(cutText(p,debit(p)));break;
   case 'toggleOpen':if(R3)R3.open=R3.open?0:1;break;
   case 'resetCam':build3D(true);break;
-  case 'shot':if(R3){R3.r.render(R3.sc,R3.cam);try{p.img=R3.r.domElement.toDataURL('image/jpeg',.82);save();render();toast('التصويرة تزادت فالـ Devis ✓')}catch(e){toast('ما قدرش ياخد التصويرة')}}break;
+  case 'shot':if(R3){p.shots=p.shots||[];if(p.shots.length>=6){toast('6 تصاور هي الأكثر');break}try{p.shots.push(grab());save();render();toast('التصويرة تزادت ✓')}catch(e){toast('ما قدرش ياخد التصويرة')}}break;
+  case 'autoShots':if(R3){try{autoShots(p);save();render();toast('4 تصاور تزادو ✓')}catch(e){toast('ما قدرش ياخد التصاور')}}break;
+  case 'delShot':p.shots.splice(+x,1);save();render();break;
+  case 'shop':if(DB.shop)shopModal();else shopPin();break;
+  case 'shopOff':DB.shop=false;save();closeModal();render();break;
+  case 'sendPlan':sendPlan(p);break;
+  case 'printDossier':doPrint('#dossier');break;
   case 'noimg':p.img='';save();render();break;
-  case 'col':p.col[x]=y;save();if(UI.step===5){$$(`[data-act^="col:${x}:"]`).forEach(b=>b.classList.toggle('on',b.dataset.act===a));build3D(false)}break;
+  case 'col':p.col[x]=y;save();if(DB.shop&&UI.step===5){$$(`[data-act^="col:${x}:"]`).forEach(b=>b.classList.toggle('on',b.dataset.act===a));build3D(false)}break;
   case 'projects':projectsModal();break;
   case 'settings':settingsModal();break;
-  case 'catalog':catalogModal(UI.admin);break;
+  case 'catalog':catalogModal(DB.shop);break;
   case 'close':closeModal();render();break;
   case 'newProj':{const np=blankProject();np.no=DB.projects.length+1;DB.projects.unshift(np);DB.cur=0;UI.step=0;UI.sel=null;save();closeModal();render();break}
   case 'sampleProj':{const np=sampleProject();np.no=DB.projects.length+1;DB.projects.unshift(np);DB.cur=0;save();projectsModal();break}
@@ -947,6 +1042,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.cw){const c=P().cabs.find(q=>q.id===t.dataset.cw);c.w=+t.value;save();render();return}
  if(t.dataset.cwf){render();return}
  if(t.dataset.lvo!=null){const p=P();if(t.value)p.lvo[t.dataset.lvo]=t.value;else delete p.lvo[t.dataset.lvo];save();render();return}
+ if(t.dataset.import){const f=t.files[0];if(f)importPlan(f);return}
  if(t.dataset.img){const f=t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,200/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const it=DB.catalog.find(i=>i.id==t.dataset.img);it.img=c.toDataURL('image/jpeg',.8);save();catalogModal(1)};im.src=rd.result};rd.readAsDataURL(f);return}
 });
 function settingsRerender(){if($('#ov').classList.contains('on'))return;render()}
