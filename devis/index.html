@@ -147,6 +147,8 @@ details>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 .e-t{fill:var(--ink);font-family:Cairo,sans-serif;font-weight:700}
 .e-tm{fill:var(--mute);font-family:Cairo,sans-serif;font-weight:600}
 .e-dim{stroke:var(--acc);stroke-width:.6}
+.e-cq{fill:light-dark(#fff,#2a2e33);stroke:var(--ink);stroke-width:.6}
+.e-cqp{fill:light-dark(#efece6,#2a2e33);stroke:var(--mute);stroke-width:.6;stroke-dasharray:3 2}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .paper{box-shadow:none;max-width:none;width:100%;padding:0;border-radius:0}.dossier .pg{border:0!important;margin:0!important;padding:0!important;break-after:page}.dossier .pg:last-child{break-after:auto}@page{margin:12mm}}
 .dossier .pg{padding-bottom:22px;margin-bottom:22px;border-bottom:2px dashed #ddd}
@@ -239,7 +241,7 @@ const CATS={hinge:'مفاصل',hingeC:'مفاصل القنت',slide:'سلايس 
  foot:'رجلين',plinth:'Plinthe',clip:'Clips plinthe',hanger:'تعليق الصنادق',rail:'Rail التعليق',shelfPin:'Taquets الرفوف',confirmat:'Vis confirmat',
  screwBox:'براغي 4x16',plug:'شوفيات + براغي',cornerB:'سيستيم القنت الميت',carousel:'Carrousel القنت',sink:'حماية الماجل',bin:'الزبل',
  bottle:'Porte-bouteilles',pantry:'Colonne coulissante',fridgeKit:'Kit الثلاجة',dwKit:'Kit اللافيزيل',led:'LED تحت الصنادق',ledDrv:'Transfo LED',
- ledSw:'Interrupteur LED',joint:'Joint plan de travail',junction:'Jonction plan de travail',endcap:'Embouts plan'};
+ ledSw:'Interrupteur LED',joint:'Joint plan de travail',junction:'Jonction plan de travail',endcap:'Embouts plan',spot:'Spots الكاسكيطة',cqBracket:'زوايا تثبيت الكاسكيطة'};
 const LV={eco:'Économique',mid:'Moyen de gamme',high:'Haut de gamme'};
 const LVA={eco:'إيكونومي',mid:'موين گام',high:'هوت گام'};
 function defCatalog(){
@@ -272,7 +274,9 @@ function defCatalog(){
  ['ledSw','pc','Interrupteur',25,'Capteur infrarouge',60,'Capteur tactile dimmable',120],
  ['joint','m','Joint d’étanchéité plan',12,'Joint d’étanchéité plan',18,'Joint d’étanchéité alu',30],
  ['junction','kit','Kit jonction plan de travail',25,'Kit jonction plan de travail',35,'Kit jonction + profil alu',60],
- ['endcap','pc','Embout plan de travail',10,'Embout plan de travail',15,'Embout aluminium',25]];
+ ['endcap','pc','Embout plan de travail',10,'Embout plan de travail',15,'Embout aluminium',25],
+ ['spot','pc','Spot LED encastrable 3 W',25,'Spot LED aluminium 5 W',45,'Spot LED orientable 7 W',90],
+ ['cqBracket','pc','Équerre de fixation 40 mm',1.5,'Équerre renforcée 50 mm',2.5,'Équerre renforcée zinguée 60 mm',4]];
  const out=[];let id=1;
  D.forEach(([cat,unit,n1,p1,n2,p2,n3,p3])=>[['eco',n1,p1],['mid',n2,p2],['high',n3,p3]].forEach(([lvl,name,price])=>out.push({id:id++,cat,lvl,name,ref:'',price,unit,img:''})));
  return out;
@@ -289,6 +293,7 @@ function sampleProject(){
    c(0,'wall','w_d1',50),c(0,'wall','w_gap',110),c(0,'wall','w_d2',80),c(0,'wall','w_lift',60),c(0,'wall','w_cL',70),
    c(1,'base','b_dr2',60),c(1,'base','b_oven',60),c(1,'base','b_dr3',60),c(1,'base','b_bottle',20),
    c(1,'wall','w_d2',80),c(1,'wall','w_hood',60),c(1,'wall','w_d2',80)],
+  casq:{on:true,mat:'F',spots:false},
   lv:'mid',lvo:{},open:'handle',margin:20,showDetail:true,panels:true,tva:false,
   client:{name:'',tel:'',addr:''},lines:[{d:'Main d’œuvre : fabrication et pose',q:1,p:4500},{d:'Plan de travail',q:4.3,p:450},{d:'Transport',q:1,p:300}],
   col:{f:'#f3f1ec',c:'#f3f1ec',w:'#e9e7e2'},img:'',chOv:{}};
@@ -301,6 +306,8 @@ let DB=null;
 try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||!Array.isArray(DB.projects)||!DB.projects.length){DB={user:null,settings:defSettings(),catalog:defCatalog(),projects:[sampleProject()],cur:0}}
 DB.settings=Object.assign(defSettings(),DB.settings||{});
+{const have=new Set(DB.catalog.map(i=>i.cat+'|'+i.lvl));let mx=Math.max(0,...DB.catalog.map(i=>+i.id||0));defCatalog().forEach(i=>{if(!have.has(i.cat+'|'+i.lvl))DB.catalog.push({...i,id:++mx})})}
+DB.projects.forEach(p=>{if(!p.casq)p.casq={on:true,mat:'F',spots:false}});
 if(DB.cur>=DB.projects.length)DB.cur=0;
 const P=()=>DB.projects[DB.cur];
 let saveT=0;
@@ -373,8 +380,25 @@ function warnings(p,lay){
   p.items.filter(i=>i.wall===L.k&&i.k==='cooker').forEach(i=>{const hood=L.W.find(o=>TY[o.c.t].hood);
    if(L.W.length&&(!hood||Math.abs((hood.x+hood.w/2)-(i.x+i.w/2))>10))out.push(`الشفاط خاصو يكون فوق البوتاغاز ديال الحيط ${n} (${i.x}–${i.x+i.w} سم).`)});
   L.B.forEach((o,ix)=>{if(TY[o.c.t].f==='dw'){const nb=[L.B[ix-1],L.B[ix+1]].some(q=>q&&TY[q.c.t].sink);if(!nb)out.push(`اللافيزيل ${o.lbl} حسن يكون حدا صندوق الماجل (الما والصرف).`)}});
+  if(p.casq&&p.casq.on&&L.k===0){const h=(+p.ceiling||260)-(d.wallY+d.wallH);if(h<5)out.push(`الكاسكيطة: ما كاينش البلاصة (${h} سم بين الصنادق الفوقانية والسقف).`);else if(h>70)out.push(`الكاسكيطة عالية بزاف (${h} سم). فكر تطلع الصنادق الفوقانية ولا تزيد فالعلو ديالهم.`)}
   if(isCornerShape(p)&&L.k<p.walls.length-1){const lb=L.B.at(-1);if(lb&&!TY[lb.c.t].corner)out.push(`الحيط ${n}: آخر صندوق تحتاني خاصو يكون صندوق القنت.`)}
   [...L.B,...L.W].forEach((o,ix,arr)=>{if(TY[o.c.t].corner&&o!==L.B.at(-1)&&o!==L.W.at(-1))out.push(`صندوق القنت ${o.lbl} خاصو يكون فاللخر ديال الحيط ${n}.`)});
+ });
+ return out;
+}
+
+/* ================= CASQUETTE ================= */
+const CQM={F:'نفس اللوح ديال الوجوه',C:'نفس اللوح ديال الصندوق',plat:'بالجبص (plâtre / BA13)'};
+function casqRuns(p,lay){
+ const c=p.casq||{},d=p.dims,Hc=+p.ceiling||260,out=[];if(!c.on)return out;
+ lay.forEach(L=>{if(p.shape==='P'&&L.k===1)return;
+  const segs=[];
+  L.W.forEach(o=>{if(TY[o.c.t].gap)return;segs.push({x0:o.x,x1:o.x+o.w,b:d.wallY+d.wallH})});
+  L.B.forEach(o=>{if(TY[o.c.t].row==='t')segs.push({x0:o.x,x1:o.x+o.w,b:d.feet+d.tallH})});
+  if(L.prevW&&L.offW>d.wallD+2)segs.push({x0:d.wallD+2,x1:L.offW,b:d.wallY+d.wallH,corner:1});
+  segs.sort((a,b)=>a.x0-b.x0);const runs=[];
+  segs.forEach(g=>{const r=runs.at(-1);if(r&&g.x0<=r.x1+.5&&Math.abs(g.b-r.b)<.5){r.x1=Math.max(r.x1,g.x1)}else runs.push({...g})});
+  runs.forEach(r=>{r.h=Hc-r.b;if(r.h<3)return;r.k=L.k;r.len=r.x1-r.x0;r.retS=r.x0>.5&&!(L.prevW&&r.x0<=d.wallD+3);r.retE=r.x1<L.len-.5;out.push(r)});
  });
  return out;
 }
@@ -410,6 +434,8 @@ function accQty(p,lay){
  if(plin)a('plinth',r1(plin/100*1.05));if(q.foot)a('clip',Math.ceil(q.foot/2));
  if(rail)a('rail',r1(rail/100));if(led){a('led',r1(led/100));a('ledDrv',1);a('ledSw',1)}
  if(wt){a('joint',r1(wt/100));if(corners)a('junction',corners);a('endcap',isCornerShape(p)?2:runs*2)}
+ const CQ=casqRuns(p,lay);if(CQ.length){const tl=sum(CQ.map(r=>r.len));a('cqBracket',CQ.reduce((n,r)=>n+Math.max(4,Math.ceil(r.len/40)*2),0));
+  if(p.casq.spots){a('spot',Math.max(2,Math.round(tl/60)));if(!q.ledDrv)a('ledDrv',1);if(!q.ledSw)a('ledSw',1)}}
  if(q.gola)q.gola=r1(q.gola);
  const scr=(q.hinge||0)*4+(q.hingeC||0)*4+(q.slide||0)*12+(q.handle||0)*2+(q.lift||0)*8;
  if(scr)a('screwBox',Math.max(1,Math.ceil(scr/200)));
@@ -449,6 +475,11 @@ function cabParts(o,p,S){
 }
 function allParts(p,S,lay){
  const raw=[];lay.forEach(L=>[...L.B,...L.W].forEach(o=>raw.push(...cabParts(o,p,S))));
+ if(p.casq&&p.casq.mat!=='plat'){const m=p.casq.mat==='C'?'C':'F',sh=S['sheet'+m],max=sh.w-2*S.trim-10,D=p.dims;
+  casqRuns(p,lay).forEach(r=>{const L=r.len*10,n=Math.ceil(L/max),H=Math.round(r.h*10-5),lb='Casq.'+LET[r.k];
+   raw.push({mat:m,nm:'Casquette — bandeau'+(n>1?' (en '+n+' parties)':''),L:Math.round(L/n),W:H,q:n,ch:1,cab:lb});
+   const nr=(r.retS?1:0)+(r.retE?1:0);if(nr)raw.push({mat:m,nm:'Casquette — retour',L:H,W:D.wallD*10+18,q:nr,ch:2,cab:lb});
+   raw.push({mat:'C',nm:'Casquette — tasseau de fixation',L:Math.round(L/n),W:80,q:n,ch:0,cab:lb})})}
  const m=new Map();
  raw.forEach(r=>{const key=r.mat+'|'+r.nm+'|'+r.L+'|'+r.W+'|'+r.ch;let e=m.get(key);if(!e){e={...r,key,q:0,cabs:[]};m.set(key,e)}e.q+=r.q;if(!e.cabs.includes(r.cab))e.cabs.push(r.cab)});
  const arr=[...m.values()];arr.forEach(e=>{if(p.chOv&&p.chOv[e.key]!=null)e.ch=p.chOv[e.key];e.grain=S.grain&&e.mat==='F'});
@@ -522,6 +553,7 @@ function elevSVG(p,k,lay,sel){
  else if(L.prevB&&L.offB){const bx=cabBox(L.prevB,d);s+=`<rect x="0" y="${Y(bx.y0+bx.H)}" width="${L.offB}" height="${bx.H}" class="e-bl"/>`}
  if(L.prevW&&TY[L.prevW.t].f==='cL'){const cw=L.prevW.w,bx=cabBox(L.prevW,d);s+=`<rect x="0" y="${Y(bx.y0+bx.H)}" width="${cw}" height="${bx.H}" class="e-cab"/>`+frontLines(bx.D,bx.y0,cw-bx.D,bx.H,{k:'door',hg:'R'},g,Y)}
  L.B.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));L.W.forEach(o=>s+=cabElev(o,d,g,Y,sel,fs));
+ casqRuns(p,lay).filter(r=>r.k===k).forEach(r=>{s+=`<rect x="${r.x0}" y="0" width="${r.len}" height="${r.h}" class="${p.casq.mat==='plat'?'e-cqp':'e-cq'}"/>`;if(r.len>30&&r.h>6)s+=`<text x="${r.x0+r.len/2}" y="${r.h/2+fs*.3}" text-anchor="middle" font-size="${Math.min(fs*.75,r.h*.7)}" class="e-tm">كاسكيطة ${r.h}</text>`});
  p.items.filter(i=>i.wall===k&&(i.k==='sink'||i.k==='cooker')).forEach(i=>{const y=d.feet+d.baseH+d.wt;s+=`<rect x="${i.x}" y="${Y(y)-2.5}" width="${i.w}" height="2.5" class="e-mk"/><text x="${i.x+i.w/2}" y="${Y(y)-4}" text-anchor="middle" font-size="${fs*.75}" class="e-t" style="fill:var(--acc)">${ITEMS[i.k].ar}</text>`});
  const yb=Hc+fs*1.3;
  L.B.forEach(o=>{s+=`<line x1="${o.x}" x2="${o.x}" y1="${Hc+2}" y2="${yb+2}" class="e-dim"/><text x="${o.x+o.w/2}" y="${yb}" text-anchor="middle" font-size="${fs*.8}" class="e-t">${o.w}</text>`});
@@ -591,6 +623,11 @@ function s1(){
   ${num('dims.wt',d.wt,'سماكة plan de travail','سم')}${num('dims.wallH',d.wallH,'علو الفوقاني','سم')}${num('dims.wallD',d.wallD,'عمق الفوقاني','سم')}
   ${num('dims.wallY',d.wallY,'الفوقاني كيبدا من الأرض','سم')}${num('dims.tallH',d.tallH,'علو الـ colonne','سم')}${num('dims.hoodH',d.hoodH,'علو كاسية الشفاط','سم')}</div>
   <p class="note">علو plan de travail دابا: <b>${d.feet+d.baseH+d.wt} سم</b> · الفراغ بين plan والفوقاني: <b>${d.wallY-(d.feet+d.baseH+d.wt)} سم</b>${d.wallY-(d.feet+d.baseH+d.wt)<50?' <span class="pill">قليل، العادي 55–65</span>':''}</p></details></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin-top:0">الكاسكيطة (بين الصنادق الفوقانية والسقف)</h3>
+  <div class="row"><label class="fld"><span>الكاسكيطة</span><select data-k="casq.on" data-b="1"><option value="1" ${p.casq.on?'selected':''}>كاينة</option><option value="0" ${!p.casq.on?'selected':''}>ما كايناش</option></select></label>
+  ${p.casq.on?`<label class="fld"><span>المادة</span><select data-k="casq.mat">${Object.entries(CQM).map(([k,v])=>`<option value="${k}" ${p.casq.mat===k?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="fld"><span>Spots LED فالكاسكيطة</span><select data-k="casq.spots" data-b="1"><option value="0" ${!p.casq.spots?'selected':''}>لا</option><option value="1" ${p.casq.spots?'selected':''}>نعم</option></select></label>`:''}</div>
+  ${p.casq.on?`<p class="note">العلو ديال الكاسكيطة: <b>${(+p.ceiling||260)-(d.wallY+d.wallH)} سم</b> (السقف ${p.ceiling} − الفوق ديال الصنادق ${d.wallY+d.wallH}). ${p.casq.mat==='plat'?'بالجبص: ما كتدخلش فالديبيتاج.':'كتدخل فالديبيتاج: البوندو، والرجوعات، والتاسو ديال التثبيت.'}</p>`:''}</div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">الشرجم، الباب، الماجل، البوتاغاز، الثلاجة</h3>
   <div class="row">${Object.entries(ITEMS).map(([k,v])=>`<button class="btn s" data-act="addItem:${k}">+ ${v.ar}</button>`).join('')}</div>
   ${p.items.length?p.items.map((i,ix)=>`<div class="it"><span class="tg">${ITEMS[i.k].ar}</span>
@@ -808,6 +845,7 @@ function build3D(resetCam){
   const L=lay[k];
   if(L.prevB){const pc=L.prevB,pb=cabBox(pc,d);bx(L.offB,d.wt,d.baseD+3,mW,L.offB/2,pb.y0+pb.H+d.wt/2,(d.baseD+3)/2,grp);bx(L.offB,d.feet-1,1.6,mPl,L.offB/2,d.feet/2,d.baseD-6,grp);bx(L.offB,pb.H,d.baseD,mC,L.offB/2,pb.y0+pb.H/2,d.baseD/2,grp);
    if(TY[pc.t].f==='cL')door3(grp,{k:'door',x:d.baseD,w:pc.w-d.baseD,y:0,h:pb.H,hg:'R'},pb.y0,pb.D)}
+  casqRuns(p,lay).filter(r=>r.k===k).forEach(r=>bx(r.len,r.h,d.wallD+1.8,p.casq.mat==='plat'?M(0xf4f2ee):mF,r.x0+r.len/2,r.b+r.h/2,(d.wallD+1.8)/2,grp));
   if(L.prevW){const pc=L.prevW,pb=cabBox(pc,d);bx(L.offW,pb.H,pb.D,mC,L.offW/2,pb.y0+pb.H/2,pb.D/2,grp);if(TY[pc.t].f==='cL')door3(grp,{k:'door',x:pb.D,w:pc.w-pb.D,y:0,h:pb.H,hg:'R'},pb.y0,pb.D)}
   [...L.B,...L.W].forEach(o=>{
    const c=o.c,t=TY[c.t],{bx:b,f}=facades(c,d),x=o.x,w=o.w,T=1.8;if(t.gap)return;
@@ -836,8 +874,8 @@ function build3D(resetCam){
 }
 
 /* ================= DOSSIER / SHOP ================= */
-const USE={hinge:'Portes des caissons',hingeC:'Portes d’angle',slide:'Tiroirs',handle:'Portes et tiroirs',gola:'Ouverture sans poignée',lift:'Portes relevantes',foot:'Pieds des meubles bas',plinth:'Habillage du bas',hanger:'Fixation des meubles hauts',cornerB:'Meuble d’angle',carousel:'Meuble d’angle',sink:'Meuble sous-évier',bin:'Tri des déchets',bottle:'Rangement bouteilles',pantry:'Colonne de rangement',fridgeKit:'Réfrigérateur intégré',dwKit:'Lave-vaisselle intégré',led:'Éclairage du plan de travail',ledDrv:'Alimentation LED',ledSw:'Commande de l’éclairage',junction:'Jonction du plan d’angle',joint:'Étanchéité du plan',endcap:'Finition du plan'};
-const SMALL=['confirmat','screwBox','plug','clip','shelfPin','rail'];
+const USE={hinge:'Portes des caissons',hingeC:'Portes d’angle',slide:'Tiroirs',handle:'Portes et tiroirs',gola:'Ouverture sans poignée',lift:'Portes relevantes',foot:'Pieds des meubles bas',plinth:'Habillage du bas',hanger:'Fixation des meubles hauts',cornerB:'Meuble d’angle',carousel:'Meuble d’angle',sink:'Meuble sous-évier',bin:'Tri des déchets',bottle:'Rangement bouteilles',pantry:'Colonne de rangement',fridgeKit:'Réfrigérateur intégré',dwKit:'Lave-vaisselle intégré',led:'Éclairage du plan de travail',ledDrv:'Alimentation LED',ledSw:'Commande de l’éclairage',junction:'Jonction du plan d’angle',joint:'Étanchéité du plan',endcap:'Finition du plan',spot:'Éclairage de la casquette'};
+const SMALL=['confirmat','screwBox','plug','clip','shelfPin','rail','cqBracket'];
 const mainShot=p=>(p.shots&&p.shots[0])||p.img||'';
 function doPrint(sel){const el=$(sel);if(!el)return;const a=$('#printArea');a.innerHTML=el.outerHTML;try{window.print()}catch(e){}setTimeout(()=>{a.innerHTML=''},1500)}
 function grab(){R3.r.render(R3.sc,R3.cam);return R3.r.domElement.toDataURL('image/jpeg',.82)}
@@ -886,7 +924,7 @@ function s7(){
  pages.push(`<section class="pg cover"><div style="text-align:right;font-size:11.5px;color:#777">${frDate(today())}</div><div style="color:#e8590c;font-weight:800;letter-spacing:.04em">PROJET CUISINE</div><h1>${esc(p.client.name?'Cuisine de '+p.client.name:p.name)}</h1>
  <div>Proposée par <b>${esc(A.shop||A.name||'')}</b>${A.tel?' · Tél. '+esc(A.tel):''}${A.city?' · '+esc(A.city):''}</div>
  ${shots[0]?`<img class="hero" src="${shots[0]}" alt="Vue 3D">`:'<div class="ph2" style="aspect-ratio:16/9;margin:12px 0">Vue 3D : prenez les photos à l’étape 6</div>'}
- <div>Cuisine ${p.shape==='I'?'linéaire':p.shape==='P'?'avec îlot':'en '+p.shape} — ${p.walls.map((w,k)=>LET[k]+' '+w.len+' cm').join(' · ')} — ${p.cabs.filter(c=>!TY[c.t].gap).length} éléments — Accessoires ${lvName}</div>${ft}</section>`);
+ <div>Cuisine ${p.shape==='I'?'linéaire':p.shape==='P'?'avec îlot':'en '+p.shape} — ${p.walls.map((w,k)=>LET[k]+' '+w.len+' cm').join(' · ')} — ${p.cabs.filter(c=>!TY[c.t].gap).length} éléments — Accessoires ${lvName}${p.casq&&p.casq.on?' — avec casquette':''}</div>${ft}</section>`);
  if(shots.length>1)pages.push(`<section class="pg"><h3>Vues 3D</h3><div class="vw">${shots.slice(1).map(s=>`<img src="${s}" alt="Vue 3D">`).join('')}</div><p style="font-size:11.5px;color:#777">Vues indicatives. Les couleurs réelles peuvent varier.</p>${ft}</section>`);
  pages.push(`<section class="pg"><h3>Les accessoires de votre cuisine — ${lvName}</h3><div class="acc">${show.map(x=>`<div>${phImg(x.it,x.cat)}<b>${esc(x.it.name)}</b><span style="color:#e8590c;font-weight:700">${LV[x.lvl]}</span><br>Quantité : ${x.q} ${esc(x.it.unit)}<br><span style="color:#777">${USE[x.cat]||''}</span></div>`).join('')}</div>
  ${small.length?`<p style="font-size:12px;color:#555;margin-top:10px"><b>Quincaillerie de montage incluse :</b> ${small.map(x=>esc(x.it.name)+' ('+x.q+')').join(' · ')}</p>`:''}${ft}</section>`);
