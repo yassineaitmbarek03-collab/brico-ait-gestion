@@ -141,7 +141,7 @@ input:focus,select:focus{outline:2px solid var(--brick);outline-offset:0;border-
 .pt{text-align:right}
 .pt b{font-size:20px;color:#c8371e;letter-spacing:.02em}
 .pc{margin-bottom:12px}
-.psolde{margin:12px 0 0 auto;width:min(280px,100%);border:1.5px solid #141210;border-radius:6px;padding:6px 10px}.psolde div{display:flex;justify-content:space-between;padding:3px 0}.psolde .pst{font-weight:800;border-bottom:1px solid #141210;margin-bottom:3px}
+.psolde{margin-top:8px;font-size:11px;color:#5f5a53;text-align:right}
 .ptot{margin-left:auto;width:min(280px,100%);margin-top:12px}
 .ptot div{display:flex;justify-content:space-between;padding:4px 0}
 .ptot .g{border-top:2px solid #141210;font-weight:800;font-size:17px;margin-top:4px;padding-top:8px}
@@ -629,9 +629,8 @@ function soldeInfo(d){
   if(!['TK','FAC','BL','AV'].includes(d.type))return null;const c=cli(d.tiers);if(!c||c.id==1)return null;
   if(d.solde){const[a,b]=d.solde;if(a<=0.005&&b<=0.005)return null;return {a,b,old:false}}
   return (c.solde||0)>0.005?{b:c.solde,old:true}:null}
-function soldeHTML(d,tk){const x=soldeInfo(d);if(!x)return '';const ttc=tot(d),cr=d.mode==='كريدي';
-  const L=x.old?[[`<b>Reste à payer au ${frd(today())}</b>`,`<b>${dhL(x.b)}</b>`]]:[['Ancien solde',dhL(x.a)],...(cr?[[d.type==='AV'?'Avoir déduit':'Ce document (crédit)',(d.type==='AV'?'− ':'+ ')+dhL(ttc)]]:[]),[`<b>${x.b>0.005?'Reste à payer':'Solde'}</b>`,`<b>${dhL(Math.max(0,x.b))}</b>`]];
-  return tk?`<hr>${L.map(([k,v])=>`<div class="row"><span>${k}</span><span>${v}</span></div>`).join('')}`:`<div class="psolde"><div class="pst">Situation du compte client</div>${L.map(([k,v])=>`<div><span>${k}</span><span class="n">${v}</span></div>`).join('')}</div>`}
+function soldeHTML(d,tk){const x=soldeInfo(d);if(!x||x.b<=0.005)return '';
+  return `<div class="psolde">Solde client${x.old?' au '+frd(today()):''} : ${dhL(x.b)}</div>`}
 function docHTML(d){
   const s=S.socs.find(x=>x.id==d.soc)||soc(),tr=d.type==='BA'?fou(d.tiers):cli(d.tiers),rem=(d.remise||0)/100;
   const tname=tr?.id==1&&d.type!=='BA'?'Client comptoir':tr?.nom||'';
