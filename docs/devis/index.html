@@ -311,7 +311,7 @@ function sampleProject(){
    c(1,'wall','w_d2',80),c(1,'wall','w_hood',60),c(1,'wall','w_d2',80)],
   casq:{on:true,type:'boxes',depth:'base',mat:'F',spots:false,deco:true,by:'auto'},
   lv:'mid',lvo:{},open:'handle',margin:20,showDetail:true,panels:true,tva:false,
-  client:{name:'',tel:'',addr:''},lines:[{d:'Main d’œuvre : fabrication et pose',q:1,p:4500},{d:'Plan de travail',q:4.3,p:450},{d:'Transport',q:1,p:300}],
+  client:{name:'',tel:'',addr:''},lines:[{d:'Main d’œuvre : fabrication et pose',q:1,p:4500},{d:'Transport',q:1,p:300}],
   col:{f:'#f3f1ec',c:'#f3f1ec',w:'#e9e7e2',k:'none',h:'#2b2d30'},img:'',chOv:{}};
 }
 function blankProject(){const p=sampleProject();Object.assign(p,{id:'p'+Date.now(),name:'Cuisine جديدة',shape:'I',walls:[{len:300}],items:[],cabs:[],img:'',chOv:{},lvo:{},client:{name:'',tel:'',addr:''}});return p}
@@ -323,7 +323,7 @@ try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||!Array.isArray(DB.projects)||!DB.projects.length){DB={user:null,settings:defSettings(),catalog:defCatalog(),projects:[sampleProject()],cur:0}}
 DB.settings=Object.assign(defSettings(),DB.settings||{});
 {const have=new Set(DB.catalog.map(i=>i.cat+'|'+i.lvl));let mx=Math.max(0,...DB.catalog.map(i=>+i.id||0));defCatalog().forEach(i=>{if(!have.has(i.cat+'|'+i.lvl))DB.catalog.push({...i,id:++mx})})}
-DB.projects.forEach(p=>{if(!p.casq)p.casq={on:true,mat:'F',spots:false};if(!p.casq.type)p.casq.type='boxes';if(!p.casq.depth)p.casq.depth='wall';if(p.casq.deco==null)p.casq.deco=true;p.cabs.forEach(c=>{if(c.t==='t_fridge')c.t='t_fridgeN'});if(p.col&&!p.col.k)p.col.k='none';if(p.col&&!p.col.h)p.col.h='#2b2d30'});
+DB.projects.forEach(p=>{if(!p.casq)p.casq={on:true,mat:'F',spots:false};if(!p.casq.type)p.casq.type='boxes';if(!p.casq.depth)p.casq.depth='wall';if(p.casq.deco==null)p.casq.deco=true;p.cabs.forEach(c=>{if(c.t==='t_fridge')c.t='t_fridgeN'});if(p.col&&!p.col.k)p.col.k='none';if(p.lines)p.lines=p.lines.filter(l=>!(l.d==='Plan de travail'&&l.p===450));if(p.col&&!p.col.h)p.col.h='#2b2d30'});
 if(DB.cur>=DB.projects.length)DB.cur=0;
 const P=()=>DB.projects[DB.cur];
 let saveT=0;
@@ -503,7 +503,6 @@ function accQty(p,lay){
  const corners=p.shape==='L'?1:p.shape==='U'?2:0;
  if(plin)a('plinth',r1(plin/100*1.05));if(q.foot)a('clip',Math.ceil(q.foot/2));
  if(rail)a('rail',r1(rail/100));if(led){a('led',r1(led/100));a('ledDrv',1);a('ledSw',1)}
- if(wt){a('joint',r1(wt/100));if(corners)a('junction',corners);a('endcap',isCornerShape(p)?2:runs*2)}
  const CQ=casqRuns(p,lay),cqb=sum(lay.map(L=>sum(L.C.filter(o=>!TY[o.c.t].gap).map(o=>o.w))));if(CQ.length||cqb){const tl=sum(CQ.map(r=>r.len))+cqb;a('cqBracket',CQ.reduce((n,r)=>n+Math.max(4,Math.ceil(r.len/40)*2),0));
   if(p.casq.spots){a('spot',Math.max(2,Math.round(tl/60)));if(!q.ledDrv)a('ledDrv',1);if(!q.ledSw)a('ledSw',1)}}
  if(q.gola)q.gola=r1(q.gola);if(q.glassDoor)q.glassDoor=Math.round(q.glassDoor*100)/100;
@@ -708,9 +707,9 @@ function s1(){
   ${num('ceiling',p.ceiling,'العلو ديال السقف','سم')}${p.shape==='P'?num('aisle',p.aisle,'المسافة بين الجوج','سم'):''}</div>
   <details style="margin-top:8px"><summary>العبار العادية ديال الصنادق (معمرين، تقدر تبدلهم)</summary><div class="row">
   ${num('dims.baseH',d.baseH,'علو الصندوق التحتاني','سم')}${num('dims.baseD',d.baseD,'عمق التحتاني','سم')}${num('dims.feet',d.feet,'علو الرجلين / plinthe','سم')}
-  ${num('dims.wt',d.wt,'سماكة plan de travail','سم')}${num('dims.wallH',d.wallH,'علو الفوقاني','سم')}${num('dims.wallD',d.wallD,'عمق الفوقاني','سم')}
+  ${num('dims.wt',d.wt,'سماكة الرخام','سم')}${num('dims.wallH',d.wallH,'علو الفوقاني','سم')}${num('dims.wallD',d.wallD,'عمق الفوقاني','سم')}
   ${num('dims.wallY',d.wallY,'الفوقاني كيبدا من الأرض','سم')}${num('dims.tallH',d.tallH,'علو الـ colonne','سم')}${num('dims.hoodH',d.hoodH,'علو كاسية الشفاط','سم')}</div>
-  <p class="note">علو plan de travail دابا: <b>${d.feet+d.baseH+d.wt} سم</b> · الفراغ بين plan والفوقاني: <b>${d.wallY-(d.feet+d.baseH+d.wt)} سم</b>${d.wallY-(d.feet+d.baseH+d.wt)<50?' <span class="pill">قليل، العادي 55–65</span>':''}</p></details></div>
+  <p class="note">علو الرخام دابا: <b>${d.feet+d.baseH+d.wt} سم</b> · الفراغ بين الرخام والفوقاني: <b>${d.wallY-(d.feet+d.baseH+d.wt)} سم</b>${d.wallY-(d.feet+d.baseH+d.wt)<50?' <span class="pill">قليل، العادي 55–65</span>':''}</p></details></div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">الكاسكيطة (بين الصنادق الفوقانية والسقف)</h3>
   <div class="row"><label class="fld"><span>الكاسكيطة</span><select data-k="casq.on" data-b="1"><option value="1" ${p.casq.on?'selected':''}>كاينة</option><option value="0" ${!p.casq.on?'selected':''}>ما كايناش</option></select></label>
   ${p.casq.on?`<label class="fld"><span>النوع</span><select data-k="casq.type"><option value="boxes" ${p.casq.type==='boxes'?'selected':''}>فيها صنادق (كيتحلو)</option><option value="closed" ${p.casq.type!=='boxes'?'selected':''}>مسدودة (بوندو)</option></select></label>
@@ -841,7 +840,7 @@ function s5(){
   <label class="fld"><span>العرض للكليان</span><select data-k="showDetail" data-b="1"><option value="1" ${p.showDetail?'selected':''}>الإكسسوارات بالتفصيل</option><option value="0" ${!p.showDetail?'selected':''}>المجموع غير</option></select></label>
   <label class="fld"><span>TVA</span><select data-k="tva" data-b="1"><option value="0" ${!p.tva?'selected':''}>بلا TVA</option><option value="1" ${p.tva?'selected':''}>TVA 20%</option></select></label></div>
   ${p.panels?`<p class="note">ثمن الورقة ديالك كيتبدل من «الإعدادات»: صندوق ${fmt0(DB.settings.pC)}، وجوه ${fmt0(DB.settings.pF)}، HDF ${fmt0(DB.settings.pB)}، chant ${fmt(DB.settings.pCh)}/م.</p>`:''}
-  <h3>سطور ديالك (اليد العاملة، plan de travail، النقل…)</h3>
+  <h3>سطور ديالك (اليد العاملة، النقل…)</h3>
   ${p.lines.map((l,i)=>`<div class="it" style="grid-template-columns:minmax(0,2fr) 80px 110px auto">${txt(`lines.${i}.d`,l.d,'الوصف')}${num(`lines.${i}.q`,l.q,'العدد')}${num(`lines.${i}.p`,l.p,'الثمن','DH')}<button class="btn s" data-act="delLine:${i}" aria-label="مسح">✕</button></div>`).join('')}
   <button class="btn s" data-act="addLine" style="margin-top:8px">+ زيد سطر</button>
   <h3>صيفط</h3>
@@ -864,13 +863,14 @@ function paperHTML(p,v,U){
  <div style="text-align:right"><h2>DEVIS</h2><div>N° ${esc(devisNo(p))}</div><div>Date : ${frDate(p.date||today())}</div></div></div>
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>Client :</b> ${esc(p.client.name||'—')}<br>${p.client.tel?'Tél. '+esc(p.client.tel)+'<br>':''}${esc(p.client.addr||'')}</div>
  <div><b>Objet :</b> Cuisine ${p.shape==='I'?'linéaire':p.shape==='P'?'avec îlot':'en '+p.shape} — ${p.walls.map((w,k)=>LET[k]+' '+w.len+' cm').join(', ')}</div></div>
- <div style="margin-top:6px"><b>Finitions :</b> façades ${esc(finOf('f',p.col.f).n)} · caissons ${esc(finOf('c',p.col.c).n)} · plan de travail ${esc(finOf('w',p.col.w).n)}${p.col.k&&p.col.k!=='none'?' · crédence '+esc(finOf('k',p.col.k).n):''} · poignées ${esc(finOf('h',p.col.h||'#2b2d30').n)}</div>
+ <div style="margin-top:6px"><b>Finitions :</b> façades ${esc(finOf('f',p.col.f).n)} · caissons ${esc(finOf('c',p.col.c).n)} · dessus ${esc(finOf('w',p.col.w).n)} (marbre non compris)${p.col.k&&p.col.k!=='none'?' · crédence '+esc(finOf('k',p.col.k).n):''} · poignées ${esc(finOf('h',p.col.h||'#2b2d30').n)}</div>
  ${mainShot(p)?`<img class="p3" src="${mainShot(p)}" alt="Vue 3D de la cuisine">`:''}
  <table style="margin-top:12px"><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r1(r[1])} ${esc(r[2]||'')}</td><td class="n">${fmt(r[3])}</td><td class="n">${fmt(r[4])}</td></tr>`).join('')}</tbody></table>
  <table class="tot"><tr><td>Total HT</td><td class="n"><b>${fmt(ht)}</b></td></tr>${v.tva?`<tr><td>TVA 20 %</td><td class="n">${fmt(tv)}</td></tr><tr><td><b>Total TTC</b></td><td class="n"><b>${fmt(ht+tv)}</b></td></tr>`:''}</table>
  <div style="margin-top:14px"><b>Options d’accessoires</b> (total ${v.tva?'TTC':'HT'} de la cuisine selon la gamme)</div>
  <div class="opt">${['eco','mid','high'].map(l=>`<div class="${!Object.keys(p.lvo).length&&p.lv===l?'on':''}"><span>${LV[l]}</span><b>${fmt0(v.ttc(v.other+v.acc[l]))}</b></div>`).join('')}</div>
+ <div style="font-size:11.5px;color:#555">Le marbre (plan de travail) n’est pas compris dans ce devis.</div>
  <div style="font-size:11.5px;color:#555">Devis valable 30 jours. Acompte de 50 % à la commande.</div>
  <div class="ft"><span class="badge"><i></i>BRICO AIT</span><span>Accessoires : ${CONFIG.SHOP} — ${CONFIG.SHOP_ADDR} — Tél. ${CONFIG.SHOP_TEL}</span></div></div>`;
 }
@@ -923,7 +923,7 @@ function finDefs(p,id,fs,plan){const P=(k,nm)=>{const {c,t}=finOf(k,p.col[k]);
  return `<defs>${P('f',id+'f')}${P('c',id+'c')}${P('w',id+'w')}${p.col.k&&p.col.k!=='none'?P('k',id+'k'):''}</defs><style>#${id} .e-fa{fill:url(#${id}f)}#${id} .e-cab{fill:url(#${plan?id+'w':id+'c'})}#${id} .e-wt{fill:url(#${id}w)}#${id} .e-deco{fill:url(#${id}f)}#${id} .e-crd{fill:url(#${id}k)}
  ${fD?`#${id} .e-hl{stroke:#e8e8e8}#${id} .e-fa{stroke:#111}`:''}#${id} .e-t,#${id} .e-cd{paint-order:stroke;stroke:#fff;stroke-width:${sw};stroke-linejoin:round}</style>`}
 function colorsCard(p){const b=(k,[c,n])=>`<button style="background:${swBg(k,c)}" class="${p.col[k]===c?'on':''}" data-act="col:${k}:${c}" aria-label="${n}" title="${n}"></button>`;
- return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">الألوان والفينيسيون</h3><div class="row" style="margin-bottom:4px"><button class="btn s k" data-act="maPreset">✦ ستيل مغربي عصري (بضغطة وحدة)</button></div>${[['f','البيبان والوجوه'],['c','الصندوق (الداخل)'],['w','Plan de travail'],['k','الكرونص (Crédence) بين الـ plan والفوقاني'],['h','المقابض']].map(([k,lb])=>{const a=FIN[k].filter(x=>x[3]!=='ma'),m=FIN[k].filter(x=>x[3]==='ma');
+ return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">الألوان والفينيسيون</h3><div class="row" style="margin-bottom:4px"><button class="btn s k" data-act="maPreset">✦ ستيل مغربي عصري (بضغطة وحدة)</button></div>${[['f','البيبان والوجوه'],['c','الصندوق (الداخل)'],['w','الرخام'],['k','الكرونص (Crédence) بين الرخام والفوقاني'],['h','المقابض']].map(([k,lb])=>{const a=FIN[k].filter(x=>x[3]!=='ma'),m=FIN[k].filter(x=>x[3]==='ma');
   return `<h4 style="margin:12px 0 6px">${lb}: <span class="note">${esc(p.col[k]==='none'?'بلا':finOf(k,p.col[k]).n)}</span></h4>${a.length?`<div class="sw">${a.map(x=>b(k,x)).join('')}</div>`:''}${m.length?`<div class="note" style="margin:6px 0 4px">مغربي عصري</div><div class="sw">${m.map(x=>b(k,x)).join('')}</div>`:''}`}).join('')}</div>`}
 function s6(){
  const p=P();
