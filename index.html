@@ -152,6 +152,7 @@ input:focus,select:focus{outline:2px solid var(--brick);outline-offset:0;border-
 .pt{text-align:right}
 .pt b{font-size:20px;color:#c8371e;letter-spacing:.02em}
 .pc{margin-bottom:12px}
+.psolde{margin:12px 0 0 auto;width:min(280px,100%);border:1.5px solid #141210;border-radius:6px;padding:6px 10px}.psolde div{display:flex;justify-content:space-between;padding:3px 0}.psolde .pst{font-weight:800;border-bottom:1px solid #141210;margin-bottom:3px}
 .ptot{margin-left:auto;width:min(280px,100%);margin-top:12px}
 .ptot div{display:flex;justify-content:space-between;padding:4px 0}
 .ptot .g{border-top:2px solid #141210;font-weight:800;font-size:17px;margin-top:4px;padding-top:8px}
@@ -627,7 +628,7 @@ function valider(){
   }
   const d={id:nid(),type:pType,num:nextNum(pType),date:today(),tiers:c.id,lignes:cart.map(l=>({...l})),remise:pRem,mode:pType==='DEV'?'—':pMode,soc:S.socId,user:me,depot:pDep,statut:pType==='DEV'?ST.wait:pMode==='كريدي'?ST.unpaid:pMode==='شيك'?ST.chq:ST.paid};
   S.docs.push(d);
-  if(pType!=='DEV')applyVente(d,c,chq);
+  if(pType!=='DEV'){const b0=c.solde||0;applyVente(d,c,chq);if(c.id!=1)d.solde=[r2(b0),r2(c.solde||0)]}
   if(pFrom&&pType!=='DEV'){const src=S.docs.find(x=>x.id==pFrom);if(src)src.statut=ST.done}
   log(`${TYPES[d.type]} ${d.num}: ${fmt(tot(d))} درهم، ${c.nom}، ${d.mode}`);
   if(auth){d.auth=auth;log(`⚠️ ترخيص ${auth} على ${d.num}: `+R.join(' | '))}
@@ -637,6 +638,13 @@ function valider(){
 
 /* ---------- الوثائق ---------- */
 function retQ(d){const o={};S.docs.filter(x=>x.type==='AV'&&x.ref==d.id).forEach(x=>x.lignes.forEach(l=>o[l.aid]=(o[l.aid]||0)+l.q));return o}
+function soldeInfo(d){
+  if(!['TK','FAC','BL','AV'].includes(d.type))return null;const c=cli(d.tiers);if(!c||c.id==1)return null;
+  if(d.solde){const[a,b]=d.solde;if(a<=0.005&&b<=0.005)return null;return {a,b,old:false}}
+  return (c.solde||0)>0.005?{b:c.solde,old:true}:null}
+function soldeHTML(d,tk){const x=soldeInfo(d);if(!x)return '';const ttc=tot(d),cr=d.mode==='كريدي';
+  const L=x.old?[[`<b>Reste à payer au ${frd(today())}</b>`,`<b>${dhL(x.b)}</b>`]]:[['Ancien solde',dhL(x.a)],...(cr?[[d.type==='AV'?'Avoir déduit':'Ce document (crédit)',(d.type==='AV'?'− ':'+ ')+dhL(ttc)]]:[]),[`<b>${x.b>0.005?'Reste à payer':'Solde'}</b>`,`<b>${dhL(Math.max(0,x.b))}</b>`]];
+  return tk?`<hr>${L.map(([k,v])=>`<div class="row"><span>${k}</span><span>${v}</span></div>`).join('')}`:`<div class="psolde"><div class="pst">Situation du compte client</div>${L.map(([k,v])=>`<div><span>${k}</span><span class="n">${v}</span></div>`).join('')}</div>`}
 function docHTML(d){
   const s=S.socs.find(x=>x.id==d.soc)||soc(),tr=d.type==='BA'?fou(d.tiers):cli(d.tiers),rem=(d.remise||0)/100;
   const tname=tr?.id==1&&d.type!=='BA'?'Client comptoir':tr?.nom||'';
@@ -645,7 +653,7 @@ function docHTML(d){
    <div class="row"><span>Ticket ${esc(d.num)}</span><span>${frd(d.date)}</span></div><hr>
    ${d.lignes.map(l=>`<div>${esc(l.nom)}</div><div class="row"><span>${l.q} × ${fmt(l.pu)}</span><b>${fmt(l.q*l.pu)}</b></div>`).join('')}<hr>
    ${rem?`<div class="row"><span>Remise ${d.remise} %</span><span>− ${fmt(sum(d.lignes,l=>l.q*l.pu)*rem)}</span></div>`:''}
-   <div class="row" style="font-size:16px"><b>TOTAL TTC</b><b>${dhL(ttc)}</b></div><div class="row"><span>Règlement</span><span>${esc(MODE_FR[d.mode]||d.mode)}</span></div><hr><div class="c">Merci pour votre visite</div></div>`;
+   <div class="row" style="font-size:16px"><b>TOTAL TTC</b><b>${dhL(ttc)}</b></div><div class="row"><span>Règlement</span><span>${esc(MODE_FR[d.mode]||d.mode)}</span></div>${soldeHTML(d,true)}<hr><div class="c">Merci pour votre visite</div></div>`;
   const rows=d.lignes.map(l=>{const ht=l.pu/(1+l.tva/100);return {l,ht,mht:l.q*ht*(1-rem)}});
   const tv={};rows.forEach(x=>{tv[x.l.tva]=(tv[x.l.tva]||0)+x.mht*x.l.tva/100});
   const tht=sum(rows,x=>x.mht);
@@ -658,12 +666,12 @@ function docHTML(d){
   ${rows.map(x=>`<tr><td>${esc(x.l.nom)}</td><td class="n">${x.l.q}</td><td class="n">${fmt(x.ht)}</td>${rem?`<td class="n">${d.remise}%</td>`:''}<td class="n">${x.l.tva}%</td><td class="n">${fmt(x.mht)}</td></tr>`).join('')}</tbody></table></div>
   <div class="ptot"><div><span>Total HT</span><span class="n">${dhL(tht)}</span></div>${Object.entries(tv).sort((a,b)=>b[0]-a[0]).map(([k,v])=>`<div><span>TVA ${k} %</span><span class="n">${dhL(v)}</span></div>`).join('')}<div class="g"><span>Total TTC</span><span class="n">${dhL(ttc)}</span></div></div>
   <div class="words">${words} : <b>${esc(frWords(ttc))}</b>.</div>
-  <div class="pm">Mode de règlement : ${esc(MODE_FR[d.mode]||d.mode)}.</div>
+  <div class="pm">Mode de règlement : ${esc(MODE_FR[d.mode]||d.mode)}.</div>${soldeHTML(d)}
   <div class="pfoot">${legal}${s.rib?`<br>RIB : ${esc(s.rib)}`:''}</div></div>`;
 }
 function showDoc(id,F){const d=S.docs.find(x=>x.id==id);if(!d)return;
   const c=d.type==='BA'?fou(d.tiers):cli(d.tiers);const rq=retQ(d);const canRet=adm()&&isV(d)&&d.lignes.some(l=>(rq[l.aid]||0)<l.q);
-  const msg=`${soc().nom}\n${TYPES_FR[d.type]} N° ${d.num} du ${frd(d.date)}\nTotal TTC : ${dhL(tot(d))}\nMerci.`;
+  const msg=`${soc().nom}\n${TYPES_FR[d.type]} N° ${d.num} du ${frd(d.date)}\nTotal TTC : ${dhL(tot(d))}${(()=>{const x=soldeInfo(d);return x&&x.b>0.005?`\nReste à payer : ${dhL(x.b)}`:''})()}\nMerci.`;
   if(F){openM(`<div dir="ltr" lang="fr" class="frm"><h2>${esc(TYPES_FR[d.type])} ${esc(d.num)} <span class="tag ${d.statut===ST.paid?'ok':'w'}">${esc(ST_FR[d.statut]||d.statut)}</span></h2></div>${docHTML(d)}
   <div class="acts" dir="ltr"><button class="btn p" data-a="print">Imprimer / PDF</button>${c&&c.tel?`<a class="wa" href="${wa(c.tel,msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn" data-a="close">Nouvelle vente</button></div>`);return}
   openM(`<h2>${esc(TYPES[d.type])} ${lat(d.num)} ${stTag(d.statut)}${Object.keys(rq).length?' <span class="tag r">فيها إرجاع</span>':''}</h2>${docHTML(d)}
@@ -1115,7 +1123,7 @@ const ACT={
   const av={id:nid(),type:'AV',num:nextNum('AV'),date:today(),tiers:d.tiers,lignes:L,remise:d.remise||0,mode,soc:d.soc,user:me,depot:dep,ref:d.id,refNum:d.num,statut:ST.paid};
   const t=tot(av);
   L.forEach(l=>{const a=art(l.aid);if(a){a.stock[dep]=(a.stock[dep]||0)+l.q;mvt(a.id,dep,l.q,'إرجاع '+av.num)}});
-  if(mode==='نقدا')S.caisses[0].solde-=t;else if(c)c.solde-=t;
+  const b0=c?.solde||0;if(mode==='نقدا')S.caisses[0].solde-=t;else if(c)c.solde-=t;if(c&&c.id!=1)av.solde=[r2(b0),r2(c.solde||0)];
   S.docs.push(av);log(`إرجاع ${av.num} من ${d.num}: ${fmt(t)} درهم، ${mode}`);save();render();showDoc(av.id);toast('تسجل الإرجاع')},
  vtab:v=>{vTab=v;render()},
  newBuy:()=>{if(!S.arts.length||!S.fours.length)return toast('أضف على الأقل سلعة ومورد قبل الشراء');bh={f:S.fours[0].id,d:D2,m:'كريدي',num:'',ech:today()};buy=[{aid:S.arts[0].id,q:1,pa:S.arts[0].pal??S.arts[0].pa}];openM(buyHTML())},
