@@ -251,29 +251,32 @@ const ITEMS={window:{ar:'شرجم',fr:'Fenêtre',def:{x:100,w:100,y:105,h:110}},
  sink:{ar:'الماجل (الما)',fr:'Évier',def:{x:100,w:80}},cooker:{ar:'البوتاغاز / الفرن',fr:'Plaque',def:{x:200,w:60}},fridge:{ar:'الثلاجة',fr:'Frigo',def:{x:0,w:70,h:185}}};
 
 /* ================= CATALOGUE (أثمنة تجريبية) ================= */
-const CATS={hinge:'مفاصل',hingeC:'مفاصل القنت',slide:'سلايس التيروارات',handle:'مقابض',gola:'Profil Gola',lift:'سيستيم الباب اللي كيطلع',
- foot:'رجلين',plinth:'Plinthe',clip:'Clips plinthe',hanger:'تعليق الصنادق',rail:'Rail التعليق',shelfPin:'Taquets الرفوف',confirmat:'Vis confirmat',
- screwBox:'براغي 4x16',plug:'شوفيات + براغي',cornerB:'سيستيم القنت الميت',carousel:'Carrousel القنت',sink:'حماية الماجل',bin:'الزبل',
+const CATS={hinge:'الشارنيير',hingeC:'شارنيير القنت',slideS:'سكة تيروار صغير',slideM:'سكة تيروار متوسط',slideL:'سكة تيروار كبير',handle:'مقابض',gola:'Profil Gola',lift:'الكومبا (الباب اللي كيطلع)',
+ foot10:'رجلين 10 سم',foot15:'رجلين 15 سم',plinth:'Plinthe',clip:'Clips plinthe',hanger:'تعليق الصنادق',rail:'Rail التعليق',shelfPin:'Taquets الرفوف',vis564:'فيس التركيب 5×64',vis34:'فيس الصومبلاج 34',
+ plug:'شوفيات + براغي',cornerB:'سيستيم القنت الميت',carousel:'Carrousel القنت',sink:'حماية الماجل',bin:'الزبل',
  bottle:'Porte-bouteilles',pantry:'Colonne coulissante',fridgeKit:'Kit الثلاجة',dwKit:'Kit اللافيزيل',led:'LED تحت الصنادق',ledDrv:'Transfo LED',
  ledSw:'Interrupteur LED',joint:'Joint plan de travail',junction:'Jonction plan de travail',endcap:'Embouts plan',spot:'Spots الكاسكيطة',cqBracket:'زوايا تثبيت الكاسكيطة',glassDoor:'بيبان الزاج (كادر ألومنيوم)',hingeAlu:'مفاصل بيبان الألومنيوم'};
 const LV={eco:'Économique',mid:'Moyen de gamme',high:'Haut de gamme'};
 const LVA={eco:'إيكونومي',mid:'موين گام',high:'هوت گام'};
 function defCatalog(){
  const D=[
- ['hinge','pc','Charnière 110° clip standard',4,'Charnière 110° frein intégré',9,'Blum CLIP top BLUMOTION 110°',38],
+ ['hinge','pc','Charnière 3D',8,'Charnière 3D qualité supérieure',15,'Charnière Blum CLIP top BLUMOTION',38],
  ['hingeC','pc','Charnière d’angle 135°',9,'Charnière 165° avec frein',22,'Blum CLIP top 155° BLUMOTION',85],
- ['slide','jeu','Coulisses à billes 45 mm (paire)',35,'Boîte métallique double paroi soft-close',160,'Blum TANDEMBOX antaro',520],
+ ['slideS','jeu','Tandembox standard sans tige',110,'Tandembox Slim H 86 (9 cm)',160,'Blum TANDEMBOX sans tige',520],
+ ['slideM','jeu','Tandembox standard avec tige',130,'Tandembox Slim H 167 (17 cm)',190,'Blum TANDEMBOX avec tige',600],
+ ['slideL','jeu','Tandembox standard avec tige',130,'Tandembox Slim H 199 (20 cm)',210,'Blum TANDEMBOX avec tige',600],
  ['handle','pc','Poignée aluminium 128 mm',8,'Poignée inox 160 mm',18,'Poignée design 192 mm noir mat',45],
  ['gola','m','Profil gola aluminium',60,'Profil gola aluminium anodisé',70,'Profil gola premium noir',95],
- ['lift','kit','Vérins à gaz 100 N (paire)',30,'Compas relevable avec frein',120,'Blum AVENTOS HK top',690],
- ['foot','pc','Pied plastique réglable 100 mm',3,'Pied renforcé réglable 100–150 mm',5,'Pied réglable premium',9],
+ ['lift','kit','Compas à gaz (paire)',30,'Compas à gaz qualité supérieure (paire)',80,'Compas Blum AVENTOS',690],
+ ['foot10','pc','Pied réglable 10 cm',3,'Pied réglable 10 cm renforcé',5,'Pied réglable 10 cm premium',9],
+ ['foot15','pc','Pied réglable 15 cm',4,'Pied réglable 15 cm renforcé',6,'Pied réglable 15 cm premium',10],
  ['plinth','m','Plinthe PVC aspect alu 100 mm',25,'Plinthe aluminium 100 mm',35,'Plinthe aluminium brossé',55],
  ['clip','pc','Clip plinthe',1,'Clip plinthe renforcé',1.5,'Clip plinthe premium',2],
  ['hanger','pc','Suspente meuble haut',4,'Suspente réglable',8,'Suspente réglable renforcée',15],
  ['rail','m','Rail de suspension',15,'Rail de suspension galvanisé',18,'Rail de suspension renforcé',25],
  ['shelfPin','pc','Taquet étagère',.3,'Taquet étagère métal',.5,'Taquet anti-basculement',1.2],
- ['confirmat','pc','Vis confirmat 7x50',.3,'Vis confirmat 7x50',.3,'Vis confirmat 7x50 zinguée',.4],
- ['screwBox','boîte','Boîte vis 4x16 (200)',15,'Boîte vis 4x16 (200)',15,'Boîte vis Euro 6,3x13 (200)',25],
+ ['vis564','pc','Vis 5×64 (montage caisson)',.3,'Vis 5×64 (montage caisson)',.3,'Vis 5×64 (montage caisson)',.3],
+ ['vis34','pc','Vis 34 mm (assemblage entre caissons)',.2,'Vis 34 mm (assemblage entre caissons)',.2,'Vis 34 mm (assemblage entre caissons)',.2],
  ['plug','pc','Cheville + vis 8 mm',.8,'Cheville + vis 8 mm',.8,'Cheville + vis 8 mm inox',1],
  ['cornerB','kit','Plateau tournant 3/4',180,'Demi-lune (paire) avec frein',650,'Magic corner soft-close',2400],
  ['carousel','kit','Carrousel 3/4 plastique',220,'Carrousel 3/4 métal',480,'Carrousel 3/4 chromé premium',950],
@@ -297,13 +300,13 @@ function defCatalog(){
  D.forEach(([cat,unit,n1,p1,n2,p2,n3,p3])=>[['eco',n1,p1],['mid',n2,p2],['high',n3,p3]].forEach(([lvl,name,price])=>out.push({id:id++,cat,lvl,name,ref:'',price,unit,img:''})));
  return out;
 }
-function defSettings(){return {kerf:4,trim:10,sheetC:{w:2800,h:2070},sheetF:{w:2800,h:2070},sheetB:{w:2440,h:1220},assembly:'between',top:'rails',railW:100,gap:3,backT:3,grain:false,
+function defSettings(){return {kerf:4,trim:10,sheetC:{w:2800,h:2100},sheetF:{w:2800,h:1220},sheetB:{w:2800,h:2100},matC:'mdf',matF:'hg',assembly:'between',top:'rails',railW:100,gap:3,backT:5,grain:false,
  pC:480,pF:650,pB:110,pCh:4,shopTel:'',fee3d:300}}
 function sampleProject(){
  const c=(wall,row,t,w)=>({id:Math.random().toString(36).slice(2,9),wall,row,t,w});
  return {id:'p'+Date.now(),name:'Cuisine L — exemple',date:today(),no:1,shape:'L',ceiling:260,aisle:120,
   walls:[{len:430},{len:290}],
-  dims:{feet:10,baseH:72,baseD:58,wt:4,wallH:72,wallD:35,wallY:145,tallH:214,hoodH:36},
+  dims:{feet:10,baseH:75,baseD:58,wt:4,wallH:70,wallD:35,wallY:145,tallH:214,hoodH:36},
   items:[{k:'window',wall:0,x:115,w:100,y:105,h:110},{k:'sink',wall:0,x:125,w:70},{k:'cooker',wall:1,x:150,w:60},{k:'fridge',wall:0,x:0,w:60,h:185}],
   cabs:[c(0,'base','t_fridgeN',60),c(0,'base','b_dr3',60),c(0,'base','b_sink',80),c(0,'base','b_dw',60),c(0,'base','b_d2',80),c(0,'base','b_cL',90),
    c(0,'wall','w_d1',50),c(0,'wall','w_gap',110),c(0,'wall','w_d2',80),c(0,'wall','w_lift',60),c(0,'wall','w_cL',70),
@@ -322,6 +325,10 @@ let DB=null;
 try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||!Array.isArray(DB.projects)||!DB.projects.length){DB={user:null,settings:defSettings(),catalog:defCatalog(),projects:[sampleProject()],cur:0}}
 DB.settings=Object.assign(defSettings(),DB.settings||{});
+if((DB.setV||0)<2){const S=DB.settings,is=(o,w,h)=>o&&o.w===w&&o.h===h;if(is(S.sheetC,2800,2070))S.sheetC={w:2800,h:2100};if(is(S.sheetF,2800,2070))S.sheetF={w:2800,h:1220};if(is(S.sheetB,2440,1220))S.sheetB={w:2800,h:2100};if(S.backT==3)S.backT=5;
+ const gone=new Set(['slide','foot','confirmat','screwBox','hinge','lift']);DB.catalog=(DB.catalog||[]).filter(i=>!gone.has(i.cat));
+ DB.projects.forEach(p=>{if(!p.dims)return;if(p.dims.baseH===72&&p.dims.feet===10)p.dims.baseH=75;if(p.dims.wallH===72)p.dims.wallH=70;if(p.lvo){delete p.lvo.slide;delete p.lvo.foot}});DB.setV=2}
+DB.catalog=DB.catalog.filter(i=>CATS[i.cat]);
 {const have=new Set(DB.catalog.map(i=>i.cat+'|'+i.lvl));let mx=Math.max(0,...DB.catalog.map(i=>+i.id||0));defCatalog().forEach(i=>{if(!have.has(i.cat+'|'+i.lvl))DB.catalog.push({...i,id:++mx})})}
 DB.projects.forEach(p=>{if(!p.casq)p.casq={on:true,mat:'F',spots:false};if(!p.casq.type)p.casq.type='boxes';if(!p.casq.depth)p.casq.depth='wall';if(p.casq.deco==null)p.casq.deco=true;p.cabs.forEach(c=>{if(c.t==='t_fridge')c.t='t_fridgeN'});if(p.col&&!p.col.k)p.col.k='none';if(p.lines)p.lines=p.lines.filter(l=>!(l.d==='Plan de travail'&&l.p===450));if(p.col&&!p.col.h)p.col.h='#2b2d30'});
 if(DB.cur>=DB.projects.length)DB.cur=0;
@@ -481,13 +488,13 @@ function accQty(p,lay){
   let hadWt=false;
   [...L.B,...L.W,...L.C].forEach(o=>{
    const c=o.c,t=TY[c.t],{f}=facades(c,d),row=t.row,low=row==='b'||row==='t';
-   if(!t.noCarc){a('confirmat',row==='t'||t.corner?12:8);if(low)a('foot',c.w>=90||t.corner?6:4);if(t.shelves&&!t.open)a('shelfPin',4*t.shelves);if(t.open)a('shelfPin',4*t.shelves);if(row==='c')a('cqBracket',4);if(row==='w'){a('hanger',t.corner?3:2);a('plug',t.corner?3:2)}}
+   if(!t.noCarc){a('vis564',row==='t'||t.corner?12:8);if(low)a(d.feet>=15?'foot15':'foot10',c.w>=90||t.corner?6:4);if(t.shelves&&!t.open)a('shelfPin',4*t.shelves);if(t.open)a('shelfPin',4*t.shelves);if(row==='c')a('cqBracket',4);if(row==='w'){a('hanger',t.corner?3:2);a('plug',t.corner?3:2)}}
    const golaRow=gola&&low;
    f.forEach(x=>{
     if(x.k==='door'&&x.glass){a('hingeAlu',x.h<=90?2:3);a('glassDoor',x.w*x.h/10000);a('handle',1)}
     else if(x.k==='door'){if(t.f==='diag')a('hingeC',2);else a('hinge',x.h<=90?2:x.h<=160?3:x.h<=200?4:5);if(!golaRow)a('handle',1)}
     if(x.k==='lift'){a('hinge',2);a('lift',1);a('handle',1)}
-    if(x.k==='drawer'){a('slide',1);if(!golaRow)a('handle',1)}
+    if(x.k==='drawer'){a(slideCat(x.h),1);if(!golaRow)a('handle',1)}
     if(x.k==='pull'&&!golaRow)a('handle',1);
     if(x.k==='dw'){a('dwKit',1);if(!golaRow)a('handle',1)}
    });
@@ -499,17 +506,17 @@ function accQty(p,lay){
    if(row==='w'&&!t.gap&&!t.fill&&!t.hood)led+=c.w;if(row==='w'&&!t.gap)rail+=c.w;
   });
   if(hadWt)runs++;
+  [L.B,L.W,L.C].forEach(R=>{const real=R.filter(o=>{const t=TY[o.c.t];return !t.gap&&!t.noCarc});for(let i=1;i<real.length;i++)if(Math.abs(real[i].x-(real[i-1].x+real[i-1].w))<1)a('vis34',TY[real[i].c.t].row==='c'?2:4)});
  });
  const corners=p.shape==='L'?1:p.shape==='U'?2:0;
- if(plin)a('plinth',r1(plin/100*1.05));if(q.foot)a('clip',Math.ceil(q.foot/2));
+ if(plin)a('plinth',r1(plin/100*1.05));{const ft=(q.foot10||0)+(q.foot15||0);if(ft)a('clip',Math.ceil(ft/2))}
  if(rail)a('rail',r1(rail/100));if(led){a('led',r1(led/100));a('ledDrv',1);a('ledSw',1)}
  const CQ=casqRuns(p,lay),cqb=sum(lay.map(L=>sum(L.C.filter(o=>!TY[o.c.t].gap).map(o=>o.w))));if(CQ.length||cqb){const tl=sum(CQ.map(r=>r.len))+cqb;a('cqBracket',CQ.reduce((n,r)=>n+Math.max(4,Math.ceil(r.len/40)*2),0));
   if(p.casq.spots){a('spot',Math.max(2,Math.round(tl/60)));if(!q.ledDrv)a('ledDrv',1);if(!q.ledSw)a('ledSw',1)}}
  if(q.gola)q.gola=r1(q.gola);if(q.glassDoor)q.glassDoor=Math.round(q.glassDoor*100)/100;
- const scr=(q.hinge||0)*4+(q.hingeAlu||0)*4+(q.hingeC||0)*4+(q.slide||0)*12+(q.handle||0)*2+(q.lift||0)*8;
- if(scr)a('screwBox',Math.max(1,Math.ceil(scr/200)));
  return q;
 }
+function slideCat(h){return h<=18?'slideS':h<=28?'slideM':'slideL'}
 function priceOf(cat,lvl){const it=DB.catalog.find(i=>i.cat===cat&&i.lvl===lvl)||DB.catalog.find(i=>i.cat===cat);return it||{name:CATS[cat],price:0,unit:'pc',img:''}}
 function accLines(p,q,force){return Object.keys(CATS).filter(k=>q[k]>0).map(cat=>{const lvl=force||lvlFor(p,cat),it=priceOf(cat,lvl);return {cat,lvl,it,q:q[cat],tot:q[cat]*(+it.price||0)}})}
 const sum=a=>a.reduce((s,x)=>s+x,0);
@@ -525,19 +532,17 @@ function cabParts(o,p,S){
   add('C','Dessous',between?inner:W,D,1,1);
   if(isW||t.row==='t'||S.top==='full'||t.f==='diag')add('C','Dessus',isW?(between?inner:W):inner,D,1,1);
   else add('C','Traverse',inner,S.railW,2,1);
-  if(!t.noBack)add('B','Dos',H-4,W-4,1,0);
+  if(!t.noBack){if(S.backT>=16)add('C','Dos 19 mm (entre les côtés)',H-(isW?2*T:T),inner,1,0);else add('B','Dos',H-4,W-4,1,0)}
   if(t.shelves)add('C','Étagère',inner-2,D-20-S.backT,t.shelves,t.open?1:1);
-  if(t.corner==='L'||t.corner==='diag'){add('C','Complément angle (dessous/dessus)',W-D,D,2,0);add('C','Côté',isW?(between?H:H-2*T):(between?H:H-T),D,1,1);add('B','Dos angle',H-4,W-D-4,1,0)}
+  if(t.corner==='L'||t.corner==='diag'){add('C','Complément angle (dessous/dessus)',W-D,D,2,0);add('C','Côté',isW?(between?H:H-2*T):(between?H:H-T),D,1,1);if(S.backT>=16)add('C','Dos angle 19 mm',H-(isW?2*T:T),W-D-T,1,0);else add('B','Dos angle',H-4,W-D-4,1,0)}
   if(t.f==='oven'||t.f==='tOven')add('C','Tablette four',inner,D-20,t.f==='tOven'?2:1,1);
  }
- const lv=lvlFor(p,'slide');
  facades(c,d).f.forEach(f=>{
   if(f.k==='niche'||f.glass)return;
   let fw=f.w*10;if(f.diag)fw=Math.round((c.w-bx.D)*10*1.414);
   add('F',t.cpanel?'Casquette — panneau fixe':FN[f.k],f.h*10-g,fw-g,1,15);
   if(f.k==='drawer'){const sl=Math.max(250,Math.min(500,Math.floor((D-40)/50)*50));
-   if(lv==='eco'){const hb=Math.max(60,Math.min(f.h*10-40,180));add('C','Côté tiroir',sl,hb,2,1);add('C','Avant/arrière tiroir',inner-26-2*T,hb-12,2,1);add('B','Fond tiroir',inner-26,sl,1,0)}
-   else{add('C','Dos tiroir',inner-87,f.h*10>200?167:84,1,1);add('C','Fond tiroir',inner-75,sl-10,1,0)}}
+   const sc=slideCat(f.h);add('C','Dos tiroir',inner-87,sc==='slideS'?84:sc==='slideM'?135:167,1,1);add('C','Fond tiroir',inner-75,sl-10,1,0)}
  });
  if(t.cpanel)add('C','Casquette — tasseau de fixation',W,80,1,0);
  if(t.f==='cL')add('F','Porte angle (2e battant)',H-g,(c.w-bx.D)*10-g,1,15);
@@ -584,8 +589,9 @@ function debit(p){
  ch.C=Math.ceil(ch.C*1.1);ch.F=Math.ceil(ch.F*1.1);
  return {lay,parts,res,ch};
 }
-const MAT={C:'Caisson — mélaminé 18 mm',F:'Façades 18 mm',B:'Dos / fonds — HDF'};
-const MATA={C:'الصندوق (Caisson) 18 ملم',F:'الوجوه (Façades) 18 ملم',B:'الظهر (HDF)'};
+const MC={mdf:'MDF 18 mm',latte:'Latté 18 mm'},MF={hg:'High gloss 18 mm',mdf:'MDF décor 18 mm'};
+const MAT=new Proxy({},{get:(o,m)=>{const S=DB.settings;return m==='C'?'Caisson — '+MC[S.matC||'mdf']:m==='F'?'Façades — '+MF[S.matF||'hg']:'Dos / fonds — MDF '+S.backT+' mm'}});
+const MATA=new Proxy({},{get:(o,m)=>{const S=DB.settings;return m==='C'?'الصندوق — '+MC[S.matC||'mdf']:m==='F'?'البيبان — '+MF[S.matF||'hg']:'الظهر والقاع — MDF '+S.backT+' ملم'}});
 
 /* ================= DRAWINGS ================= */
 function frontLines(x,y,w,h,f,g,Y){
@@ -706,10 +712,10 @@ function s1(){
   <h3>الحيوط</h3><div class="row">${p.walls.map((w,k)=>num(`walls.${k}.len`,w.len,`الحيط ${LET[k]}${p.shape==='P'&&k===1?' (الجزيرة)':''}`,'سم','min="30" max="1200"')).join('')}
   ${num('ceiling',p.ceiling,'العلو ديال السقف','سم')}${p.shape==='P'?num('aisle',p.aisle,'المسافة بين الجوج','سم'):''}</div>
   <details style="margin-top:8px"><summary>العبار العادية ديال الصنادق (معمرين، تقدر تبدلهم)</summary><div class="row">
-  ${num('dims.baseH',d.baseH,'علو الصندوق التحتاني','سم')}${num('dims.baseD',d.baseD,'عمق التحتاني','سم')}${num('dims.feet',d.feet,'علو الرجلين / plinthe','سم')}
-  ${num('dims.wt',d.wt,'سماكة الرخام','سم')}${num('dims.wallH',d.wallH,'علو الفوقاني','سم')}${num('dims.wallD',d.wallD,'عمق الفوقاني','سم')}
+  <label class="fld"><span>الرجلين</span><select data-k="dims.feet" data-n="1"><option value="10" ${d.feet!=15?'selected':''}>10 سم (الصندوق 75)</option><option value="15" ${d.feet==15?'selected':''}>15 سم (الصندوق 70)</option></select></label>${num('dims.baseH',d.baseH,'علو الصندوق التحتاني','سم')}${num('dims.baseD',d.baseD,'عمق التحتاني','سم')}
+  ${num('dims.wt',d.wt,'سماكة الرخام','سم')}${num('dims.wallH',d.wallH,'علو الفوقاني (60–70)','سم')}${num('dims.wallD',d.wallD,'عمق الفوقاني','سم')}
   ${num('dims.wallY',d.wallY,'الفوقاني كيبدا من الأرض','سم')}${num('dims.tallH',d.tallH,'علو الـ colonne','سم')}${num('dims.hoodH',d.hoodH,'علو كاسية الشفاط','سم')}</div>
-  <p class="note">علو الرخام دابا: <b>${d.feet+d.baseH+d.wt} سم</b> · الفراغ بين الرخام والفوقاني: <b>${d.wallY-(d.feet+d.baseH+d.wt)} سم</b>${d.wallY-(d.feet+d.baseH+d.wt)<50?' <span class="pill">قليل، العادي 55–65</span>':''}</p></details></div>
+  ${p.casq.on&&(+p.ceiling||260)-(d.wallY+d.wallH)<30&&d.wallH>60?`<div class="warn">الكاسكيطة صغيرة (${(+p.ceiling||260)-(d.wallY+d.wallH)} سم). <button class="btn k" data-act="wall60">صغّر الفوقانيين لـ 60 سم</button></div>`:''}<p class="note">علو الرخام دابا: <b>${d.feet+d.baseH+d.wt} سم</b> · الفراغ بين الرخام والفوقاني: <b>${d.wallY-(d.feet+d.baseH+d.wt)} سم</b>${d.wallY-(d.feet+d.baseH+d.wt)<50?' <span class="pill">قليل، العادي 55–65</span>':''}</p></details></div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">الكاسكيطة (بين الصنادق الفوقانية والسقف)</h3>
   <div class="row"><label class="fld"><span>الكاسكيطة</span><select data-k="casq.on" data-b="1"><option value="1" ${p.casq.on?'selected':''}>كاينة</option><option value="0" ${!p.casq.on?'selected':''}>ما كايناش</option></select></label>
   ${p.casq.on?`<label class="fld"><span>النوع</span><select data-k="casq.type"><option value="boxes" ${p.casq.type==='boxes'?'selected':''}>فيها صنادق (كيتحلو)</option><option value="closed" ${p.casq.type!=='boxes'?'selected':''}>مسدودة (بوندو)</option></select></label>
@@ -771,23 +777,25 @@ function sheetSVG(s,sheet,S,parts){
 }
 function s3(){
  const p=P(),S=DB.settings,D=debit(p),r=D.res,tot=m=>r[m].sheets.length;
- const sel=(k,v)=>`<select data-k="${k}" data-n="1">${[[2800,2070],[2440,1220],[2750,1830],[2800,1220]].map(([w,h])=>`<option value="${w}x${h}" ${v.w===w&&v.h===h?'selected':''}>${w} × ${h}</option>`).join('')}<option value="custom" ${[[2800,2070],[2440,1220],[2750,1830],[2800,1220]].some(([w,h])=>v.w===w&&v.h===h)?'':'selected'}>عبار آخر</option></select>`;
+ const SZ=[[2800,2100],[2800,1220],[2800,2070],[2440,1220]];const sel=(k,v)=>`<select data-k="${k}" data-n="1">${SZ.map(([w,h])=>`<option value="${w}x${h}" ${v.w===w&&v.h===h?'selected':''}>${w} × ${h}</option>`).join('')}<option value="custom" ${SZ.some(([w,h])=>v.w===w&&v.h===h)?'':'selected'}>عبار آخر</option></select>`;
  const shF=(m,lb)=>{const v=S['sheet'+m];return `<div class="fld"><span>${lb}</span>${sel('S.sheet'+m+'.sz',v)}<div class="row" style="margin-top:4px">${num('S.sheet'+m+'.w',v.w,'الطول','ملم')}${num('S.sheet'+m+'.h',v.h,'العرض','ملم')}</div></div>`};
  const bad=[...r.C.bad,...r.F.bad,...r.B.bad];
  const chBtn=(e,b,lb)=>`<button class="${e.ch&b?'on':''}" data-act="ch:${e.key}:${b}" aria-label="chant ${lb}" title="${lb}">${lb}</button>`;
  return `<h1>3. الديبيتاج</h1><p class="sub">التطبيق حسب القطع ديال كل صندوق، وشحال من ورقة خاصك، ورسم التقطيع. العبار هنا بالملم. التعديلات تحت.</p>
  <div class="kp"><div><span>أوراق الصندوق</span><b>${tot('C')}</b><span>${S.sheetC.w}×${S.sheetC.h}</span></div><div><span>أوراق الوجوه</span><b>${tot('F')}</b><span>${S.sheetF.w}×${S.sheetF.h}</span></div>
- <div><span>أوراق الظهر HDF</span><b>${tot('B')}</b><span>${S.sheetB.w}×${S.sheetB.h}</span></div><div><span>Chant (صندوق / وجوه)</span><b>${D.ch.C} / ${D.ch.F} م</b><span>مع 10% زيادة</span></div>
+ <div><span>أوراق الظهر MDF ${S.backT}</span><b>${tot('B')}</b><span>${S.sheetB.w}×${S.sheetB.h}</span></div><div><span>Chant (صندوق / وجوه)</span><b>${D.ch.C} / ${D.ch.F} م</b><span>مع 10% زيادة</span></div>
  <div><span>عدد القطع</span><b>${sum(D.parts.map(x=>x.q))}</b><span>${D.parts.length} عبار مختلفين</span></div></div>
  ${bad.length?`<div class="warn">كاين ${bad.length} قطعة كبر من الورقة: ${bad.map(b=>'#'+b.no).join('، ')}. بدل العبار ديال الورقة.</div>`:''}
  <details class="card" style="margin:10px 0"><summary>⚙️ التعديل: عبار الورقة والتقطيع والتركيب</summary>
-  <div class="row">${shF('C','ورقة الصندوق')}${shF('F','ورقة الوجوه')}${shF('B','ورقة الظهر')}</div>
+  <div class="row"><label class="fld"><span>الصندوق مصاوب بـ</span><select data-k="S.matC"><option value="mdf" ${S.matC!=='latte'?'selected':''}>MDF 18</option><option value="latte" ${S.matC==='latte'?'selected':''}>لاطي (Latté) 18</option></select></label>
+  <label class="fld"><span>البيبان مصاوبين بـ</span><select data-k="S.matF"><option value="hg" ${S.matF!=='mdf'?'selected':''}>هايغلوس (280×122)</option><option value="mdf" ${S.matF==='mdf'?'selected':''}>MDF ديكور (280×210)</option></select></label>
+  <label class="fld"><span>الظهر (الدريير)</span><select data-k="S.backT" data-n="1">${[5,8,19].map(v=>`<option value="${v}" ${S.backT==v?'selected':''}>MDF ${v} ملم</option>`).join('')}</select></label></div>
+  <div class="row">${shF('C','ورقة الصندوق')}${shF('F','ورقة البيبان')}${shF('B','ورقة الظهر')}</div>
   <div class="row">${num('S.kerf',S.kerf,'المنشار (trait de scie)','ملم')}${num('S.trim',S.trim,'الحاشية ديال الورقة','ملم')}${num('S.gap',S.gap,'الفراغ بين البيبان (jeu)','ملم')}${num('S.railW',S.railW,'عرض الترابة','ملم')}
   <label class="fld"><span>تركيب الصندوق</span><select data-k="S.assembly"><option value="between" ${S.assembly==='between'?'selected':''}>القاع بين الجوانب</option><option value="over" ${S.assembly==='over'?'selected':''}>الجوانب فوق القاع</option></select></label>
   <label class="fld"><span>فوق الصندوق التحتاني</span><select data-k="S.top"><option value="rails" ${S.top==='rails'?'selected':''}>جوج ترابات</option><option value="full" ${S.top==='full'?'selected':''}>لوح كامل</option></select></label>
-  <label class="fld"><span>الظهر</span><select data-k="S.backT" data-n="1"><option value="3" ${S.backT==3?'selected':''}>HDF 3 ملم</option><option value="5" ${S.backT==5?'selected':''}>HDF 5 ملم</option></select></label>
   <label class="fld"><span>عرق الخشب فالوجوه</span><select data-k="S.grain" data-b="1"><option value="0" ${!S.grain?'selected':''}>بلا عرق (يقدر يدور)</option><option value="1" ${S.grain?'selected':''}>فيه عرق (ما يدورش)</option></select></label></div>
-  <p class="note">التيروارات: إلا ختاريتي سلايس «إيكونومي» فالخطوة 4، التطبيق كيحسب صندوق التيروار بالخشب. فالمستويات الأخرى كيحسب غير الظهر والقاع (سيستيم ميتاليك). العبار ديال التيروار تقريبية، تأكد منها مع السيستيم اللي غادي تخدم بيه.</p>
+  <p class="note">التيروارات بالطونديم بوكس: كيتحسب غير الظهر والقاع ديال التيروار. التيروار الصغير (البيبة حتى 18 سم) سكة 9، المتوسط (حتى 28 سم) سكة 17، الكبير سكة 20. العبار تقريبية، تأكد منها مع السكة اللي غادي تخدم بيها. الظهر 19 ملم كيتحسب مع ورقة الصندوق (بين الجوانب).</p>
  </details>
  <div class="row" style="margin:8px 0"><button class="btn k" data-act="copyCut">نسخ لائحة القطع</button><a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(cutText(p,D))}" target="_blank" rel="noopener">صيفط الديبيتاج فالواتساب</a></div>
  ${['C','F','B'].map(m=>{const ps=D.parts.filter(x=>x.mat===m);if(!ps.length)return '';return `<h2>${MATA[m]} — ${r[m].sheets.length} ورقة</h2>
@@ -821,7 +829,7 @@ function s4(){
 /* ================= STEP 5 ================= */
 function devisData(p){
  const S=DB.settings,lay=layout(p),q=accQty(p,lay),m=1+(+p.margin||0)/100,D=p.panels?debit(p):null,lines=[];
- if(D){[['C',S.pC,'Panneaux caisson mélaminé 18 mm'],['F',S.pF,'Panneaux façades 18 mm'],['B',S.pB,'Panneaux dos HDF']].forEach(([k,pr,n])=>{const c=D.res[k].sheets.length;if(c)lines.push({d:`${n} (${D.res[k].sheet.w}×${D.res[k].sheet.h})`,q:c,u:'feuille',p:+pr||0})});
+ if(D){[['C',S.pC,'Panneaux '+MAT.C],['F',S.pF,'Panneaux '+MAT.F],['B',S.pB,'Panneaux '+MAT.B]].forEach(([k,pr,n])=>{const c=D.res[k].sheets.length;if(c)lines.push({d:`${n} (${D.res[k].sheet.w}×${D.res[k].sheet.h})`,q:c,u:'feuille',p:+pr||0})});
   const ch=D.ch.C+D.ch.F;if(ch)lines.push({d:'Chant (bande de chant)',q:ch,u:'m',p:+S.pCh||0})}
  p.lines.forEach(l=>lines.push({d:l.d,q:+l.q||0,u:'',p:+l.p||0}));
  const other=sum(lines.map(l=>l.q*l.p));
@@ -839,7 +847,7 @@ function s5(){
   <label class="fld"><span>اللوح فالـ Devis</span><select data-k="panels" data-b="1"><option value="1" ${p.panels?'selected':''}>زيد الأوراق و chant أوتوماتيكياً</option><option value="0" ${!p.panels?'selected':''}>لا</option></select></label>
   <label class="fld"><span>العرض للكليان</span><select data-k="showDetail" data-b="1"><option value="1" ${p.showDetail?'selected':''}>الإكسسوارات بالتفصيل</option><option value="0" ${!p.showDetail?'selected':''}>المجموع غير</option></select></label>
   <label class="fld"><span>TVA</span><select data-k="tva" data-b="1"><option value="0" ${!p.tva?'selected':''}>بلا TVA</option><option value="1" ${p.tva?'selected':''}>TVA 20%</option></select></label></div>
-  ${p.panels?`<p class="note">ثمن الورقة ديالك كيتبدل من «الإعدادات»: صندوق ${fmt0(DB.settings.pC)}، وجوه ${fmt0(DB.settings.pF)}، HDF ${fmt0(DB.settings.pB)}، chant ${fmt(DB.settings.pCh)}/م.</p>`:''}
+  ${p.panels?`<p class="note">ثمن الورقة ديالك كيتبدل من «الإعدادات»: صندوق ${fmt0(DB.settings.pC)}، وجوه ${fmt0(DB.settings.pF)}، الظهر ${fmt0(DB.settings.pB)}، chant ${fmt(DB.settings.pCh)}/م.</p>`:''}
   <h3>سطور ديالك (اليد العاملة، النقل…)</h3>
   ${p.lines.map((l,i)=>`<div class="it" style="grid-template-columns:minmax(0,2fr) 80px 110px auto">${txt(`lines.${i}.d`,l.d,'الوصف')}${num(`lines.${i}.q`,l.q,'العدد')}${num(`lines.${i}.p`,l.p,'الثمن','DH')}<button class="btn s" data-act="delLine:${i}" aria-label="مسح">✕</button></div>`).join('')}
   <button class="btn s" data-act="addLine" style="margin-top:8px">+ زيد سطر</button>
@@ -1039,8 +1047,8 @@ function build3D(resetCam){
 }
 
 /* ================= DOSSIER / SHOP ================= */
-const USE={hinge:'Portes des caissons',hingeC:'Portes d’angle',slide:'Tiroirs',handle:'Portes et tiroirs',gola:'Ouverture sans poignée',lift:'Portes relevantes',foot:'Pieds des meubles bas',plinth:'Habillage du bas',hanger:'Fixation des meubles hauts',cornerB:'Meuble d’angle',carousel:'Meuble d’angle',sink:'Meuble sous-évier',bin:'Tri des déchets',bottle:'Rangement bouteilles',pantry:'Colonne de rangement',fridgeKit:'Réfrigérateur intégré',dwKit:'Lave-vaisselle intégré',led:'Éclairage du plan de travail',ledDrv:'Alimentation LED',ledSw:'Commande de l’éclairage',junction:'Jonction du plan d’angle',joint:'Étanchéité du plan',endcap:'Finition du plan',spot:'Éclairage de la casquette',glassDoor:'Portes vitrées des meubles hauts',hingeAlu:'Portes vitrées'};
-const SMALL=['confirmat','screwBox','plug','clip','shelfPin','rail','cqBracket'];
+const USE={hinge:'Portes des caissons',hingeC:'Portes d’angle',slideS:'Petits tiroirs',slideM:'Tiroirs moyens',slideL:'Grands tiroirs',handle:'Portes et tiroirs',gola:'Ouverture sans poignée',lift:'Portes relevantes',foot10:'Pieds des meubles bas',foot15:'Pieds des meubles bas',vis564:'Montage des caissons',vis34:'Assemblage entre caissons',plinth:'Habillage du bas',hanger:'Fixation des meubles hauts',cornerB:'Meuble d’angle',carousel:'Meuble d’angle',sink:'Meuble sous-évier',bin:'Tri des déchets',bottle:'Rangement bouteilles',pantry:'Colonne de rangement',fridgeKit:'Réfrigérateur intégré',dwKit:'Lave-vaisselle intégré',led:'Éclairage du plan de travail',ledDrv:'Alimentation LED',ledSw:'Commande de l’éclairage',junction:'Jonction du plan d’angle',joint:'Étanchéité du plan',endcap:'Finition du plan',spot:'Éclairage de la casquette',glassDoor:'Portes vitrées des meubles hauts',hingeAlu:'Portes vitrées'};
+const SMALL=['vis564','vis34','plug','clip','shelfPin','rail','cqBracket'];
 const mainShot=p=>(p.shots&&p.shots[0])||p.img||'';
 function doPrint(sel){const el=$(sel);if(!el)return;const a=$('#printArea');a.innerHTML=el.outerHTML;try{window.print()}catch(e){}setTimeout(()=>{a.innerHTML=''},1500)}
 function grab(){R3.r.render(R3.sc,R3.cam);return R3.r.domElement.toDataURL('image/jpeg',.82)}
@@ -1149,7 +1157,7 @@ function projectsModal(){
 function settingsModal(){
  const S=DB.settings,U=DB.user||{};
  modal(`<h1>الإعدادات</h1><h3>المعلومات ديالي (كيخرجو فالـ Devis)</h3><div class="row">${txt('U.name',U.name,'الاسم')}${txt('U.tel',U.tel,'الهاتف')}${txt('U.city',U.city,'المدينة')}${txt('U.shop',U.shop,'اسم الورشة')}</div>
- <h3>الأثمنة ديالي ديال اللوح (للـ Devis ديال الكليان)</h3><div class="row">${num('S.pC',S.pC,'ورقة الصندوق','DH')}${num('S.pF',S.pF,'ورقة الوجوه','DH')}${num('S.pB',S.pB,'ورقة HDF','DH')}${num('S.pCh',S.pCh,'Chant للمتر','DH')}</div>
+ <h3>الأثمنة ديالي ديال اللوح (للـ Devis ديال الكليان)</h3><div class="row">${num('S.pC',S.pC,'ورقة الصندوق','DH')}${num('S.pF',S.pF,'ورقة الوجوه','DH')}${num('S.pB',S.pB,'ورقة الظهر','DH')}${num('S.pCh',S.pCh,'Chant للمتر','DH')}</div>
  <h3>الداتا</h3><p class="note">كلشي محفوظ فهاد التيليفون. نسخ الداتا وحطها فالواتساب ديالك باش ما تضيعش.</p>
  <div class="row"><button class="btn k" data-act="exportData">نسخ الداتا</button><button class="btn" data-act="importData">رجّع الداتا</button></div><textarea id="io" rows="4" style="margin-top:8px;display:none" aria-label="الداتا"></textarea>`);
 }
@@ -1189,6 +1197,7 @@ function act(a,el){
    const a1=p.cabs.indexOf(c),a2=p.cabs.indexOf(same[j]);[p.cabs[a1],p.cabs[a2]]=[p.cabs[a2],p.cabs[a1]];save();render();break}
   case 'fill':{const L=layout(p)[UI.wall],free=UI.row==='base'?L.freeB:UI.row==='casq'?L.freeC:L.freeW;addCab(UI.row==='base'?(free<=15?'b_fill':'b_gap'):UI.row==='casq'?(free<=15?'c_panel':'c_gap'):(free<=15?'w_fill':'w_gap'));break}
   case 'genCasq':genCasq(p,x||undefined);save();render();toast(x==='base'?'الكاسكيطة ولات مقادة مع التحتانيين ✓':x==='wall'?'الكاسكيطة مقادة مع الفوقانيين ✓':'الكاسكيطة تقسمات أوتوماتيك ✓');break;
+  case 'wall60':p.dims.wallH=60;save();render();break;
   case 'alignW':if(!p.cabs.some(c=>c.row==='wall')||confirm('غادي نمسحو الصنادق الفوقانية اللي كاينين ونعاودو نديروهم مقادين مع التحتانيين. نكملو؟')){alignWall(p);save();render();toast('الفوقانيين ولاو مقادين مع التحتانيين ✓')}break;
   case 'ch':{const e=debit(p).parts.find(z=>z.key===x);if(!e)break;p.chOv=p.chOv||{};p.chOv[x]=e.ch^(+y);save();render();break}
   case 'lv':p.lv=x;save();render();break;
@@ -1245,7 +1254,7 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.k){const k=t.dataset.k;if(k.endsWith('.sz')){if(t.value!=='custom'){const [w,h]=t.value.split('x').map(Number);const base=k.slice(2,-3);DB.settings[base]={w,h}}save();settingsRerender();return}
-  setK(k,readVal(t));save();if($('#ov').classList.contains('on'))return;render();return}
+  setK(k,readVal(t));if(k==='dims.feet'){const d=P().dims;d.baseH=d.feet>=15?70:75}if(k==='S.matF')DB.settings.sheetF=DB.settings.matF==='hg'?{w:2800,h:1220}:{w:2800,h:2100};save();if($('#ov').classList.contains('on'))return;render();return}
  if(t.dataset.cf){render();return}
  if(t.dataset.lvo!=null){const p=P();if(t.value)p.lvo[t.dataset.lvo]=t.value;else delete p.lvo[t.dataset.lvo];save();render();return}
  if(t.dataset.import){const f=t.files[0];if(f)importPlan(f);return}
