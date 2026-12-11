@@ -1066,22 +1066,38 @@ function shopModal(){modal(`<h1>BRICO AIT — الحانوت</h1><p class="sub">
  <button class="btn" data-act="shopOff" style="margin-top:8px">خروج من وضعية الحانوت</button>`)}
 function planFile(p){const q=JSON.parse(JSON.stringify(p));delete q.img;delete q.shots;
  return JSON.stringify({type:'brico-plan',v:1,sentAt:new Date().toISOString(),artisan:DB.user,project:q})}
+const b64u=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function zip(u,de){const cs=de?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(cs)).arrayBuffer())}
+async function planLink(p){const u=new TextEncoder().encode(planFile(p));let tag='j',d=u;
+ if(window.CompressionStream){try{d=await zip(u);tag='z'}catch(e){d=u;tag='j'}}
+ return location.origin+location.pathname+'#plan='+tag+b64u(d)}
+function planSummary(p){const lay=layout(p),n=r=>p.cabs.filter(c=>c.row===r&&!TY[c.t].gap).length;
+ return `المشروع: ${p.name}\nالشكل: ${(SHAPES[p.shape]||{}).ar||p.shape} · الحيوط: ${p.walls.map((w,k)=>LET[k]+' '+w.len).join(' / ')} سم · السقف ${p.ceiling} سم\nالصنادق: ${n('base')} تحتاني · ${n('wall')} فوقاني${p.casq&&p.casq.on?' · '+n('casq')+' كاسكيطة':''}\nالمستوى: ${LVA[p.lv]}`}
 async function sendPlan(p){
- const U=DB.user||{},name=('plan-'+(U.name||'artisan')+'-'+(p.date||today())).replace(/[^\w\u0600-\u06FF-]+/g,'_')+'.brico.txt',
-  body=planFile(p),msg=`سلام BRICO AIT، صيفطت ليكم البلان ديال الكوزينة «${p.name}» باش تصاوبو ليا الدوسي 3D. ${U.name||''} ${U.tel||''}`;
- try{const f=new File([body],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});toast('اختار الواتساب ديال BRICO AIT ✓');return}}catch(e){if(e&&e.name==='AbortError')return}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
- modal(`<h1>صيفط البلان</h1><p class="sub">الملف «${esc(name)}» تحفظ فالتيليفون (Téléchargements). دابا حل الواتساب ديال BRICO AIT وزيد الملف بالمشبك 📎.</p>
- <a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none;width:100%" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.SHOP_WA}?text=${encodeURIComponent(msg)}">حل الواتساب</a><p class="note">الرقم: ${CONFIG.SHOP_TEL}</p>`)}
-function importPlan(file){const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o.type!=='brico-plan'||!o.project||!Array.isArray(o.project.cabs))throw 0;
+ const U=DB.user||{};let link='';try{link=await planLink(p)}catch(e){toast('ما قدرتش نوجد اللينك');return}
+ const msg=`سلام BRICO AIT، هادا البلان ديال الكوزينة باش تصاوبو ليا الدوسي 3D.\n${planSummary(p)}\nالحرفي: ${U.name||''} ${U.tel||''}\n\nحل البلان من هنا:\n${link}`;
+ modal(`<h1>صيفط البلان</h1><p class="sub">البلان ولّا لينك. BRICO AIT كيحلّو بالتيليفون بلا حتى تطبيق آخر.</p>
+ <a class="btn g" style="display:inline-grid;place-items:center;text-decoration:none;width:100%" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.SHOP_WA}?text=${encodeURIComponent(msg)}">صيفط فالواتساب لـ BRICO AIT</a>
+ <button class="btn k" style="width:100%;margin-top:8px" data-act="copyPlan">نسخ الميساج</button><p class="note">الرقم: ${CONFIG.SHOP_TEL}</p>`);
+ UI.planMsg=msg}
+function importObj(o){if(!o||o.type!=='brico-plan'||!o.project||!Array.isArray(o.project.cabs))throw 0;
  const np=Object.assign(sampleProject(),o.project);np.id='p'+Date.now();np.artisan=o.artisan||null;np.shots=[];np.no=DB.projects.length+1;DB.projects.unshift(np);DB.cur=0;UI.step=0;save();closeModal();render();
- toast('البلان تحل: '+(o.artisan&&o.artisan.name||''))}catch(e){toast('هاد الملف ماشي بلان ديال BRICO AIT')}};rd.readAsText(file)}
+ toast('البلان تحل: '+(o.artisan&&o.artisan.name||''))}
+function importPlan(file){const rd=new FileReader();rd.onload=()=>{try{importObj(JSON.parse(rd.result))}catch(e){toast('هاد الملف ماشي بلان ديال BRICO AIT')}};rd.readAsText(file)}
+async function checkPlanLink(){const m=location.hash.match(/plan=([A-Za-z0-9_-]+)/);if(!m||!DB.user)return;
+ history.replaceState(null,'',location.pathname+location.search);
+ try{const t=m[1],u=ub64(t.slice(1)),o=JSON.parse(new TextDecoder().decode(t[0]==='z'?await zip(u,1):u));if(o.type!=='brico-plan')throw 0;UI.pend=o;
+  const A=o.artisan||{},q=o.project;
+  modal(`<h1>بلان من حرفي</h1><p class="sub">${esc(A.name||'')} ${esc(A.tel||'')}</p><div class="card"><b>${esc(q.name||'')}</b><p class="note">${(q.walls||[]).map((w,k)=>LET[k]+' '+w.len+' سم').join(' / ')} · ${q.cabs.length} صندوق</p></div>
+  <button class="btn p" style="width:100%;margin-top:10px" data-act="impLink">حل البلان</button><button class="btn" style="width:100%;margin-top:8px" data-act="close">لا</button>`)}
+ catch(e){toast('اللينك ديال البلان ماشي كامل')}}
 function s6a(){
  const p=P(),fee=DB.settings.fee3d;
  return `<h1>6. دوسي 3D للكليان</h1><p class="sub">BRICO AIT كيصاوب ليك دوسي فيه الكوزينة ديالك بالـ 3D والتصاور ديال جميع الإكسسوارات اللي ختاريتي، باش توريه للكليان قبل ما يقرر.</p>
  <div class="grid2"><div class="card"><h3 style="margin-top:0">شنو كاين فالدوسي</h3>
  <ul style="margin:0;padding-inline-start:20px;line-height:1.9"><li>الكوزينة بالـ 3D من 4 ديال الزوايا، ووحدة بالبيبان محلولين</li><li>التصويرة ديال كل إكسسوار، بالكمية وفين كيتركب</li><li>مقارنة إيكونومي / موين گام / هوت گام بالتصاور</li><li>باسمك نتا، وبلا الأثمنة ديال الحانوت</li></ul>
- <h3>كيفاش</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>ضغط «صيفط البلان لـ BRICO AIT»</li><li>خلص ${fmt0(fee)}</li><li>كيوصلك الدوسي PDF فالواتساب</li></ol></div>
+ <h3>كيفاش</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>ضغط «صيفط البلان لـ BRICO AIT»: كيمشي فالواتساب بحال لينك</li><li>خلص ${fmt0(fee)}</li><li>كيوصلك الدوسي PDF فالواتساب</li></ol></div>
  <div class="card" style="border-color:var(--acc);background:var(--acc2)"><div class="kp" style="margin-top:0"><div><span>ثمن الدوسي</span><b>${fmt0(fee)}</b><span>كيترجعو ليك</span></div></div>
  <p style="margin:6px 0 12px;font-weight:700">إلا كوماندتي الإكسسوارات ديال هاد الكوزينة من BRICO AIT، كيتنقصو ليك ${fmt0(fee)} من الفاكتورة.</p>
  <button class="btn p" style="width:100%" data-act="sendPlan">صيفط البلان لـ BRICO AIT</button>
@@ -1145,7 +1161,7 @@ function register(){
  $('#mod .x').style.display='none';
  $('#reg').addEventListener('submit',e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
   if(!/^0[5-7]\d{8}$/.test(fd.tel.replace(/\s/g,''))){toast('رقم الهاتف خاصو 10 ديال الأرقام، كيبدا بـ 06 ولا 07 ولا 05');return}
-  DB.user={...fd,tel:fd.tel.replace(/\s/g,''),at:new Date().toISOString()};save();
+  DB.user={...fd,tel:fd.tel.replace(/\s/g,''),at:new Date().toISOString()};save();setTimeout(checkPlanLink,300);
   if(CONFIG.SHEET_URL){try{fetch(CONFIG.SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(DB.user)}).catch(()=>{})}catch(err){}}
   closeModal();toast('مرحبا '+fd.name+' 👋');render()});
 }
@@ -1215,6 +1231,8 @@ function act(a,el){
   case 'shop':if(DB.shop)shopModal();else shopPin();break;
   case 'shopOff':DB.shop=false;save();closeModal();render();break;
   case 'sendPlan':sendPlan(p);break;
+  case 'copyPlan':navigator.clipboard.writeText(UI.planMsg||'').then(()=>toast('تنسخ ✓'),()=>toast('ما تنسخش'));break;
+  case 'impLink':if(UI.pend){const o=UI.pend;UI.pend=null;try{importObj(o)}catch(e){toast('البلان ماشي صحيح')}}break;
   case 'printDossier':doPrint('#dossier');break;
   case 'noimg':p.img='';save();render();break;
   case 'maPreset':Object.assign(p.col,{f:'#1f5e4e',c:'#f3f1ec',w:'#e9e4da',k:'#f1efe9',h:'#b8913a'});save();if(DB.shop&&UI.step===5){render()}else render();toast('ستيل مغربي عصري: Vert zellige + marbre + zellige blanc + laiton ✓');break;
@@ -1262,7 +1280,8 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 function settingsRerender(){if($('#ov').classList.contains('on'))return;render()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&DB.user){closeModal();render()}});
-render();
+render();checkPlanLink();
+window.addEventListener('hashchange',checkPlanLink);
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script>
